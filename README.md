@@ -25,7 +25,7 @@ De app en het blad zijn in het Engels.
 2. Vul bij **Settings** Title, Artist, Time signature, Resolution, Tempo (BPM), Feel en Capo in.
 3. Zet bij **Song form** de parts in de volgorde van het nummer. Een nieuw nummer begint leeg; met **Add part** voeg je ze één voor één toe:
    - **Part**: kies Intro, Verse, Pre-chorus, Chorus, Post-chorus, Bridge, Interlude, Solo, Instrumental, Outro of *Custom…* om zelf een naam te typen.
-   - **Bars**: lengte van het part. Meer dan 4 bars loopt door op de volgende regel.
+   - **Bars**: lengte van het part. Per regel staan 4 maten (bij 16e 2, want de vakjes zijn even groot als bij 8e); langer loopt door op de volgende regel.
    - **Repeats**: hoe vaak het part achter elkaar gespeeld wordt. Bij 2 of meer komen er herhalingstekens om het hele part, met het aantal (vet, zonder spatie, bijv. "3x") boven het rechter teken.
    - **Add part**: kies een vaste naam of eigen naam (max. 20 tekens) voor een nieuw part met een eigen grid. Onder **Repeat of** kies je een part dat al in het nummer staat: dat krijgt geen grid, alleen de naam op een lijntje (↻ in de lijst; Bars ligt vast). Bij Repeats 2 of meer, of bij losse herhalingen direct na elkaar, komt er één regel met het totaal, bijv. "Chorus 2x". Er is een knop per grid (Verse 1, Verse 4, Chorus 1, Chorus 2 ...): bij meerdere grids met dezelfde naam kies je zelf welke herhaald wordt. In de lijst kun je dat later wijzigen.
    - Nummering gaat automatisch (in de lijst én op het blad). Elk verse krijgt een volgnummer, ook een herhaling: Verse 1, Verse 2, Verse 3. Alle andere delen (ook eigen namen) krijgen pas een nummer als er een tweede variant (nieuw grid) komt: Chorus 1, Chorus 2. Een herhaling krijgt het nummer van de variant die herhaald wordt.

@@ -2,7 +2,7 @@
 // Eenheden in mm; elk blok (kop, grid-regel, naamregel) is een eigen SVG met
 // dezelfde breedte, zodat scherm en afdruk (A4 staand) gelijk zijn.
 import {
-  cellsPerBar, countLabels, isBeatLabel, beamGroupSize, layoutBlocks, paginate, parseChord,
+  cellsPerBar, countLabels, isBeatLabel, beamGroupSize, layoutBlocks, paginate, parseChord, barsPerRow,
 } from './model.js?v=dev';
 import { TS_DIGITS } from './glyphs.js?v=dev';
 import { verdanaWidth } from './verdana.js?v=dev';
@@ -30,7 +30,7 @@ const ANN_FS = 5.5 * PT;      // tekst op de aanwijzingsregel
 const BOLD_W = 1.1;          // breedte vet t.o.v. regular (schatting)
 const FONT = 'Tahoma, Verdana, sans-serif';
 
-export const cellW = res => (res === 8 ? S : S / 2);
+export const cellW = () => S;  // 8e en 16e even groot
 const f = n => Math.round(n * 100) / 100;
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
@@ -392,13 +392,13 @@ function blocksHtml(song, blocks, tpl) {
     `<div class="page-no no-print">Page ${n + 1} / ${pages.length}</div>`).join('');
 }
 
-// Lege template om te printen: 8 grids van 4 maten. Grid 1-4: Intro, Verse, Chorus,
-// Bridge; 5-8 een leeg lijntje. Grid 2-8 met ‖: :‖ en "... x".
+// Lege template om te printen: 8 grids van één regel (4 maten bij 8e, 2 bij 16e).
+// Grid 1-4: Intro, Verse, Chorus, Bridge; 5-8 een leeg lijntje. Grid 2-8 met ‖: :‖ en "...x".
 export function renderTemplate(ts, res) {
   const song = { ts, res, title: '', artist: '', bpm: '', capo: '', feel: '', cells: {}, chords: {} };
   const names = ['Intro', 'Verse', 'Chorus', 'Bridge', '', '', '', ''];
   const blocks = names.map((name, n) => ({
-    type: 'grid', label: name, partIndex: n, bars: [0, 1, 2, 3],
+    type: 'grid', label: name, partIndex: n, bars: Array.from({ length: barsPerRow(res) }, (_, k) => k),
     part: { id: 't' + n, name, times: 1, xText: n > 0 ? '...x' : '' },
     firstRow: true, lastRow: true, firstGrid: n === 0,
   }));

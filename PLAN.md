@@ -60,8 +60,8 @@ Het blad is A4 staand: 197 mm bruikbare breedte en marges van 10 / 6,5 / 7 / 6,5
   - titel (vet) of puntjes, met rechts **BPM:**;
   - artiest of puntjes, met rechts **Capo:**;
   - de vakjes ☐ straight ☐ shuffle / swing, rechts uitgelijnd op de paginarand, zonder label "Feel:".
-- **Grid per part, max. 4 maten per regel:** langere parts lopen door op volgende regels. Van boven naar beneden: akkoordrij, tellenrij en lege rij, direct op elkaar.
-- **Vakjes:** 8e 5,57 × 5,57 mm; 16e 2,785 × 5,57 mm.
+- **Grid per part, max. 4 maten per regel (16e: 2):** langere parts lopen door op volgende regels. Van boven naar beneden: akkoordrij, tellenrij en lege rij, direct op elkaar.
+- **Vakjes:** 8e en 16e allebei 5,57 × 5,57 mm (`cellW`; sinds step 3e). Maten per regel `barsPerRow(res)`: 4 bij 8e, 2 bij 16e.
   - Lijnen zijn ¼ pt, met een maatstreep van 1 pt vóór elke tel 1.
   - Vakjes op de tel zijn lichtgrijs (#E6E6E6) en het telcijfer is vet.
 - **Telling:**
@@ -122,6 +122,7 @@ Het blad is A4 staand: 197 mm bruikbare breedte en marges van 10 / 6,5 / 7 / 6,5
   - App: klikvlakken `rect.hit-ann`; tik → paneel Direction (typen, lengte met − / + in vakjes, standaard tot het eind van de maat, max. tot het eind van het part; Delete, Cancel, OK). Overlappende aanwijzingen worden niet verschoven (eigen keuze van de gebruiker).
   - Panelen (akkoord, aanwijzing, Marks): een klik telt pas na een `pointerdown` ín het paneel (`armOnPress`); akkoord- en aanwijzingspaneel openen bij het `click`-event van de tik.
   - Templates en voorbeelden opnieuw gemaakt; alle nog 1 pagina.
+- **16e even groot als 8e (step 3e):** `cellW` is altijd 5,57 mm; `barsPerRow(res)` (model) geeft 4 maten per regel bij 8e en 2 bij 16e; `layoutBlocks` en de lege template (8 regels van 2 maten bij 16e) gebruiken dat.
 - **Undo:** knop in de werkbalk (ook Ctrl/Cmd+Z buiten invoervelden). Geldt voor alles wat via `update()` gaat: vakjes, accenten, akkoorden én Settings en Song form. Typen in één veld binnen 1,5 s is één stap (`update(changes, key)`). Max. 200 stappen, alleen in het geheugen (weg na herladen).
 - **Zoom:** 400% toegevoegd, voor 16e-vakjes op de iPhone (bij 200% ca. 10 px breed, bij 400% ca. 20 px).
 - **Pdf:** gecontroleerd dat ↓ ↑ x, accenten en akkoorden goed in de pdf komen; klikvlakken worden niet afgedrukt.
@@ -141,11 +142,11 @@ Het blad is A4 staand: 197 mm bruikbare breedte en marges van 10 / 6,5 / 7 / 6,5
 
 | Bestand | Inhoud |
 | --- | --- |
-| `index.html` | App: Settings, Song form, pop-up Add part, zoom, blad (`#sheet`). Versielabel in de topbalk (nu `step 3d`). |
+| `index.html` | App: Settings, Song form, pop-up Add part, zoom, blad (`#sheet`). Versielabel in de topbalk (nu `step 3e`). |
 | `template.html` | Printbare lege template of voorbeeld (zie §2). |
 | `css/app.css` | Opmaak app, smalle schermen, print-CSS (`@page`), template-pagina (`body.tpl`). |
 | `js/app.js` | UI-logica: Settings, Song form, Add part, opslag, zoom, tekenen van het blad. |
-| `js/model.js` | Datamodel en pure functies (ook bruikbaar in Node). `normalizeSong`, `cellsPerBar`, `countLabels`, `beamGroupSize`, `habitDir`, `partLabel`, `canMove`/`orderValid`, `layoutBlocks` (blokken voor het blad), `paginate` (blokken over pagina's), `playOrder` (speelvolgorde voor de opname), `PART_NAMES`, `CUSTOM_NAME_MAX = 20`, `BARS_PER_ROW = 4`. |
+| `js/model.js` | Datamodel en pure functies (ook bruikbaar in Node). `normalizeSong`, `cellsPerBar`, `countLabels`, `beamGroupSize`, `habitDir`, `partLabel`, `canMove`/`orderValid`, `barsPerRow`, `layoutBlocks` (blokken voor het blad), `paginate` (blokken over pagina's), `playOrder` (speelvolgorde voor de opname), `PART_NAMES`, `CUSTOM_NAME_MAX = 20`. |
 | `js/render.js` | Tekent het blad als SVG in mm: `renderSheet(song, {blankHead})` (met pagina's), `renderTemplate(ts, res)`, `fillCellSvg`, `blockHeight`, `pagesOf`. Constanten bovenaan: `PAGE_W = 197`, `PAGE_H = 280`, `L = 12`, `S = 5.57`, `GAP = 5.0`, `TOP_EXTRA = 7.3`, `REP`. |
 | `js/glyphs.js` | Contouren van de maatsoortcijfers 2, 3, 4, 6 en 8. |
 | `js/verdana.js` | Breedtetabel Verdana (tekens 32–255) en `verdanaWidth(text, sizeMm)`. |

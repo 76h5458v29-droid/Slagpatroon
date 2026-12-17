@@ -46,8 +46,8 @@ Online: https://claude.ai/artifact/GfvFNe7vRn1gBZAYEzvAZZ (pagina Slagpatroon-te
 ## Vakjes
 
 - 8e: vierkant, 0,56 × 0,56 cm.
-- 16e: 0,28 cm breed × 0,56 cm hoog.
-- 4/4 met 4 maten vult precies de breedte. 3/4 en 6/8 gebruiken dezelfde vakjes en staan links uitgelijnd.
+- 16e: even groot als 8e (0,56 × 0,56 cm). Een maat in 16e is daardoor twee keer zo breed.
+- Maten per regel: 4 bij 8e, 2 bij 16e. 4/4 vult dan precies de breedte. 3/4 en 6/8 gebruiken dezelfde vakjes en staan links uitgelijnd.
 - Lijnen ¼ pt; de lijn vóór elke tel 1 is 1 pt (maatstreep).
 - Vakjes op de tel zijn lichtgrijs (#E6E6E6) en het telcijfer is vet.
 
@@ -93,7 +93,6 @@ Er staat géén puntjesregel meer boven een grid.
 - Toevoegingen (maj7, sus4, aug, add9, 7, ♭5 …) en de bastoon (/B) kleiner (62 %, niet vet) en hoog achter het grondakkoord, zoals in akkoordboeken: F<sup>maj7</sup>, C♯m<sup>7</sup>, E<sup>7/G♯</sup>. Fmaj7 past zo in één vakje.
 - Past een akkoord niet in één vakje, dan loopt het over twee vakjes en vervalt het tussenlijntje in de akkoordrij. Dat kan alleen als het volgende vakje vrij is en in dezelfde maat ligt.
 - Is het volgende vakje bezet (of past het ook in twee vakjes niet), dan komt het akkoord op twee regels: boven grondakkoord + toevoeging, eronder de bastoon (A♯<sup>aug</sup> boven, /B eronder); zonder bastoon staat de toevoeging eronder. Past het dan nog niet, dan wordt het kleiner.
-- Bij 16e is een vakje half zo breed; een akkoord neemt dan meestal twee vakjes (één 8e) in.
 - In de app: tik op een akkoordvakje; er opent een knoppenpaneel (geen dropdown) met knoppen voor grondtoon, toevoeging en bastoon, een veld voor een eigen toevoeging en knoppen Delete (wissen), Cancel en OK.
 
 ## Tekens in de onderste rij
@@ -128,7 +127,7 @@ Er staat géén puntjesregel meer boven een grid.
 
 ## Lege template (om te printen)
 
-- 8 grids van 4 maten.
+- 8 grids van één regel: 4 maten bij 8e, 2 maten bij 16e.
 - Deelnamen voorgedrukt: Intro, Verse, Chorus, Bridge. Grid 5 tot en met 8 krijgen een leeg lijntje om de naam in te vullen.
 - Grid 2 tot en met 8 hebben ‖: en :‖ met **...x** om in te vullen; grid 1 heeft de maatsoort en geen herhalingstekens.
 - Ruimte tussen de grids: ca. 0,5 cm (de deelnaam staat in die ruimte).

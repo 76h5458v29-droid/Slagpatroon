@@ -39,8 +39,9 @@ export function beamGroupSize(ts, res) {
   return res === 8 ? 3 : 6;               // 6/8
 }
 
-// Maten per grid-regel (8e en 16e gelijk; 16e-vakjes zijn half zo breed).
-export const BARS_PER_ROW = 4;
+// Maten per grid-regel. 16e-vakjes zijn even groot als 8e-vakjes, dus een maat in 16e
+// is twee keer zo breed: 4 maten per regel bij 8e, 2 bij 16e.
+export const barsPerRow = res => (Number(res) === 16 ? 2 : 4);
 
 // Duur van één vakje in seconden.
 export function cellDuration(ts, res, bpm) {
@@ -266,12 +267,13 @@ export function layoutBlocks(song) {
       else blocks.push({ type: 'name', srcId: part.repeatOf, label, times: isVerse(part.name) ? 1 : part.times, ref });
       return;
     }
-    for (let b = 0; b < part.bars; b += BARS_PER_ROW) {
+    const per = barsPerRow(song.res);
+    for (let b = 0; b < part.bars; b += per) {
       const bars = [];
-      for (let k = b; k < Math.min(part.bars, b + BARS_PER_ROW); k++) bars.push(k);
+      for (let k = b; k < Math.min(part.bars, b + per); k++) bars.push(k);
       blocks.push({
         type: 'grid', part, label, partIndex, bars,
-        firstRow: b === 0, lastRow: b + BARS_PER_ROW >= part.bars, firstGrid,
+        firstRow: b === 0, lastRow: b + per >= part.bars, firstGrid,
       });
       firstGrid = false;
     }
