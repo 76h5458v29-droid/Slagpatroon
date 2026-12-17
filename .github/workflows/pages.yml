@@ -25,7 +25,7 @@ jobs:
       - name: Site samenstellen
         run: |
           mkdir -p _site
-          cp -r index.html template.html css js _site/
+          cp -r index.html template.html css js fonts _site/
           # versie in alle bestandsverwijzingen, zodat browsers nooit oude en nieuwe
           # bestanden door elkaar gebruiken (cache)
           v="${GITHUB_SHA::7}"

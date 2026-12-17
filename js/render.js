@@ -6,6 +6,7 @@ import {
 } from './model.js?v=dev';
 import { TS_DIGITS } from './glyphs.js?v=dev';
 import { verdanaWidth } from './verdana.js?v=dev';
+import { rcWidth, SHARP, FLAT, CAP } from './chordfont.js?v=dev';
 
 export const PAGE_W = 197;   // 21 cm min 2 × 0,65 cm marge
 export const PAGE_H = 280;   // 29,7 cm min 1 cm boven en 0,7 cm onder
@@ -18,10 +19,14 @@ const S = 5.57;              // hoogte van een rij; 8e-vakje vierkant
 // Herhalingstekens (vanaf de rand van het grid): puntjes, dunne en dikke streep.
 const REP = { dot: 2.03, thin: 2.71, thick: 3.32 };
 const TOP_EXTRA = 7.3;       // ruimte voor pijltjes en noten boven de eerste maat
-// Akkoord: grondtoon (+ m) vet CHORD_FS, zo gekozen dat 3 tekens (G♯m, C♯m) altijd in
-// één 8e-vakje passen; toevoeging en bastoon kleiner en hoog erachter (CHORD_SUP),
-// zodat Fmaj7 ook in één vakje past.
-const CHORD_FS = 6 * PT, CHORD_SUP = 0.62, CHORD_PADL = 0.25, CHORD_PADR = 0.15;
+// Akkoord in Roboto Condensed Bold, krappe letterafstand (CHORD_LS em). CHORD_FS zo
+// gekozen dat G♯m en Fmaj7 altijd in één 8e-vakje passen. ♯/♭ (Noto Music) klein en
+// hoog direct tegen de grondtoon (CHORD_ACC); toevoeging en bastoon kleiner en hoog
+// erachter (CHORD_SUP).
+const CHORD_FS = 8.5 * PT, CHORD_SUP = 0.62, CHORD_ACC = 0.7, CHORD_LS = -0.03;
+const CHORD_PADL = 0.2, CHORD_PADR = 0.1;
+const CHORD_FONT = "'Roboto Condensed', 'Arial Narrow', sans-serif";
+const MUSIC_FONT = "'Noto Music'";
 const GAP = 5.0;             // ruimte tussen blokken (de deelnaam staat erin)
 const THIN = 0.25 * PT;      // ¼ pt
 const BAR = 1 * PT;          // 1 pt
@@ -251,7 +256,7 @@ function renderGrid(song, blk) {
   for (const m of (song.marks || {})[part.id] || []) {
     const s0 = m.i, e0 = m.i + m.n;
     if (s0 >= r1 || e0 <= r0) continue;
-    fg += annSvg(m, Math.max(s0, r0) - r0, Math.min(e0, r1) - r0, s0 >= r0, e0 <= r1, xOf, yB, (Math.max(s0, r0) - s0) / m.n, (Math.min(e0, r1) - s0) / m.n);
+    fg += annSvg(m, Math.max(s0, r0) - r0, Math.min(e0, r1) - r0, s0 >= r0, e0 <= r1, xOf, w, yB, Math.max(s0, r0) - s0, Math.min(e0, r1) - s0);
   }
 
   // pijltjes en noten boven de allereerste maat
@@ -307,64 +312,108 @@ function textW(t, size, bold) {
   for (const ch of t) w += ch === '♯' ? 0.5 * size : ch === '♭' ? 0.47 * size : verdanaWidth(ch, size) * (bold ? 1.09 : 1);
   return w;
 }
-// Splitst een akkoord in hoofdtekst (grondtoon, bij mineur met m) en kleine, hoge
-// toevoeging: 'C♯m7/B' -> main 'C♯m', sup '7', bass '/B'.
-function chordParts(str) {
+// Een akkoord als reeks stukjes tekst: { t, size, rise (mm omhoog), mus (Noto Music), dx }.
+// 'C♯m7/B♭' -> C, ♯ (klein, hoog), m, dan klein en hoog: 7/B♭.
+function accRun(acc, size, base) {
+  const g = acc === '♯' ? SHARP : FLAT;
+  // bovenkant van het teken gelijk met de hoofdletterhoogte van de toon ervoor
+  return { t: acc, size, rise: base + (CAP * size / CHORD_ACC) - g.top * size, mus: true, dx: -(g.lsb * size) + 0.06 * size };
+}
+function supRuns(t, size, rise) {
+  const out = [];
+  for (const part of t.split(/([♯♭])/)) {
+    if (!part) continue;
+    out.push(/[♯♭]/.test(part) ? { t: part, size, rise, mus: true, dx: -0.03 * size } : { t: part, size, rise, mus: false, dx: 0 });
+  }
+  return out;
+}
+function noteRuns(note, size, rise) {
+  const runs = [{ t: note[0], size, rise, mus: false, dx: 0 }];
+  if (note[1]) runs.push(accRun(note[1], size * CHORD_ACC, rise));
+  return runs;
+}
+function chordRuns(str, fr, fs) {
   const { root, ext, bass } = parseChord(str);
+  if (!/^[A-G][♯♭]?$/.test(root)) return { main: supRuns(str, fr, 0), sup: [], bass: [] };
   const minor = /^m(?!aj)/.test(ext);
-  return { main: root + (minor ? 'm' : ''), sup: minor ? ext.slice(1) : ext, bass: bass ? '/' + bass : '' };
+  const main = noteRuns(root, fr, 0);
+  if (minor) main.push({ t: 'm', size: fr, rise: 0, mus: false, dx: 0 });
+  const up = fr * 0.42;
+  return {
+    main,
+    sup: supRuns(minor ? ext.slice(1) : ext, fs, up),
+    bass: bass ? [{ t: '/', size: fs, rise: up, mus: false, dx: 0 }, ...noteRuns(bass, fs, up)] : [],
+  };
+}
+const runW = r => (r.mus ? (r.t === '♯' ? SHARP : FLAT).adv * r.size : (rcWidth(r.t) + CHORD_LS * [...r.t].length) * r.size) + r.dx;
+const runsW = rs => rs.reduce((w, r) => w + runW(r), 0);
+const scaleRuns = (rs, k, rise0 = 0) => rs.map(r => ({ ...r, size: r.size * k, rise: (r.rise - rise0) * k, dx: r.dx * k }));
+function runsSvg(rs, x, y) {
+  let body = '', cur = 0;
+  for (const r of rs) {
+    const dy = cur - r.rise; cur = r.rise;
+    body += `<tspan font-size="${f(r.size)}"${dy ? ` dy="${f(dy)}"` : ''}${r.dx ? ` dx="${f(r.dx)}"` : ''}` +
+      (r.mus ? ` font-family="${MUSIC_FONT}" font-weight="normal" stroke="#000" stroke-width="${f(r.size * 0.035 * 1000) / 1000}"` : ` letter-spacing="${f(CHORD_LS * r.size * 1000) / 1000}"`) + `>${esc(r.t)}</tspan>`;
+  }
+  return `<text class="chord" x="${f(x)}" y="${f(y)}" font-family="${CHORD_FONT}" font-weight="bold">${body}</text>`;
 }
 // Akkoord in de akkoordrij vanaf vakje x (breedte w). Past het niet in één vakje, dan
 // over twee vakjes (als het volgende vrij is; het tussenlijntje vervalt), anders op
 // twee regels (bijv. A♯aug boven, /B eronder). Past het dan nog niet: kleiner.
 function chordSvg(str, x, yC, w, nextFree) {
-  const { main, sup, bass } = chordParts(str);
   const fr = CHORD_FS, fs = CHORD_FS * CHORD_SUP;
-  const tail = sup + bass;
-  const width1 = textW(main, fr, true) + textW(tail, fs, false);
+  const { main, sup, bass } = chordRuns(str, fr, fs);
+  const all = [...main, ...sup, ...bass];
   const room = n => n * w - CHORD_PADL - CHORD_PADR;
-  const one = (k, yb, m, t) => `<tspan font-size="${f(fr * k)}" font-weight="bold">${esc(m)}</tspan>` +
-    (t ? `<tspan font-size="${f(fs * k)}" dy="${f(-fr * k * 0.42)}">${esc(t)}</tspan>` : '');
   const X = x + CHORD_PADL;
+  const yBase = yC + S / 2 + CAP * fr / 2;
   // één regel, in één of twee vakjes
   for (const n of nextFree ? [1, 2] : [1]) {
-    if (width1 <= room(n)) {
-      return { cells: n, svg: `<text class="chord" x="${f(X)}" y="${f(yC + S / 2 + fr * 0.36)}">${one(1, 0, main, tail)}</text>` };
-    }
+    if (runsW(all) <= room(n)) return { cells: n, svg: runsSvg(all, X, yBase) };
   }
   // twee regels: boven grondtoon + toevoeging, onder de bastoon (zonder bastoon: de toevoeging)
   const cells = nextFree ? 2 : 1;
-  const top = bass ? [main, sup] : [main, ''], bottom = bass || sup;
-  const wTop = textW(top[0], fr, true) + textW(top[1], fs, false), wBot = textW(bottom, fs * 1.15, false);
-  const k = Math.min(1, room(cells) / Math.max(wTop, wBot));
-  const svg = `<text class="chord" x="${f(X)}" y="${f(yC + 0.45 + fr * k * 0.75)}">${one(k, 0, top[0], top[1])}</text>` +
-    `<text class="chord" x="${f(X)}" y="${f(yC + S - 0.55)}" font-size="${f(fs * 1.15 * k)}">${esc(bottom)}</text>`;
+  const top = bass.length ? [...main, ...sup] : main;
+  const bottom = scaleRuns(bass.length ? bass : sup, 1.15, fr * 0.42);
+  const k = Math.min(1, room(cells) / Math.max(runsW(top), runsW(bottom)));
+  const svg = runsSvg(scaleRuns(top, k), X, yC + 0.45 + fr * k * 0.75) + runsSvg(scaleRuns(bottom, k), X, yC + S - 0.55);
   return { cells, svg };
 }
 
 // Aanwijzing op de regel onder het grid, van vakje a tot b (lokaal in deze regel).
-// first: begint in deze regel (label tekenen); last: eindigt hier (eindstreepje).
-// t0, t1: welk deel van de aanwijzing dit stuk is (voor de hairpin).
-function annSvg(m, a, b, first, last, xOf, yB, t0, t1) {
+// first: begint in deze regel; last: eindigt hier. o0, o1: welke vakjes van de
+// aanwijzing dit stuk beslaat (voor de hairpin). Alles gecentreerd onder de vakjes:
+// een label onder het eerste vakje, het eindstreepje onder het midden van het laatste.
+function annSvg(m, a, b, first, last, xOf, w, yB, o0, o1) {
   const ym = yB + ANN_H / 2, yt = ym + 0.75;
-  const xs = xOf(a) + 0.35, xe = xOf(b) - 0.35;
-  let out = '', xl = xs;
-  const lab = (t, size, opts) => { out += text(xs, yt, t, size, opts); xl = xs + textW(t, size, opts.bold) + 0.5; };
-  if (m.t === 'pm' || m.t === 'ring') {
-    if (first) lab(m.t === 'pm' ? 'PM' : 'let ring', ANN_FS, { bold: m.t === 'pm' });
-    else xl = xOf(a) + 0.2;
-    if (m.n > 1 && xe - xl > 0.6) {
-      out += `<line x1="${f(xl)}" y1="${f(ym)}" x2="${f(xe)}" y2="${f(ym)}" stroke="#000" stroke-width="0.2" stroke-dasharray="0.6 0.5"/>`;
+  const cx = i => xOf(i) + w / 2;
+  const xe = last ? cx(b - 1) : xOf(b);
+  let out = '';
+  if (m.t === 'pm' || m.t === 'ring' || m.t === 'rit') {
+    let xl = xOf(a) + 0.2;
+    if (first) {
+      const t = { pm: 'PM', ring: 'let ring', rit: 'rit.' }[m.t];
+      const opts = m.t === 'pm' ? { bold: true } : {};
+      const size = m.t === 'rit' ? 6 * PT : ANN_FS;
+      out += `<text x="${f(cx(a))}" y="${f(yt)}" font-size="${f(size)}" text-anchor="middle"${opts.bold ? ' font-weight="bold"' : ''}${m.t === 'rit' ? ' font-style="italic"' : ''}>${esc(t)}</text>`;
+      xl = cx(a) + textW(t, size, opts.bold) / 2 + 0.5;
+    }
+    if (m.n > 1) {
+      if (xe - xl > 0.6) out += `<line x1="${f(xl)}" y1="${f(ym)}" x2="${f(xe)}" y2="${f(ym)}" stroke="#000" stroke-width="0.2" stroke-dasharray="0.6 0.5"/>`;
       if (last) out += line(xe, ym - 0.9, xe, ym + 0.9, 0.25);
     }
   } else if (m.t === 'cresc' || m.t === 'dim') {
-    const H = 1.7, h = t => (m.t === 'cresc' ? t : 1 - t) * H / 2;
-    const x1 = first ? xs : xOf(a), x2 = last ? xe : xOf(b);
-    out += `<path d="M${f(x1)} ${f(ym - h(t0))} L${f(x2)} ${f(ym - h(t1))} M${f(x1)} ${f(ym + h(t0))} L${f(x2)} ${f(ym + h(t1))}" stroke="#000" stroke-width="0.22" fill="none"/>`;
+    const H = 1.7;
+    // positie p (vakjes vanaf het begin van de aanwijzing) -> openingsfractie
+    const tOf = p => (m.n === 1 ? p : Math.max(0, Math.min(1, (p - 0.5) / (m.n - 1))));
+    const h = p => (m.t === 'cresc' ? tOf(p) : 1 - tOf(p)) * H / 2;
+    let x1 = first ? cx(a) : xOf(a), x2 = xe, p0 = first ? 0.5 : o0, p1 = last ? o1 - 0.5 : o1;
+    if (m.n === 1) { x1 = xOf(a) + 0.6; x2 = xOf(b) - 0.6; p0 = 0; p1 = 1; }
+    out += `<path d="M${f(x1)} ${f(ym - h(p0))} L${f(x2)} ${f(ym - h(p1))} M${f(x1)} ${f(ym + h(p0))} L${f(x2)} ${f(ym + h(p1))}" stroke="#000" stroke-width="0.22" fill="none"/>`;
   } else if (first) {
     const dyn = ['p', 'mp', 'mf', 'f'].includes(m.t);
-    const t = { rit: 'rit.', atempo: 'a tempo' }[m.t] || m.t;
-    out += `<text x="${f(xs)}" y="${f(dyn ? ym + 1.0 : yt)}" font-size="${f(dyn ? 8 * PT : 6 * PT)}" font-style="italic"${dyn ? ' font-weight="bold" font-family="Times New Roman, Times, serif"' : ''}>${esc(t)}</text>`;
+    const t = { atempo: 'a tempo' }[m.t] || m.t;
+    out += `<text x="${f(cx(a))}" y="${f(dyn ? ym + 1.0 : yt)}" font-size="${f(dyn ? 8 * PT : 6 * PT)}" font-style="italic" text-anchor="middle"${dyn ? ' font-weight="bold" font-family="Times New Roman, Times, serif"' : ''}>${esc(t)}</text>`;
   }
   return out;
 }

@@ -10,7 +10,7 @@
 <body>
   <header class="topbar no-print">
     <span class="app-name">Slagpatroon</span>
-    <span class="version">step 3e</span>
+    <span class="version">step 3f</span>
   </header>
 
   <main>
@@ -85,12 +85,14 @@
     <dialog id="chord-dialog" class="no-print panel-dlg">
       <h3>Chord <span id="chord-preview" class="chord-preview"></span></h3>
       <h4>Root</h4>
-      <div id="chord-roots" class="choices notes"></div>
+      <div id="chord-roots" class="choices notes row7"></div>
+      <div id="chord-acc" class="choices notes accs"></div>
       <h4>Type</h4>
       <div id="chord-exts" class="choices notes"></div>
-      <input id="chord-ext-input" class="ext-input" type="text" maxlength="10" placeholder="Other type, e.g. 7♯9" autocomplete="off" autocapitalize="off" spellcheck="false">
+      <input id="chord-ext-input" class="ext-input" type="text" maxlength="10" placeholder="Other type, e.g. 6, 9, 7sus4, m7♭5" autocomplete="off" autocapitalize="off" spellcheck="false">
       <h4>Bass note (optional)</h4>
-      <div id="chord-basses" class="choices notes"></div>
+      <div id="chord-basses" class="choices notes row8"></div>
+      <div id="chord-bass-acc" class="choices notes accs"></div>
       <div class="dlg-btns">
         <button type="button" id="chord-clear">Delete</button>
         <button type="button" id="chord-cancel">Cancel</button>

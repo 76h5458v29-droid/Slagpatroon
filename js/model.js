@@ -67,7 +67,7 @@ export function emptyCell() { return { d: null, a: false, s: false, f: false, u:
 
 // Aanwijzingen op de regel onder het grid, per part: [{ i, t, n }]
 // i: vakje waar hij begint (index in het part), n: lengte in vakjes (1 bij een punt).
-export const ANN_SPAN = ['pm', 'ring', 'cresc', 'dim'];          // met lengte
+export const ANN_SPAN = ['pm', 'ring', 'cresc', 'dim', 'rit'];          // met lengte
 export const ANN_TYPES = ['pm', 'ring', 'cresc', 'dim', 'p', 'mp', 'mf', 'f', 'rit', 'atempo'];
 export const ANN_LABEL = { pm: 'PM', ring: 'let ring', cresc: 'cresc. <', dim: 'dim. >', p: 'p', mp: 'mp', mf: 'mf', f: 'f', rit: 'rit.', atempo: 'a tempo' };
 
@@ -157,8 +157,9 @@ export function cellOwner(parts, i) {
 
 // ---------- akkoorden ----------
 // Opslag als tekst, bijv. 'F♯m7/A'. Grondtoon en bastoon met ♯ en ♭ (Unicode).
-export const NOTES = ['C', 'C♯', 'D♭', 'D', 'D♯', 'E♭', 'E', 'F', 'F♯', 'G♭', 'G', 'G♯', 'A♭', 'A', 'A♯', 'B♭', 'B'];
-export const CHORD_TYPES = ['', 'm', '7', 'maj7', 'm7', '6', 'm6', '9', 'add9', 'sus2', 'sus4', '7sus4', 'dim', 'dim7', 'aug', 'm7♭5', '5', '11', '13'];
+export const NOTE_LETTERS = ['C', 'D', 'E', 'F', 'G', 'A', 'B'];
+export const ACCIDENTALS = ['♯', '♭'];
+export const CHORD_TYPES = ['', 'm', '7', 'maj7', 'm7', 'sus2', 'sus4', 'dim', 'aug', 'add9'];
 export const CHORD_EXT_MAX = 10;
 
 // '#' en 'b' na een toonletter worden ♯ en ♭.

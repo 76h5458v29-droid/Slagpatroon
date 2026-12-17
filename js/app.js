@@ -1,5 +1,5 @@
 // Hoofdscript: instellingen, song form, opslag en weergave. UI-teksten in het Engels.
-import { defaultSong, normalizeSong, newId, PART_NAMES, CUSTOM_NAME_MAX, partLabel as labelOf, variantLabel, canMove, repeatSources, NOTES, CHORD_TYPES, CHORD_EXT_MAX, chordString, parseChord, FILL_CYCLE, isStroke, ANN_TYPES, ANN_SPAN, ANN_LABEL, cellsPerBar } from './model.js?v=dev';
+import { defaultSong, normalizeSong, newId, PART_NAMES, CUSTOM_NAME_MAX, partLabel as labelOf, variantLabel, canMove, repeatSources, NOTE_LETTERS, ACCIDENTALS, CHORD_TYPES, CHORD_EXT_MAX, chordString, parseChord, FILL_CYCLE, isStroke, ANN_TYPES, ANN_SPAN, ANN_LABEL, cellsPerBar } from './model.js?v=dev';
 import { renderSheet } from './render.js?v=dev';
 
 const STORE_KEY = 'slagpatroon.song.v1';
@@ -382,30 +382,41 @@ $('ann-ok').addEventListener('click', () => {
 $('ann-delete').addEventListener('click', () => setAnn(null));
 $('ann-cancel').addEventListener('click', () => { annAt = null; annDlg.close(); });
 
-// ---- akkoordpaneel: grondtoon, toevoeging, bastoon, eigen toevoeging, wissen ----
+// ---- akkoordpaneel in stappen: grondtoon (C-B) + eventueel ♯/♭, soort (of eigen
+// soort), eventueel bastoon (C-B + eventueel ♯/♭); wissen ----
 const chordDlg = $('chord-dialog');
 armOnPress(chordDlg);
 let chordAt = null;      // { pid, i }
-let pick = null;         // { root, ext, bass }
+let pick = null;         // { root, acc, ext, bass, bassAcc }
 
-const noteBtns = attr => NOTES.map(n => `<button type="button" ${attr}="${n}">${n}</button>`).join('');
-$('chord-roots').innerHTML = noteBtns('data-root');
+const letterBtns = attr => NOTE_LETTERS.map(n => `<button type="button" ${attr}="${n}">${n}</button>`).join('');
+const accBtns = attr => ACCIDENTALS.map(a => `<button type="button" class="acc" ${attr}="${a}">${a}</button>`).join('');
+$('chord-roots').innerHTML = letterBtns('data-root');
+$('chord-acc').innerHTML = accBtns('data-acc');
 $('chord-exts').innerHTML = CHORD_TYPES.map(t => `<button type="button" data-ext="${t}">${t || 'major'}</button>`).join('');
-$('chord-basses').innerHTML = '<button type="button" data-bass="">none</button>' + noteBtns('data-bass');
+$('chord-basses').innerHTML = '<button type="button" data-bass="">none</button>' + letterBtns('data-bass');
+$('chord-bass-acc').innerHTML = accBtns('data-bassacc');
 
+const pickString = p => chordString({ root: p.root ? p.root + p.acc : '', ext: p.ext, bass: p.bass ? p.bass + p.bassAcc : '' });
 function drawPick() {
   const custom = !CHORD_TYPES.includes(pick.ext);
-  for (const b of chordDlg.querySelectorAll('[data-root]')) b.classList.toggle('on', b.dataset.root === pick.root);
-  for (const b of chordDlg.querySelectorAll('[data-ext]')) b.classList.toggle('on', !custom && b.dataset.ext === pick.ext);
-  for (const b of chordDlg.querySelectorAll('[data-bass]')) b.classList.toggle('on', b.dataset.bass === pick.bass);
-  $('chord-preview').textContent = pick.root ? chordString(pick) : '';
+  const on = (sel, key, val) => { for (const b of chordDlg.querySelectorAll(sel)) b.classList.toggle('on', b.dataset[key] === val); };
+  on('[data-root]', 'root', pick.root);
+  on('[data-acc]', 'acc', pick.acc);
+  on('[data-ext]', 'ext', custom ? null : pick.ext);
+  on('[data-bass]', 'bass', pick.bass);
+  on('[data-bassacc]', 'bassacc', pick.bassAcc);
+  for (const b of chordDlg.querySelectorAll('[data-bassacc]')) b.disabled = !pick.bass;
+  $('chord-preview').textContent = pickString(pick);
   $('chord-ok').disabled = !pick.root;
 }
 function openChord(pid, i) {
   chordAt = { pid, i };
   const cur = (song.chords[pid] || [])[i] || '';
-  pick = cur ? parseChord(cur) : { root: '', ext: '', bass: '' };
-  if (!NOTES.includes(pick.root)) pick = { root: '', ext: '', bass: '' };
+  const c = parseChord(cur);
+  pick = /^[A-G][♯♭]?$/.test(c.root)
+    ? { root: c.root[0], acc: c.root[1] || '', ext: c.ext, bass: c.bass ? c.bass[0] : '', bassAcc: c.bass ? c.bass[1] || '' : '' }
+    : { root: '', acc: '', ext: '', bass: '', bassAcc: '' };
   $('chord-ext-input').value = CHORD_TYPES.includes(pick.ext) ? '' : pick.ext;
   $('chord-clear').disabled = !cur;
   drawPick();
@@ -423,9 +434,12 @@ function closeChord() { chordAt = null; chordDlg.close(); }
 chordDlg.addEventListener('click', e => {
   const b = e.target.closest('button');
   if (!b || !pick) return;
-  if ('root' in b.dataset) pick.root = b.dataset.root;
-  else if ('ext' in b.dataset) { pick.ext = b.dataset.ext; $('chord-ext-input').value = ''; }
-  else if ('bass' in b.dataset) pick.bass = b.dataset.bass;
+  const d = b.dataset;
+  if ('root' in d) pick.root = d.root;
+  else if ('acc' in d) pick.acc = pick.acc === d.acc ? '' : d.acc;          // nog eens tikken = uit
+  else if ('ext' in d) { pick.ext = d.ext; $('chord-ext-input').value = ''; }
+  else if ('bass' in d) { pick.bass = d.bass; if (!d.bass) pick.bassAcc = ''; }
+  else if ('bassacc' in d) pick.bassAcc = pick.bassAcc === d.bassacc ? '' : d.bassacc;
   else return;
   drawPick();
 });
@@ -434,14 +448,15 @@ $('chord-ext-input').addEventListener('input', e => {
   pick.ext = v;
   drawPick();
 });
-$('chord-ok').addEventListener('click', () => { if (pick.root) setChord(chordString(pick)); });
+$('chord-ok').addEventListener('click', () => { if (pick.root) setChord(pickString(pick)); });
 $('chord-clear').addEventListener('click', () => setChord(''));
 $('chord-cancel').addEventListener('click', closeChord);
 
 // Pdf of printen, direct met lege grids (opnemen is niet nodig). Op de iPhone kies
 // je in het printvenster Delen → Bewaar in Bestanden voor een pdf. De titel wordt
 // tijdelijk de bestandsnaam.
-$('make-pdf').addEventListener('click', () => window.print());
+// eerst de akkoordfonts laden, anders kan de pdf een vervangend font krijgen
+$('make-pdf').addEventListener('click', () => loadFonts().then(() => window.print()));
 let oldTitle = '';
 window.addEventListener('beforeprint', () => {
   oldTitle = document.title;
@@ -458,6 +473,14 @@ function setZoom(z) {
 $('zoom').addEventListener('change', e => setZoom(Number(e.target.value)));
 
 // start
+function loadFonts() {
+  if (!document.fonts) return Promise.resolve();
+  return Promise.all([
+    document.fonts.load(`bold 12px 'Roboto Condensed'`, 'CDEFGABm7'),
+    document.fonts.load(`12px 'Noto Music'`, '♯♭'),
+  ]).catch(() => {});
+}
+loadFonts();
 save();
 fillSettings();
 drawSheet();

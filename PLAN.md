@@ -128,6 +128,11 @@ Het blad is A4 staand: 197 mm bruikbare breedte en marges van 10 / 6,5 / 7 / 6,5
 - **Pdf:** gecontroleerd dat ↓ ↑ x, accenten en akkoorden goed in de pdf komen; klikvlakken worden niet afgedrukt.
 - **Code:** alles in `js/app.js` (sectie "vakjes en akkoorden aantikken" en "undo"); pop-up `#chord-dialog` in `index.html`.
 - **Probleem na publicatie (step 3a):** de gebruiker kon geen hokjes aanklikken. Oorzaak: de browser gebruikte nieuwe `index.html` met oude, gecachte JS-bestanden (GitHub Pages cachet ca. 10 min). Oplossing: alle verwijzingen naar css en js hebben `?v=dev`; de workflow vervangt dat bij publiceren door de korte commit-hash. Nieuwe imports dus altijd met `?v=dev` schrijven. Verder `pointer-events: all` op de klikvlakken en een rode foutbalk bovenaan als een script niet laadt of een fout geeft.
+- **Step 3f (akkoordkiezer, akkoordfont, aanwijzingen gecentreerd):**
+  - Akkoordkiezer in stappen: Root C–B (`NOTE_LETTERS`) met ♯/♭ eronder (`ACCIDENTALS`, nog eens tikken = uit), Type (`CHORD_TYPES`: major, m, 7, maj7, m7, sus2, sus4, dim, aug, add9) + eigen type, Bass note (none + C–B) met ♯/♭ (alleen actief bij een basnoot). Geen aparte knoppen meer voor C♯, D♭ enz. Oude akkoorden (ook met 6, 9 …) blijven geldig; hun type komt dan in het eigen-type-veld.
+  - Fonts in `fonts/` (woff2 van Google Fonts, SIL OFL, licenties erbij): Roboto Condensed Bold (latin) en Noto Music (alleen het muziekblok; met fontTools gecontroleerd: U+266F ♯ en U+266D ♭ zitten erin). `@font-face` in `css/app.css` met `font-display: block`; de workflow kopieert `fonts/`. Make PDF wacht eerst op `document.fonts.load`. In de pdf zijn beide fonts ingebed (pdffonts).
+  - Weergave (`chordRuns`, `runsSvg`, `chordSvg` in `render.js`): `CHORD_FS` 8,5 pt, letterafstand `CHORD_LS` −0,03 em, ♯/♭ 70 % (`CHORD_ACC`), bovenkant gelijk met de hoofdletterhoogte, linkerruimte van het teken weggehaald (direct tegen de letter), iets aangezet met een dunne omlijning. Breedtes uit `js/chordfont.js` (advance-tabel Roboto Condensed Bold, maten ♯/♭). Gemeten in Chromium: G♯m 4,6 mm, Fmaj7 4,8 mm, C♯m7 5,3 mm (vakje 5,57 mm).
+  - Aanwijzingen (`annSvg`): alles gecentreerd. Eén tel (p, mp, mf, f, a tempo): gecentreerd onder het vakje. Meer tellen: label gecentreerd onder het eerste vakje, eindstreepje / einde hairpin onder het midden van het laatste. rit. heeft nu ook een lengte (`ANN_SPAN`) met stippellijn en eindstreepje.
 - **Getest (Playwright, iPhone 13-emulatie met echte touch-events):** 4 tikken = terug naar leeg; lang indrukken = accent; veeg = geen wijziging; akkoord invullen en wissen; Undo stap voor stap; pdf bekeken. Versielabel `step 3`.
 
 ### Templates en voorbeeld
@@ -150,6 +155,8 @@ Het blad is A4 staand: 197 mm bruikbare breedte en marges van 10 / 6,5 / 7 / 6,5
 | `js/render.js` | Tekent het blad als SVG in mm: `renderSheet(song, {blankHead})` (met pagina's), `renderTemplate(ts, res)`, `fillCellSvg`, `blockHeight`, `pagesOf`. Constanten bovenaan: `PAGE_W = 197`, `PAGE_H = 280`, `L = 12`, `S = 5.57`, `GAP = 5.0`, `TOP_EXTRA = 7.3`, `REP`. |
 | `js/glyphs.js` | Contouren van de maatsoortcijfers 2, 3, 4, 6 en 8. |
 | `js/verdana.js` | Breedtetabel Verdana (tekens 32–255) en `verdanaWidth(text, sizeMm)`. |
+| `js/chordfont.js` | Breedtetabel Roboto Condensed Bold (tekens 32–126), maten van ♯/♭ uit Noto Music, `rcWidth(text)`. |
+| `fonts/` | Roboto Condensed Bold en Noto Music (woff2, SIL OFL) voor de akkoorden. |
 | `.github/workflows/pages.yml` | Publicatie naar GitHub Pages. |
 | `README.md` | Gebruik, publiceren en bijwerken (Nederlands). |
 | `Instructies-slagpatroon-songvorm/INSTRUCTIES.md` | Opmaakregels (leidend), bijgewerkt in stap 1. |
