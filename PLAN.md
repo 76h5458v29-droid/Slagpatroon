@@ -40,6 +40,7 @@ Een statische webapp die via de microfoon hoort welk slagpatroon iemand op gitaa
 
 ### Song form
 
+- **Start:** een nieuw nummer heeft nog geen parts; ze komen er pas bij via Add part. Ook het laatste part kan verwijderd worden.
 - **Kolommen:** Part, Bars, Repeats en de knoppen ↑ ↓ ✕.
 - **Part:** dropdown met Intro, Verse, Pre-chorus, Chorus, Post-chorus, Bridge, Interlude, Solo, Instrumental, Outro (in deze volgorde, ook in Add part) en "Custom…". Custom… opent een invulveld van maximaal 20 tekens.
 - **Repeats:** hoe vaak het part achter elkaar gespeeld wordt. Bij 2 of meer: ‖: links van de eerste regel, :‖ rechts van de laatste regel en "Nx" (vet) boven het rechter teken.
@@ -94,7 +95,7 @@ Het blad is A4 staand: 197 mm bruikbare breedte en marges van 10 / 6,5 / 7 / 6,5
 - **Afdruk:** `.page` 197 mm breed zonder vaste hoogte; `break-after: page` op elke pagina behalve `.page-last`. Niet afhankelijk van `break-inside: avoid` (blijft als extra).
 - **Template:** `template.html` gebruikt dezelfde pagina-opmaak (vel 210 mm, geen schaduw en geen paginanummer). Template en voorbeeld blijven 1 pagina; de bestanden in `Instructies-slagpatroon-songvorm/` zijn niet opnieuw gemaakt, want de opmaak binnen de pagina is ongewijzigd.
 - **Getest (Playwright, pdfinfo, png's):** lang nummer 4/4 in 8e en 16e → 2 pagina's, part over twee pagina's verdeeld, geen blok over de grens; randgeval 3/4 16e met 279,4 mm inhoud → 1 pagina, met één maat extra → 2; templates 4/4 8e/16e, 6/8 16e en voorbeelden → 1 pagina; 390 px: niets afgekapt.
-- Versielabel: `step 2` (na §2b: `step 2f`).
+- Versielabel: `step 2` (na §2b: `step 2g`).
 
 ## 2b. Nummering van delen en 2x (na stap 2, op verzoek van de gebruiker)
 
@@ -119,7 +120,7 @@ Het blad is A4 staand: 197 mm bruikbare breedte en marges van 10 / 6,5 / 7 / 6,5
 
 | Bestand | Inhoud |
 | --- | --- |
-| `index.html` | App: Settings, Song form, pop-up Add part, zoom, blad (`#sheet`). Versielabel in de topbalk (nu `step 2f`). |
+| `index.html` | App: Settings, Song form, pop-up Add part, zoom, blad (`#sheet`). Versielabel in de topbalk (nu `step 2g`). |
 | `template.html` | Printbare lege template of voorbeeld (zie §2). |
 | `css/app.css` | Opmaak app, smalle schermen, print-CSS (`@page`), template-pagina (`body.tpl`). |
 | `js/app.js` | UI-logica: Settings, Song form, Add part, opslag, zoom, tekenen van het blad. |

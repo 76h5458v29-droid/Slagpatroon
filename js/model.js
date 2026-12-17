@@ -67,12 +67,7 @@ export function defaultSong() {
     ts: '4/4',
     res: 8,
     bpm: 100,
-    parts: [
-      { id: newId(), name: 'Intro', bars: 4, times: 1 },
-      { id: newId(), name: 'Verse', bars: 4, times: 1 },
-      { id: newId(), name: 'Chorus', bars: 4, times: 1 },
-      { id: newId(), name: 'Bridge', bars: 4, times: 1 },
-    ],
+    parts: [], // leeg: parts komen er pas bij als de gebruiker ze kiest
     cells: {},
     chords: {},
   });

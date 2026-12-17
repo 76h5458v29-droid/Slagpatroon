@@ -137,7 +137,6 @@ function movePart(i, dir) {
   drawParts();
 }
 function delPart(i) {
-  if (song.parts.length <= 1) return;
   const p = song.parts[i];
   const repeats = song.parts.filter(q => q.repeatOf === p.id);
   const filled = !p.repeatOf && (song.cells[p.id].some(c => c.d) || song.chords[p.id].some(Boolean));
