@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Slagpatroon template</title>
-  <link rel="stylesheet" href="css/app.css">
+  <link rel="stylesheet" href="css/app.css?v=dev">
 </head>
 <body class="tpl">
   <!-- Lege template of voorbeeld om te printen.
@@ -13,8 +13,8 @@
        template.html?ts=4-4&res=8&example=2  voorbeeld nummering -->
   <main><section id="sheet-wrap"><div id="sheet" class="sheet"></div></section></main>
   <script type="module">
-    import { renderTemplate, renderSheet } from './js/render.js';
-    import { normalizeSong } from './js/model.js';
+    import { renderTemplate, renderSheet } from './js/render.js?v=dev';
+    import { normalizeSong } from './js/model.js?v=dev';
     const q = new URLSearchParams(location.search);
     const ts = (q.get('ts') || '4-4').replace('-', '/');
     const res = Number(q.get('res')) === 16 ? 16 : 8;

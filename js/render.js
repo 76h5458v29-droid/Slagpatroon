@@ -3,9 +3,9 @@
 // dezelfde breedte, zodat scherm en afdruk (A4 staand) gelijk zijn.
 import {
   cellsPerBar, countLabels, isBeatLabel, beamGroupSize, layoutBlocks, paginate,
-} from './model.js';
-import { TS_DIGITS } from './glyphs.js';
-import { verdanaWidth } from './verdana.js';
+} from './model.js?v=dev';
+import { TS_DIGITS } from './glyphs.js?v=dev';
+import { verdanaWidth } from './verdana.js?v=dev';
 
 export const PAGE_W = 197;   // 21 cm min 2 × 0,65 cm marge
 export const PAGE_H = 280;   // 29,7 cm min 1 cm boven en 0,7 cm onder

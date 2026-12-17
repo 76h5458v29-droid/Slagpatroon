@@ -24,7 +24,7 @@ Een statische webapp die via de microfoon hoort welk slagpatroon iemand op gitaa
   git push origin claude/elegant-hamilton-q9df9o:main
   ```
 
-- **Publiceren:** GitHub Pages via GitHub Actions (`.github/workflows/pages.yml`) bij elke push naar `main`. In de repo staat Settings → Pages → Source op "GitHub Actions". De workflow kopieert alleen `index.html`, `template.html`, `css/` en `js/` naar de site.
+- **Publiceren:** GitHub Pages via GitHub Actions (`.github/workflows/pages.yml`) bij elke push naar `main`. In de repo staat Settings → Pages → Source op "GitHub Actions". De workflow kopieert alleen `index.html`, `template.html`, `css/` en `js/` naar de site en vervangt `?v=dev` door de commit-hash.
 - **Leidend voor de opmaak:** `Instructies-slagpatroon-songvorm/INSTRUCTIES.md` plus de voorbeelden in die map. Wijzigt de opmaak, werk dan INSTRUCTIES.md bij en maak de templates en voorbeelden opnieuw (zie §6).
 - **Lettertype:** Tahoma, met Verdana en sans-serif als reserve. iOS heeft geen Tahoma, dus breedtes worden in Verdana geschat.
 - **Ontwikkelaanpak:** geen build-stap en geen externe libraries. ES-modules in de browser.
@@ -118,6 +118,7 @@ Het blad is A4 staand: 197 mm bruikbare breedte en marges van 10 / 6,5 / 7 / 6,5
 - **Zoom:** 400% toegevoegd, voor 16e-vakjes op de iPhone (bij 200% ca. 10 px breed, bij 400% ca. 20 px).
 - **Pdf:** gecontroleerd dat ↓ ↑ x, accenten en akkoorden goed in de pdf komen; klikvlakken worden niet afgedrukt.
 - **Code:** alles in `js/app.js` (sectie "vakjes en akkoorden aantikken" en "undo"); pop-up `#chord-dialog` in `index.html`.
+- **Probleem na publicatie (step 3a):** de gebruiker kon geen hokjes aanklikken. Oorzaak: de browser gebruikte nieuwe `index.html` met oude, gecachte JS-bestanden (GitHub Pages cachet ca. 10 min). Oplossing: alle verwijzingen naar css en js hebben `?v=dev`; de workflow vervangt dat bij publiceren door de korte commit-hash. Nieuwe imports dus altijd met `?v=dev` schrijven. Verder `pointer-events: all` op de klikvlakken en een rode foutbalk bovenaan als een script niet laadt of een fout geeft.
 - **Getest (Playwright, iPhone 13-emulatie met echte touch-events):** 4 tikken = terug naar leeg; lang indrukken = accent; veeg = geen wijziging; akkoord invullen en wissen; Undo stap voor stap; pdf bekeken. Versielabel `step 3`.
 
 ### Templates en voorbeeld
@@ -132,7 +133,7 @@ Het blad is A4 staand: 197 mm bruikbare breedte en marges van 10 / 6,5 / 7 / 6,5
 
 | Bestand | Inhoud |
 | --- | --- |
-| `index.html` | App: Settings, Song form, pop-up Add part, zoom, blad (`#sheet`). Versielabel in de topbalk (nu `step 3`). |
+| `index.html` | App: Settings, Song form, pop-up Add part, zoom, blad (`#sheet`). Versielabel in de topbalk (nu `step 3a`). |
 | `template.html` | Printbare lege template of voorbeeld (zie §2). |
 | `css/app.css` | Opmaak app, smalle schermen, print-CSS (`@page`), template-pagina (`body.tpl`). |
 | `js/app.js` | UI-logica: Settings, Song form, Add part, opslag, zoom, tekenen van het blad. |
@@ -242,3 +243,4 @@ Zie §2c.
 3. Maak de templates en voorbeelden opnieuw met `template.html` (zie §4, met Verdana geïnstalleerd).
 4. Pas de kopregel of het lijntje in `gen.js` mee aan, alleen ter referentie.
 5. Test op 390 px en op A4. Werk de README en het versielabel in `index.html` bij.
+6. Nieuwe JS-bestanden of imports altijd met `?v=dev` (cache-versie, zie §2c).
