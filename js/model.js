@@ -134,7 +134,7 @@ export function cellOwner(parts, i) {
 }
 
 export const PART_NAMES = ['Intro', 'Verse', 'Pre-chorus', 'Chorus', 'Bridge'];
-export const CUSTOM_NAME_MAX = 14;
+export const CUSTOM_NAME_MAX = 20;
 
 // Naam zoals getoond: meerdere originele parts met dezelfde naam worden genummerd
 // (Verse 1, Verse 2). Een 'Repeat of' krijgt de naam van zijn origineel.

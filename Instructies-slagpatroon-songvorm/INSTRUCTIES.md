@@ -1,4 +1,4 @@
-# Instructies: slagpatroon-songvorm (versie 17 dec 2026, bijgewerkt: kop zonder Feel-label, herhalingen op één regel)
+# Instructies: slagpatroon-songvorm (versie 17 dec 2026, bijgewerkt: kop zonder Feel-label, herhalingen op één regel, deelnaam boven de akkoordrij)
 
 Deze versie vervangt alle eerdere instructies over de songvorm (de oude liggende "Songvorm" met 4 grids en de staande versie met puntjesregels boven elk grid). Bekijk eerst de voorbeelden in deze map; die zijn leidend als tekst en beeld ooit verschillen.
 
@@ -55,7 +55,7 @@ Er staat géén puntjesregel meer boven een grid.
 
 ### Links en rechts van het grid
 
-- **Deelnaam:** links naast de akkoordrij, 8 pt, op een lijntje. Dat lijntje loopt op de hoogte van de grens tussen akkoordrij en tellenrij. Linkerkolom zo breed dat "Pre-chorus" in 8 pt Verdana past, plus 0,5 mm (ca. 1,58 cm). Langere namen krimpen horizontaal tot die breedte. Eigen namen hooguit 14 tekens.
+- **Deelnaam:** 8 pt, op een lijntje (0,5 pt) in de linkerkolom. Dat lijntje loopt op de hoogte van de bovenkant van de akkoordrij en sluit aan op de bovenste lijn van het grid, alsof die naar links doorloopt. De naam staat op het lijntje, dus boven de akkoordrij; een lange naam loopt naar rechts door boven de akkoordvakjes. Linkerkolom ca. 1,2 cm breed. Uitzondering: bij het eerste grid (pijltjes en noten boven maat 1) mag de naam niet over de noten lopen; daar krimpt hij zo nodig horizontaal tot hij in de linkerkolom past. Eigen namen hooguit 20 tekens.
 - Meerdere verschillende delen met dezelfde naam worden genummerd: Verse 1, Verse 2.
 - **Maatsoort** (bijv. 4/4, groot en vet): alleen bij het eerste grid, links naast tellenrij en lege rij.
 - **Herhalingstekens**, alleen bij een deel dat herhaald wordt:
@@ -80,7 +80,7 @@ Er staat géén puntjesregel meer boven een grid.
 - 8 grids van 4 maten.
 - Deelnamen voorgedrukt: Intro, Verse, Chorus, Bridge. Grid 5 tot en met 8 krijgen een leeg lijntje om de naam in te vullen.
 - Grid 2 tot en met 8 hebben ‖: en :‖ met `... x` om in te vullen; grid 1 heeft de maatsoort en geen herhalingstekens.
-- Ruimte tussen de grids: ca. 0,35 cm.
+- Ruimte tussen de grids: ca. 0,5 cm (de deelnaam staat in die ruimte).
 
 ## Ingevuld nummer (de app, of Claude zet een foto om)
 
@@ -89,7 +89,8 @@ Zie `Slagpatroon-4-4-8e-voorbeeld`.
 - Delen staan in de volgorde van het nummer.
 - Een deel dat voor het eerst voorkomt krijgt een grid. Het grid heeft zoveel maten als het deel lang is (bijv. intro 2 maten) en staat links uitgelijnd.
 - Een deel dat al eerder voorkwam en hetzelfde is (bijv. de tweede Verse of Chorus) krijgt geen grid. Alleen de naam staat op een lijntje, met dezelfde tussenruimte als de grids, zodat het geheel even rustig oogt.
-- Wordt zo'n herhaald deel meer keer achter elkaar gespeeld, dan staat er één naamregel met het aantal (8 pt) rechts naast de naam, bijv. "Chorus 2 x". Ook losse herhalingen van hetzelfde deel direct na elkaar worden samengevoegd tot één regel met het totaal.
+- Zo'n naamregel ziet eruit als de bovenkant van een grid: naam op het lijntje, daaronder één rij ruimte.
+- Wordt zo'n herhaald deel meer keer achter elkaar gespeeld, dan staat er één naamregel met het aantal (8 pt) achter de naam, bijv. "Chorus 2 x". Ook losse herhalingen van hetzelfde deel direct na elkaar worden samengevoegd tot één regel met het totaal.
 - Herhalingstekens en het aantal alleen bij een deel dat herhaald wordt (in het voorbeeld alleen de Verse, `2 x`).
 - Geen lege grids aan het eind.
 

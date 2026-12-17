@@ -10,15 +10,14 @@ import { verdanaWidth } from './verdana.js';
 export const PAGE_W = 197;   // 21 cm min 2 × 0,65 cm marge
 const PT = 0.3528;           // 1 pt in mm
 const NAME_FS = 8 * PT;      // deelnaam en "2 x": 8 pt
-// Linkerkolom: "Pre-chorus" in 8 pt Verdana (iOS heeft geen Tahoma) + 0,5 mm.
-const NAME_MAX = verdanaWidth('Pre-chorus', NAME_FS);
-const L = NAME_MAX + 0.5;
+const L = 12;                // linkerkolom (maatsoort, ‖:); de naam staat erboven
+// Ruimte voor de naam als die niet naar rechts mag doorlopen (eerste grid met noten).
+const NAME_MAX = L - 0.5;
 const S = 5.57;              // hoogte van een rij; 8e-vakje vierkant
 // Herhalingstekens (vanaf de rand van het grid): puntjes, dunne en dikke streep.
-// Krapper dan in het oude voorbeeld, zodat :‖ bij 4 maten binnen 197 mm valt.
-const REP = { dot: 1.55, thin: 2.2, thick: 2.75 };
+const REP = { dot: 2.03, thin: 2.71, thick: 3.32 };
 const TOP_EXTRA = 7.3;       // ruimte voor pijltjes en noten boven de eerste maat
-const GAP = 3.5;             // ruimte tussen blokken
+const GAP = 5.0;             // ruimte tussen blokken (de deelnaam staat erin)
 const THIN = 0.25 * PT;      // ¼ pt
 const BAR = 1 * PT;          // 1 pt
 const GREY = '#e6e6e6';
@@ -87,24 +86,26 @@ function renderHead(song, tpl = false) {
   return svg(y3 + 2.1, b, 'blk-head');
 }
 
-// 'Repeat of': alleen de naam op een lijntje, bij meer keer "2 x" rechts naast de naam.
+// 'Repeat of': alleen de naam op een lijntje, bij meer keer "2 x" erachter.
 function renderName(blk) {
-  const y = GAP + S;
-  let b = label(blk.label, y);
+  // lijntje op dezelfde plek als bij een grid (bovenkant akkoordrij), daaronder één
+  // rij ruimte, zodat naamregels en grids hetzelfde ritme houden
+  const y = GAP;
+  let b = label(blk.label, y, false);
   if (blk.times > 1) {
-    const x = Math.min(verdanaWidth(blk.label, NAME_FS), NAME_MAX) + 1.2;
-    b += text(x, y - 0.95, `${blk.times} x`, NAME_FS);
+    b += text(verdanaWidth(blk.label, NAME_FS) + 1.2, y - 0.95, `${blk.times} x`, NAME_FS);
   }
-  return svg(y + 0.3, b, 'blk-name');
+  return svg(y + S, b, 'blk-name');
 }
 
-// Deelnaam op een lijntje (lijn op hoogte y). Te brede namen krimpen horizontaal
-// (geschat met de breedtetabel van Verdana).
-function label(name, y) {
-  const fit = verdanaWidth(name, NAME_FS) > NAME_MAX
+// Deelnaam (8 pt) op een lijntje op hoogte y; het lijntje sluit aan op de bovenste
+// lijn van de akkoordrij. Een lange naam loopt naar rechts door; met fit=true krimpt
+// hij horizontaal tot hij in L past (breedte geschat met Verdana).
+function label(name, y, fit) {
+  const squeeze = fit && verdanaWidth(name, NAME_FS) > NAME_MAX
     ? ` textLength="${f(NAME_MAX)}" lengthAdjust="spacingAndGlyphs"` : '';
-  return `<text x="0" y="${f(y - 0.95)}" font-size="${f(NAME_FS)}"${fit}>${esc(name)}</text>` +
-    line(0, y, L - 0.17, y, 0.5 * PT);
+  return `<text x="0" y="${f(y - 0.95)}" font-size="${f(NAME_FS)}"${squeeze}>${esc(name)}</text>` +
+    line(0, y, L, y, 0.5 * PT);
 }
 
 // Gebalkte noten boven één maat zoals in het voorbeeld: stok recht onder het
@@ -190,7 +191,9 @@ function renderGrid(song, blk) {
   }
 
   // deelnaam links naast de akkoordrij, op een lijntje
-  if (blk.firstRow) fg += label(blk.label, yT);
+  // deelnaam op het lijntje van de bovenkant van de akkoordrij; bij het eerste grid
+  // (pijltjes en noten erboven) krimpen tot binnen L
+  if (blk.firstRow) fg += label(blk.label, yC, blk.firstGrid);
 
   // maatsoort bij het eerste grid
   if (blk.firstGrid) {
