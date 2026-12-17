@@ -1,5 +1,5 @@
 // Hoofdscript: instellingen, songvorm, opslag en weergave.
-import { defaultSong, normalizeSong, newId } from './model.js';
+import { defaultSong, normalizeSong, newId, findSource, PART_NAMES } from './model.js';
 import { renderSheet } from './render.js';
 
 const STORE_KEY = 'slagpatroon.song.v1';
@@ -62,6 +62,7 @@ function drawParts() {
       <td><input type="text" data-k="name" aria-label="Naam deel"></td>
       <td class="num"><input type="number" inputmode="numeric" min="1" max="64" data-k="bars" aria-label="Aantal maten"></td>
       <td class="num"><input type="number" inputmode="numeric" min="1" max="16" data-k="times" aria-label="Aantal keer"></td>
+      <td class="chk"><input type="checkbox" data-k="repeat" aria-label="Herhaling"></td>
       <td class="btns">
         <button type="button" data-act="up" aria-label="Omhoog">↑</button>
         <button type="button" data-act="down" aria-label="Omlaag">↓</button>
@@ -70,7 +71,17 @@ function drawParts() {
     tr.querySelector('[data-k=name]').value = p.name;
     tr.querySelector('[data-k=bars]').value = p.bars;
     tr.querySelector('[data-k=times]').value = p.times;
-    tr.querySelector('[data-k=name]').addEventListener('input', e => setPart(i, { name: e.target.value }));
+    const rep = tr.querySelector('[data-k=repeat]');
+    const canRepeat = Boolean(findSource(song.parts.map((q, j) => j === i ? { ...q, repeat: true } : q), i));
+    rep.checked = p.repeat;
+    rep.disabled = !canRepeat && !p.repeat;
+    rep.title = canRepeat ? 'Gelijk aan het eerdere deel met dezelfde naam' : 'Geen eerder deel met deze naam';
+    tr.querySelector('[data-k=bars]').disabled = p.repeat;
+    if (p.repeat) tr.classList.add('is-repeat');
+    rep.addEventListener('change', e => { setPart(i, { repeat: e.target.checked }); drawParts(); });
+    const nameIn = tr.querySelector('[data-k=name]');
+    nameIn.addEventListener('input', e => setPart(i, { name: e.target.value }));
+    nameIn.addEventListener('change', () => drawParts());
     for (const k of ['bars', 'times']) {
       tr.querySelector(`[data-k=${k}]`).addEventListener('change', e => {
         setPart(i, { [k]: e.target.value });
@@ -104,10 +115,30 @@ function delPart(i) {
   update({ parts: song.parts.filter((_, j) => j !== i) });
   drawParts();
 }
-$('add-part').addEventListener('click', () => {
-  update({ parts: [...song.parts, { id: newId(), name: 'Deel ' + (song.parts.length + 1), bars: 4, times: 1 }] });
-  drawParts();
+// pop-up 'Deel toevoegen'
+const dlg = $('add-dialog');
+$('add-choices').innerHTML = PART_NAMES.map(n => `<button type="button" data-name="${n}">${n}</button>`).join('');
+$('add-choices').addEventListener('click', e => {
+  const b = e.target.closest('button[data-name]');
+  if (b) addPart(b.dataset.name);
 });
+$('add-custom-form').addEventListener('submit', e => {
+  e.preventDefault();
+  const n = $('add-custom').value.trim();
+  if (n) addPart(n);
+});
+$('add-cancel').addEventListener('click', () => dlg.close());
+$('add-part').addEventListener('click', () => {
+  $('add-custom').value = '';
+  if (dlg.showModal) dlg.showModal(); else dlg.setAttribute('open', '');
+});
+function addPart(name) {
+  // Bestaat het deel al, dan standaard als herhaling met dezelfde lengte.
+  const parts = [...song.parts, { id: newId(), name, bars: 4, times: 1, repeat: true }];
+  update({ parts });
+  drawParts();
+  dlg.close();
+}
 
 // ---------- weergave ----------
 function drawSheet() {

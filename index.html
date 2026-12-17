@@ -46,12 +46,23 @@
 
       <h3>Songvorm</h3>
       <table class="parts">
-        <thead><tr><th>Deel</th><th>Maten</th><th>Keer</th><th></th></tr></thead>
+        <thead><tr><th>Deel</th><th>Maten</th><th>Keer</th><th>Herhaling</th><th></th></tr></thead>
         <tbody id="parts"></tbody>
       </table>
       <button id="add-part" type="button">Deel toevoegen</button>
-      <p class="hint">Keer = hoe vaak het deel gespeeld wordt. Bij 2 of meer krijgt het deel herhalingstekens.</p>
+      <p class="hint">Keer = hoe vaak het deel achter elkaar gespeeld wordt; bij 2 of meer krijgt het deel herhalingstekens.
+        Herhaling = gelijk aan een eerder deel met dezelfde naam; dat deel krijgt geen eigen grid.</p>
     </details>
+
+    <dialog id="add-dialog" class="no-print">
+      <h3>Deel toevoegen</h3>
+      <div id="add-choices" class="choices"></div>
+      <form id="add-custom-form" class="custom">
+        <input id="add-custom" type="text" placeholder="Eigen naam" autocomplete="off">
+        <button type="submit">Toevoegen</button>
+      </form>
+      <button type="button" id="add-cancel" class="cancel">Annuleren</button>
+    </dialog>
 
     <div class="toolbar no-print">
       <label>Zoom

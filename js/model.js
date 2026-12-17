@@ -65,8 +65,8 @@ export function defaultSong() {
     bpm: 100,
     parts: [
       { id: newId(), name: 'Intro', bars: 4, times: 1 },
-      { id: newId(), name: 'Couplet', bars: 8, times: 2 },
-      { id: newId(), name: 'Refrein', bars: 8, times: 2 },
+      { id: newId(), name: 'Verse', bars: 8, times: 1 },
+      { id: newId(), name: 'Chorus', bars: 8, times: 1 },
       { id: newId(), name: 'Bridge', bars: 4, times: 1 },
     ],
     cells: {},
@@ -86,10 +86,17 @@ export function normalizeSong(song) {
     name: String(p.name ?? ''),
     bars: clampInt(p.bars, 1, 64, 4),
     times: clampInt(p.times, 1, 16, 1),
+    repeat: Boolean(p.repeat),
   }));
+  // Herhaling: alleen geldig als er eerder een deel met dezelfde naam (zonder herhaling) is.
+  s.parts.forEach((p, i) => {
+    const src = p.repeat ? findSource(s.parts, i) : null;
+    if (!src) p.repeat = false; else p.bars = src.bars;
+  });
   const cpb = cellsPerBar(s.ts, s.res);
   const cells = {}; const chords = {};
   for (const p of s.parts) {
+    if (p.repeat) continue;
     const n = p.bars * cpb;
     const oldC = (s.cells || {})[p.id] || [];
     const oldK = (s.chords || {})[p.id] || [];
@@ -99,6 +106,23 @@ export function normalizeSong(song) {
   s.cells = cells; s.chords = chords;
   return s;
 }
+
+function sameName(a, b) { return a.trim().toLowerCase() === b.trim().toLowerCase(); }
+
+// Eerder deel (zonder herhaling) met dezelfde naam, of null.
+export function findSource(parts, i) {
+  const name = parts[i].name;
+  if (!name.trim()) return null;
+  for (let j = 0; j < i; j++) if (!parts[j].repeat && sameName(parts[j].name, name)) return parts[j];
+  return null;
+}
+
+// Deel waarvan de vakjes gebruikt worden (bij een herhaling: het origineel).
+export function cellOwner(parts, i) {
+  return parts[i].repeat ? findSource(parts, i) : parts[i];
+}
+
+export const PART_NAMES = ['Intro', 'Verse', 'Pre-chorus', 'Chorus', 'Bridge'];
 
 function clampInt(v, min, max, def) {
   const n = parseInt(v, 10);
@@ -112,6 +136,7 @@ export function layoutLines(song) {
   const per = barsPerLine(song.res);
   const all = [];
   song.parts.forEach((part, partIndex) => {
+    if (part.repeat) return; // weergave van herhalingen volgt
     for (let b = 0; b < part.bars; b++) all.push({ part, partIndex, barInPart: b });
   });
   const lines = [];
@@ -120,12 +145,13 @@ export function layoutLines(song) {
 }
 
 // Volgorde waarin gespeeld wordt (met herhalingen), voor de opname.
-// Resultaat: [{ partIndex, pass, barInPart }]
+// Resultaat: [{ partIndex, ownerId, pass, barInPart }]
 export function playOrder(song) {
   const out = [];
   song.parts.forEach((part, partIndex) => {
+    const ownerId = cellOwner(song.parts, partIndex).id;
     for (let pass = 0; pass < part.times; pass++) {
-      for (let b = 0; b < part.bars; b++) out.push({ partIndex, pass, barInPart: b });
+      for (let b = 0; b < part.bars; b++) out.push({ partIndex, ownerId, pass, barInPart: b });
     }
   });
   return out;
