@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <title>Slagpatroon</title>
+  <link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+  <header class="topbar no-print">
+    <span class="app-name">Slagpatroon</span>
+    <span class="version">stap 1</span>
+  </header>
+
+  <main>
+    <details id="settings" class="panel no-print" open>
+      <summary>Instellingen</summary>
+
+      <div class="field">
+        <label for="title">Titel</label>
+        <input id="title" type="text" placeholder="Titel van het nummer" autocomplete="off">
+      </div>
+
+      <div class="row">
+        <div class="field">
+          <label for="ts">Maatsoort</label>
+          <select id="ts">
+            <option value="4/4">4/4</option>
+            <option value="3/4">3/4</option>
+            <option value="6/8">6/8</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="res">Resolutie</label>
+          <select id="res">
+            <option value="8">8e noten</option>
+            <option value="16">16e noten</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="bpm">Tempo (BPM)</label>
+          <input id="bpm" type="number" inputmode="numeric" min="30" max="300" step="1">
+        </div>
+      </div>
+
+      <h3>Songvorm</h3>
+      <table class="parts">
+        <thead><tr><th>Deel</th><th>Maten</th><th>Keer</th><th></th></tr></thead>
+        <tbody id="parts"></tbody>
+      </table>
+      <button id="add-part" type="button">Deel toevoegen</button>
+      <p class="hint">Keer = hoe vaak het deel gespeeld wordt. Bij 2 of meer krijgt het deel herhalingstekens.</p>
+    </details>
+
+    <div class="toolbar no-print">
+      <label>Zoom
+        <select id="zoom">
+          <option value="1">100%</option>
+          <option value="1.5">150%</option>
+          <option value="2">200%</option>
+          <option value="3">300%</option>
+        </select>
+      </label>
+    </div>
+
+    <section id="sheet-wrap">
+      <div id="sheet" class="sheet"></div>
+    </section>
+  </main>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
