@@ -1,9 +1,11 @@
 // Hoofdscript: instellingen, song form, opslag en weergave. UI-teksten in het Engels.
-import { defaultSong, normalizeSong, newId, PART_NAMES, CUSTOM_NAME_MAX, partLabel as labelOf, variantLabel, canMove, repeatSources, NOTE_LETTERS, ACCIDENTALS, CHORD_TYPES, CHORD_EXT_MAX, chordString, parseChord, FILL_CYCLE, isStroke, ANN_TYPES, ANN_SPAN, ANN_LABEL, cellsPerBar } from './model.js?v=dev';
+import { defaultSong, normalizeSong, newId, PART_NAMES, CUSTOM_NAME_MAX, partLabel as labelOf, variantLabel, canMove, repeatSources, NOTE_LETTERS, ACCIDENTALS, CHORD_TYPES, CHORD_EXT_MAX, chordString, parseChord, FILL_CYCLE, isStroke, ANN_TYPES, ANN_SPAN, ANN_LABEL, cellsPerBar, playOrder } from './model.js?v=dev';
+import { runTake, measureLatency, beatsPerBar, audioSupported } from './audio.js?v=dev';
 import { renderSheet } from './render.js?v=dev';
 
 const STORE_KEY = 'slagpatroon.song.v1';
 const ZOOM_KEY = 'slagpatroon.zoom';
+const LATENCY_KEY = 'slagpatroon.latency';   // gemeten vertraging in ms (per apparaat)
 const CUSTOM = '__custom__';
 
 const $ = id => document.getElementById(id);
@@ -216,6 +218,7 @@ function addPart(p) {
 // ---------- sheet ----------
 function drawSheet() {
   $('sheet').innerHTML = renderSheet(song);
+  hiKey = '';   // markering van de lopende maat opnieuw zetten
 }
 
 // ---------- vakjes en akkoorden aantikken ----------
@@ -452,6 +455,117 @@ $('chord-ext-input').addEventListener('input', e => {
 $('chord-ok').addEventListener('click', () => { if (pick.root) setChord(pickString(pick)); });
 $('chord-clear').addEventListener('click', () => setChord(''));
 $('chord-cancel').addEventListener('click', closeChord);
+
+
+// ---------- opnemen (stap 4) ----------
+// Start: 1 maat voortellen, dan meeklikken en opnemen tot het eind van het nummer
+// (playOrder: met Repeats en herhalingen). Onderin staan part, maat en tel; de lopende
+// maat licht op in het blad. De opname blijft alleen in het geheugen (lastTake).
+let take = null;        // { abort } tijdens een opname
+let lastTake = null;    // laatste opname, voor de herkenning in stap 5
+let hiKey = '';
+
+function latencyText() {
+  const v = localStorage.getItem(LATENCY_KEY);
+  return v === null ? 'Latency: not calibrated (0 ms is used).' : `Latency: ${v} ms (calibrated on this device).`;
+}
+function highlight(ownerId, barInPart) {
+  const key = ownerId ? `${ownerId}:${barInPart}` : '';
+  if (key === hiKey) return;
+  hiKey = key;
+  for (const el of document.querySelectorAll('.blk .hit.now')) el.classList.remove('now');
+  if (!ownerId) return;
+  const cpb = cellsPerBar(song.ts, song.res);
+  let first = null;
+  for (const el of document.querySelectorAll(`.blk .hit[data-part="${ownerId}"]`)) {
+    const i = Number(el.dataset.i);
+    if (i >= barInPart * cpb && i < (barInPart + 1) * cpb && !el.classList.contains('hit-ann')) {
+      el.classList.add('now');
+      if (!first) first = el;
+    }
+  }
+  if (first) first.scrollIntoView({ block: 'center', inline: 'nearest', behavior: 'smooth' });
+}
+function checkReady() {
+  if (!audioSupported()) return 'This browser cannot record here. Use Safari on iPhone or Chrome on a computer.';
+  const bpm = Number(song.bpm);
+  if (!(bpm >= 30 && bpm <= 300)) return 'Fill in the tempo (BPM, 30–300) in Settings first.';
+  return '';
+}
+function errText(e) {
+  if (e && (e.name === 'NotAllowedError' || e.name === 'SecurityError')) return 'No access to the microphone. Allow it in the browser settings and try again.';
+  if (e && e.name === 'NotFoundError') return 'No microphone found.';
+  return 'Recording failed: ' + (e && e.message ? e.message : e);
+}
+const fmtTime = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
+
+async function record(mode) {
+  if (take) return;
+  const msg = checkReady();
+  if (msg) { alert(msg); return; }
+  const order = playOrder(song);
+  if (mode === 'take' && !order.length) { alert('Add at least one part first.'); return; }
+  const bpb = beatsPerBar(song.ts);
+  const bars = mode === 'cal' ? 2 : order.length;
+  const ctrl = new AbortController();
+  take = { abort: () => ctrl.abort() };
+  document.body.classList.add('recording');
+  $('rec-live').hidden = false;
+  $('rec-start').disabled = $('rec-cal').disabled = true;
+  $('rec-result').textContent = '';
+  $('rec-where').textContent = 'Starting…';
+  $('rec-beat').textContent = '';
+  try {
+    const res = await runTake({
+      bpm: Number(song.bpm), ts: song.ts, bars, countIn: 1, signal: ctrl.signal,
+      onTick: pos => {
+        $('rec-level').style.width = `${Math.min(100, Math.round(Math.sqrt(pos.level) * 100))}%`;
+        if (pos.phase === 'wait') return;
+        if (pos.phase === 'count') {
+          $('rec-where').textContent = mode === 'cal' ? 'Count-in. Then strum on every click' : 'Count-in';
+          $('rec-beat').textContent = String(pos.beatsLeft);
+          return;
+        }
+        $('rec-beat').textContent = String(pos.beat + 1);
+        if (mode === 'cal') { $('rec-where').textContent = `Strum on every click · bar ${pos.bar + 1}/2`; return; }
+        const o = order[pos.bar];
+        const part = song.parts[o.partIndex];
+        const pass = part.times > 1 ? ` (${o.pass + 1}/${part.times})` : '';
+        $('rec-where').textContent = `${partLabel(part)}${pass} · bar ${o.barInPart + 1}/${part.bars}`;
+        highlight(o.ownerId, o.barInPart);
+      },
+    });
+    if (mode === 'cal') {
+      const r = res.aborted ? null : measureLatency(res);
+      if (r) {
+        localStorage.setItem(LATENCY_KEY, String(r.ms));
+        $('rec-result').textContent = `Calibrated: ${r.ms} ms (${r.hits} of ${r.total} strums heard).`;
+      } else {
+        $('rec-result').textContent = res.aborted ? 'Calibration stopped.' : 'Could not hear the strums clearly. Try again: strum firmly on every click.';
+      }
+      $('rec-latency').textContent = latencyText();
+    } else {
+      res.latencyMs = Number(localStorage.getItem(LATENCY_KEY)) || 0;
+      res.songSnapshot = JSON.parse(JSON.stringify(song));
+      lastTake = res;
+      const played = Math.max(0, res.samples.length / res.sampleRate - res.songStart);
+      $('rec-result').textContent = `${res.aborted ? 'Stopped. ' : ''}Recorded ${fmtTime(played)} (${res.sampleRate / 1000} kHz). Recognising the strums follows in step 5.`;
+    }
+  } catch (e) {
+    $('rec-result').textContent = errText(e);
+  } finally {
+    take = null;
+    highlight('', 0);
+    document.body.classList.remove('recording');
+    $('rec-live').hidden = true;
+    $('rec-start').disabled = $('rec-cal').disabled = false;
+  }
+}
+$('rec-start').addEventListener('click', () => record('take'));
+$('rec-cal').addEventListener('click', () => record('cal'));
+$('rec-stop').addEventListener('click', () => take && take.abort());
+$('rec-latency').textContent = latencyText();
+window.slagpatroonLastTake = () => lastTake;   // voor tests in de console
 
 // Pdf of printen, direct met lege grids (opnemen is niet nodig). Op de iPhone kies
 // je in het printvenster Delen → Bewaar in Bestanden voor een pdf. De titel wordt

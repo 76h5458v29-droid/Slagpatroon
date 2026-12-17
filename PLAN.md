@@ -1,6 +1,6 @@
 # PLAN – Slagpatroon-app
 
-Stand: 17 december 2026. Stap 1 en 2 (met de aanvullingen in §2b) zijn af. Stap 3 (corrigeren, akkoorden, Undo) is gebouwd en getest; wacht op test en akkoord van de gebruiker. Stap 4 is nog niet begonnen.
+Stand: 18 december 2026. Stap 1 t/m 3 zijn af. Stap 4 (metronoom, opnemen, kalibratie) is gebouwd en getest (§2d); wacht op test en akkoord van de gebruiker. Stap 5 is nog niet begonnen.
 
 Dit document is bedoeld om in een nieuwe sessie zonder voorkennis direct verder te kunnen.
 
@@ -147,6 +147,18 @@ Het blad is A4 staand: 197 mm bruikbare breedte en marges van 10 / 6,5 / 7 / 6,5
 - **Bestanden in `Instructies-slagpatroon-songvorm/`:** de pdf's en png's zijn hiermee gemaakt (Verdana, 150 dpi), zodat ze gelijk zijn aan de app.
 - **`gen.js`:** de oude docx-generator. Hij is bijgewerkt maar niet meer de bron en draait hier niet: de hulpscripts notes.py en marks.py ontbreken.
 
+## 2d. Wat in stap 4 is gedaan (metronoom en opnemen)
+
+- **Paneel Record** (onder Settings): knoppen **● Start** en **Calibrate**, advies (bekabelde koptelefoon; Bluetooth 150–250 ms vertraging; audio blijft in het geheugen), de gemeten vertraging en het resultaat van de laatste opname.
+- **`js/audio.js`:** `runTake({ bpm, ts, bars, countIn, onTick, signal })`. Eén `AudioContext` (`latencyHint: 'interactive'`) voor klik én opname. Microfoon via `getUserMedia` met `echoCancellation`, `noiseSuppression` en `autoGainControl` uit. Opname via AudioWorklet `js/recorder-worklet.js` (blokken van 2048 samples met `currentFrame`, dus dezelfde klok als de klik). De worklet hangt via een gain van 0 aan de uitgang, anders draait hij niet overal.
+  - Klik: sinus 1320 Hz, eerste tel 1760 Hz, 40 ms; vooruit gepland (lookahead 200 ms, timer 25 ms).
+  - Tellen per maat (`beatsPerBar`): 4/4 → 4, 3/4 → 3, 6/8 → 2 (gepunteerde kwart; BPM is dan in gepunteerde kwarten).
+  - Na Start 1 maat voortellen, dan meeklikken tot het eind van `playOrder(song)` (met Repeats en herhalingen); daarna stopt hij zelf. **■ Stop** breekt af.
+  - Resultaat: `{ samples, sampleRate, songStart, beatDur, barDur, bars, countIn, clicks, aborted }`, tijden in s vanaf het begin van het voortellen. De app bewaart dit in `lastTake` (alleen geheugen) met `latencyMs` en een kopie van het nummer, voor stap 5. Kliktijden zitten erin, zodat stap 5 klik-lekkage kan wegfilteren.
+  - Tijdens het spelen: vaste balk onderin met part (met `(1/2)` bij Repeats), maat, tel (groot) en een niveaumeter; de lopende maat licht geel op in het blad (`.hit.now`, bij een herhaling het grid van het origineel) en scrollt in beeld. Positie = `currentTime − outputLatency`, dus wat je hoort. Scherm blijft aan (Wake Lock, waar ondersteund).
+- **Kalibratie** (`measureLatency`): 1 maat voortellen + 2 maten waarin je op elke klik aanslaat. Per klik de sterkste energiestijging (hoogdoorlaat, frames van ~1,3 ms) binnen −80 ms…+600 ms; mediaan = vertraging. Minstens de helft van de aanslagen moet gehoord zijn, anders een melding. Opgeslagen per apparaat in `localStorage` `slagpatroon.latency` (ms).
+- **Getest (Chromium met nep-microfoon uit een wav met aanslagen op 120 BPM):** kalibratie 8 van 8 aanslagen gehoord; opname van Intro + Verse 2x + Intro (6 maten op 120 BPM) = 12 s; maat en tel lopen mee, markering in het blad, automatisch stoppen. Op een echt apparaat nog niet getest (sandbox).
+
 ## 3. Bestanden (aangemaakt in stap 1; in stap 2 gewijzigd: `render.js`, `model.js`, `app.css`, `index.html`, INSTRUCTIES.md, README, PLAN)
 
 | Bestand | Inhoud |
@@ -159,6 +171,8 @@ Het blad is A4 staand: 197 mm bruikbare breedte en marges van 10 / 6,5 / 7 / 6,5
 | `js/render.js` | Tekent het blad als SVG in mm: `renderSheet(song, {blankHead})` (met pagina's), `renderTemplate(ts, res)`, `fillCellSvg`, `blockHeight`, `pagesOf`. Constanten bovenaan: `PAGE_W = 197`, `PAGE_H = 280`, `L = 12`, `S = 5.57`, `GAP = 5.0`, `TOP_EXTRA = 7.3`, `REP`. |
 | `js/glyphs.js` | Contouren van de maatsoortcijfers 2, 3, 4, 6 en 8. |
 | `js/verdana.js` | Breedtetabel Verdana (tekens 32–255) en `verdanaWidth(text, sizeMm)`. |
+| `js/audio.js` | Metronoom, opname (`runTake`) en kalibratie (`measureLatency`). |
+| `js/recorder-worklet.js` | AudioWorklet die de microfoon in blokken met framenummer doorgeeft. |
 | `js/chordfont.js` | Breedtetabel Roboto Condensed Bold (tekens 32–126), maten van ♯/♭ uit Noto Music, `rcWidth(text)`. |
 | `fonts/` | Roboto Condensed Bold en Noto Music (woff2, SIL OFL) voor de akkoorden. |
 | `.github/workflows/pages.yml` | Publicatie naar GitHub Pages. |
@@ -220,7 +234,7 @@ Zie §2a. Na akkoord van de gebruiker: stap 3.
 
 Zie §2c.
 
-### Stap 4 – Metronoom en opnemen
+### Stap 4 – Metronoom en opnemen (gebouwd, wacht op akkoord; zie §2d)
 
 - Gebruik `getUserMedia` met `echoCancellation`, `noiseSuppression` en `autoGainControl` op false. Opname via AudioWorklet in dezelfde AudioContext als de klik, voor sample-nauwkeurige timing.
 - **Na Start:** 1 maat voortellen met een klik, daarna meeklikken op het tempo.

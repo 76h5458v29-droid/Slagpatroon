@@ -10,7 +10,7 @@
 <body>
   <header class="topbar no-print">
     <span class="app-name">Slagpatroon</span>
-    <span class="version">step 3j</span>
+    <span class="version">step 4</span>
   </header>
 
   <main>
@@ -67,6 +67,24 @@
       <p class="hint">Repeats = how many times the part is played in a row (2 or more gives repeat signs and "2x").
         ↻ = repeat of an earlier part: only its name is printed, no grid. A repeat always stays below its original.</p>
     </details>
+
+    <details id="record" class="panel no-print" open>
+      <summary>Record</summary>
+      <p class="hint">Use wired headphones, so the click does not end up in the recording. Bluetooth adds 150–250 ms delay: calibrate first.
+        The recording stays on this device, in memory only, and is never saved or sent.</p>
+      <div class="rec-btns">
+        <button id="rec-start" type="button" class="primary">● Start</button>
+        <button id="rec-cal" type="button">Calibrate</button>
+      </div>
+      <p id="rec-latency" class="rec-info"></p>
+      <p id="rec-result" class="rec-info"></p>
+    </details>
+
+    <div id="rec-live" class="rec-live no-print" hidden>
+      <div class="rec-pos"><span id="rec-where"></span><span id="rec-beat" class="rec-beat"></span></div>
+      <div class="rec-meter"><span id="rec-level"></span></div>
+      <button id="rec-stop" type="button">■ Stop</button>
+    </div>
 
     <dialog id="add-dialog" class="no-print">
       <h3>Add part</h3>

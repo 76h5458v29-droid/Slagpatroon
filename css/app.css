@@ -189,3 +189,25 @@ body.tpl .sheet { width: 210mm; min-width: 0; padding: 0; }
 body.tpl .page { box-shadow: none; }
 body.tpl .page-no { display: none; }
 @media print { body.tpl .sheet { width: 197mm; } }
+
+/* opnemen */
+.rec-btns { display: flex; gap: 8px; margin: 8px 0; }
+.rec-btns button { flex: 1; padding: 10px 8px; }
+.rec-btns .primary { font-weight: bold; color: #b00020; }
+.rec-info { margin: 6px 0; font-size: 14px; color: #333; }
+.rec-info:empty { display: none; }
+.rec-live {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 20;
+  display: grid; grid-template-columns: 1fr auto; gap: 6px 12px; align-items: center;
+  padding: 10px 14px; padding-bottom: max(10px, env(safe-area-inset-bottom));
+  background: #222; color: #fff; font-size: 17px;
+}
+.rec-live[hidden] { display: none; }
+.rec-pos { display: flex; gap: 12px; align-items: baseline; min-width: 0; }
+.rec-pos span:first-child { overflow-wrap: anywhere; line-height: 1.25; }
+.rec-beat { font-size: 28px; font-weight: bold; min-width: 1.2em; }
+.rec-meter { grid-column: 1; height: 6px; background: #444; border-radius: 3px; overflow: hidden; }
+.rec-meter span { display: block; height: 100%; width: 0; background: #4caf50; }
+.rec-live button { grid-row: 1 / span 2; grid-column: 2; padding: 12px 16px; font-weight: bold; }
+.blk .hit.now { fill: rgba(255, 196, 0, .35); }
+body.recording main { padding-bottom: 90px; }

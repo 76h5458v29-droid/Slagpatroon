@@ -11,7 +11,7 @@ Zie `PLAN.md` voor details, keuzes en de resterende stappen.
 - [x] Stap 1: instellingen, song form en blad (A4 staand, volgens `Instructies-slagpatroon-songvorm`)
 - [x] Stap 2: paginering (nieuwe A4-pagina alleen als de vorige vol is; grids nooit gesplitst, regels van een part mogen over twee pagina's)
 - [x] Stap 3: corrigeren, akkoorden, ongedaan maken, pdf
-- [ ] Stap 4: metronoom en opnemen
+- [x] Stap 4: metronoom en opnemen (wacht op test)
 - [ ] Stap 5: slagen herkennen en automatische tests
 - [ ] Stap 6: accent en gedempte slag
 - [ ] Stap 7: richting (experimenteel) en herhalingen samenvoegen
@@ -37,11 +37,17 @@ De app en het blad zijn in het Engels.
    - tik op een vakje in de onderste rij: ↓ → ↑ → x (gedempt) → R (alleen grondtoon/basnoot) → rustteken → leeg;
    - houd een vakje ingedrukt (of rechtsklik met de muis) voor het paneel met accent (>), staccato/choke (·) en fermate;
    - tik onder een vakje (onder het grid) voor een aanwijzing die daar begint: PM, let ring, cresc., dim. (met lengte), p, mp, mf, f, rit. (met lengte), a tempo; alles gecentreerd onder de vakjes;
-   - tik op een vakje in de bovenste rij: kies in stappen de grondtoon (C D E F G A B, eventueel ♯ of ♭ onder Accidentals), de soort (maj, m, 7, maj7, m7, sus2, sus4, dim, aug, add9, of zelf typen) en eventueel een basnoot (C … B met ♯/♭; standaard geen, nog eens tikken zet hem uit), en bevestig met **OK**. **Delete** wist het akkoord. Akkoorden staan in Roboto Condensed Bold; ♯/♭ (Noto Music) klein en hoog tegen de toon, toevoeging en bastoon klein en hoog achter het akkoord (F<sup>maj7</sup>). Het akkoord staat gecentreerd in zijn eigen vakje; past het niet, dan komen toevoeging en bastoon eronder.;
+   - tik op een vakje in de bovenste rij: kies in stappen de grondtoon (C D E F G A B, eventueel ♯ of ♭ onder Accidentals), de soort (maj, m, 7, maj7, m7, sus2, sus4, dim, aug, add9, of zelf typen) en eventueel een basnoot (C … B met ♯/♭; standaard geen, nog eens tikken zet hem uit), en bevestig met **OK**. **Delete** wist het akkoord. Akkoorden staan in Roboto Condensed Bold; ♯/♭ (Noto Music) klein en hoog tegen de toon, toevoeging en bastoon klein en hoog achter het akkoord (F<sup>maj7</sup>). Het akkoord staat gecentreerd in zijn eigen vakje; past het niet, dan komen toevoeging en bastoon eronder;
    - **Undo** maakt de laatste wijzigingen ongedaan (ook in Settings en Song form), stap voor stap;
    - scrollen telt niet als tik. Gebruik bij 16e op de iPhone zoom 300% of 400%.
 7. Met **Make PDF / Print** maak je direct een pdf of print je het blad, ook met lege grids (opnemen is niet nodig). Op de iPhone: in het printvenster Delen → Bewaar in Bestanden.
 8. Met **Zoom** maak je het blad groter. Op de iPhone kun je het blad dan horizontaal verschuiven.
+9. Opnemen (paneel **Record**; vul eerst Tempo (BPM) in):
+   - gebruik een bekabelde koptelefoon, zodat de klik niet in de opname komt;
+   - **Calibrate** (eenmalig per apparaat/koptelefoon): na 1 maat voortellen sla je 2 maten lang op elke klik aan. De gemeten vertraging wordt op dit apparaat bewaard. Bluetooth geeft 150–250 ms vertraging;
+   - **● Start**: 1 maat voortellen, daarna klikt de metronoom mee en neemt de app op tot het eind van het nummer (met alle Repeats en herhalingen). Onderin zie je part, maat en tel; de lopende maat licht op in het blad. **■ Stop** breekt af;
+   - bij 6/8 klikt de metronoom op 1 en 4 (gepunteerde kwarten); BPM is dan in gepunteerde kwarten;
+   - de opname blijft alleen in het geheugen en wordt nergens opgeslagen of verstuurd. Het herkennen van de slagen volgt in stap 5.
 
 Alles wat je invult, wordt automatisch in de browser op dit apparaat bewaard.
 
