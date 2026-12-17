@@ -134,7 +134,7 @@ export function cellOwner(parts, i) {
   return p.repeatOf ? parts.find(q => q.id === p.repeatOf) : p;
 }
 
-export const PART_NAMES = ['Intro', 'Verse', 'Pre-chorus', 'Chorus', 'Bridge'];
+export const PART_NAMES = ['Intro', 'Verse', 'Pre-chorus', 'Chorus', 'Post-chorus', 'Bridge', 'Interlude', 'Solo', 'Instrumental', 'Outro'];
 export const CUSTOM_NAME_MAX = 20;
 
 // Naam zoals getoond.

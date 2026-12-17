@@ -41,7 +41,7 @@ Een statische webapp die via de microfoon hoort welk slagpatroon iemand op gitaa
 ### Song form
 
 - **Kolommen:** Part, Bars, Repeats en de knoppen ↑ ↓ ✕.
-- **Part:** dropdown met Intro, Verse, Pre-chorus, Chorus, Bridge en "Custom…". Custom… opent een invulveld van maximaal 20 tekens.
+- **Part:** dropdown met Intro, Verse, Pre-chorus, Chorus, Post-chorus, Bridge, Interlude, Solo, Instrumental, Outro (in deze volgorde, ook in Add part) en "Custom…". Custom… opent een invulveld van maximaal 20 tekens.
 - **Repeats:** hoe vaak het part achter elkaar gespeeld wordt. Bij 2 of meer: ‖: links van de eerste regel, :‖ rechts van de laatste regel en "Nx" (vet) boven het rechter teken.
 - **Add part:** een pop-up met de vaste namen, een eigen naam, en onder het kopje **Repeat of** de parts die al in het nummer staan.
   - Een "Repeat of" (↻ in de lijst) krijgt geen grid. Bars ligt vast (gelijk aan het origineel).
@@ -94,7 +94,7 @@ Het blad is A4 staand: 197 mm bruikbare breedte en marges van 10 / 6,5 / 7 / 6,5
 - **Afdruk:** `.page` 197 mm breed zonder vaste hoogte; `break-after: page` op elke pagina behalve `.page-last`. Niet afhankelijk van `break-inside: avoid` (blijft als extra).
 - **Template:** `template.html` gebruikt dezelfde pagina-opmaak (vel 210 mm, geen schaduw en geen paginanummer). Template en voorbeeld blijven 1 pagina; de bestanden in `Instructies-slagpatroon-songvorm/` zijn niet opnieuw gemaakt, want de opmaak binnen de pagina is ongewijzigd.
 - **Getest (Playwright, pdfinfo, png's):** lang nummer 4/4 in 8e en 16e → 2 pagina's, part over twee pagina's verdeeld, geen blok over de grens; randgeval 3/4 16e met 279,4 mm inhoud → 1 pagina, met één maat extra → 2; templates 4/4 8e/16e, 6/8 16e en voorbeelden → 1 pagina; 390 px: niets afgekapt.
-- Versielabel: `step 2` (na §2b: `step 2e`).
+- Versielabel: `step 2` (na §2b: `step 2f`).
 
 ## 2b. Nummering van delen en 2x (na stap 2, op verzoek van de gebruiker)
 
@@ -103,7 +103,7 @@ Het blad is A4 staand: 197 mm bruikbare breedte en marges van 10 / 6,5 / 7 / 6,5
 - **Welke versie:** Add part → Repeat of heeft een knop per grid ("Verse 1", "Verse 4", "Chorus 1", "Chorus 2"; bij één variant gewoon "Chorus"). Bij meerdere grids met dezelfde naam kiest de gebruiker dus verplicht; nooit automatisch de vorige. Later wijzigen kan in de lijst (dropdown "= Verse N" / "= Chorus N"). Een verse-herhaling heeft altijd de verwijzing met het eerste nummer van het grid: "Verse 4 (= Verse 1)", "Verse 4 + 5 (= Verse 1)". Andere namen krijgen geen verwijzing.
 - **Pdf zonder opnemen:** knop **Make PDF / Print** in de werkbalk boven het blad roept `window.print()` aan; lege grids zijn direct te printen. Tijdens het printen wordt de documenttitel "Slagpatroon - Titel - Artiest" (bestandsnaam van de pdf). Op de iPhone: printvenster → Delen → Bewaar in Bestanden.
 - **Lijst:** grid-parts met een nummer tonen dat nummer grijs onder de dropdown.
-- **Andere namen (Pre-chorus, Chorus, Bridge, Intro, eigen namen):** pas nummeren als er meer varianten (originelen met grid) met dezelfde naam zijn; een herhaling krijgt het nummer van zijn variant.
+- **Alle andere namen (Intro, Pre-chorus, Chorus, Post-chorus, Bridge, Interlude, Solo, Instrumental, Outro en eigen namen):** pas nummeren als er meer varianten (originelen met grid) met dezelfde naam zijn; een herhaling krijgt het nummer van zijn variant.
 - **Code:** `partLabel`, `variantLabel` (korte naam: "Verse 1", "Chorus 2"), `verseFirst`, `isVerse`, `repeatRef` ("= Verse N") en `repeatSources` (kandidaten) in `model.js`; `layoutBlocks` voegt verses niet samen en geeft `ref` mee; `renderName` zet naam, vet `Nx` en verwijzing in één `<text>` met `<tspan>`. In `app.js`: `srcPicker`.
 - Templates en voorbeelden in `Instructies-slagpatroon-songvorm/` opnieuw gemaakt (Verdana). Voorbeeld: Intro, Verse 1 + 2 (grid, 2x), Chorus, Verse 3 (= Verse 1), Chorus, Bridge, Chorus 2x. Nieuw: `template.html?...&example=2` → `Slagpatroon-4-4-8e-voorbeeld-2.pdf/.png` met het voorbeeld van de gebruiker (alle regels).
 
@@ -119,7 +119,7 @@ Het blad is A4 staand: 197 mm bruikbare breedte en marges van 10 / 6,5 / 7 / 6,5
 
 | Bestand | Inhoud |
 | --- | --- |
-| `index.html` | App: Settings, Song form, pop-up Add part, zoom, blad (`#sheet`). Versielabel in de topbalk (nu `step 2e`). |
+| `index.html` | App: Settings, Song form, pop-up Add part, zoom, blad (`#sheet`). Versielabel in de topbalk (nu `step 2f`). |
 | `template.html` | Printbare lege template of voorbeeld (zie §2). |
 | `css/app.css` | Opmaak app, smalle schermen, print-CSS (`@page`), template-pagina (`body.tpl`). |
 | `js/app.js` | UI-logica: Settings, Song form, Add part, opslag, zoom, tekenen van het blad. |

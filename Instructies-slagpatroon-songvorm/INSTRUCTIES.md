@@ -21,7 +21,8 @@ Online: https://claude.ai/artifact/GfvFNe7vRn1gBZAYEzvAZZ (pagina Slagpatroon-te
 
 - Lege template: `Slagpatroon 4-4 8e`, `Slagpatroon 4-4 16e` (idem `3-4` en `6-8`).
 - Het woord "Songvorm" wordt voor deze opmaak niet meer gebruikt.
-- Alle tekst op het blad is Engels (straight, shuffle / swing, Intro, Verse, Pre-chorus, Chorus, Bridge).
+- Alle tekst op het blad is Engels (straight, shuffle / swing en de deelnamen).
+- Standaard delen, in deze volgorde: Intro, Verse, Pre-chorus, Chorus, Post-chorus, Bridge, Interlude, Solo, Instrumental, Outro. Daarna kan een eigen naam getypt worden (max. 20 tekens).
 
 ## Pagina
 
@@ -71,9 +72,9 @@ Er staat géén puntjesregel meer boven een grid.
   - **Verse:** elk verse krijgt een volgnummer in de volgorde van het nummer (Verse 1, Verse 2, Verse 3 ...), ook een herhaling. Een verse met een nieuw grid krijgt gewoon het volgende nummer.
   - Een verse dat meer keer achter elkaar gespeeld wordt (met of zonder grid) krijgt alle nummers in de naam: 2x = "Verse 1 + 2", 3x = "Verse 1 + 2 + 3". Het volgende verse gaat verder met het volgende nummer. Achter de naam van een verse staat géén **2x**: het + geeft het al aan. Bij het herhalingsteken van het grid staat wel **2x**.
   - Een verse zonder grid verwijst altijd naar het herhaalde grid, met het eerste nummer van dat grid: "Verse 4 (= Verse 1)", ook als dat grid "Verse 1 + 2" heet. Wordt de herhaling zelf vaker gespeeld: "Verse 4 + 5 (= Verse 1)".
-  - **Pre-chorus, Chorus, Bridge** (en Intro en eigen namen): zolang er één variant (grid) is, geen nummer; een herhaling heet dan gewoon "Chorus". Komt er een afwijkende variant (nieuw grid), dan pas nummeren: de eerste variant wordt "Chorus 1", de nieuwe "Chorus 2", enzovoort. Een herhaling krijgt het nummer van de variant die herhaald wordt. Achter de naam blijft het aantal staan, bijv. "Chorus 1 **2x**".
+  - **Alle andere delen** (Intro, Pre-chorus, Chorus, Post-chorus, Bridge, Interlude, Solo, Instrumental, Outro en eigen namen): zolang er één variant (grid) is, geen nummer; een herhaling heet dan gewoon "Chorus". Komt er een afwijkende variant (nieuw grid), dan pas nummeren: de eerste variant wordt "Chorus 1", de nieuwe "Chorus 2", enzovoort. Een herhaling krijgt het nummer van de variant die herhaald wordt. Achter de naam blijft het aantal staan, bijv. "Chorus 1 **2x**", "Solo **2x**".
   - **Welk grid wordt herhaald:** heeft het deel maar één eerder grid, dan verwijst de herhaling daarnaar. Zijn er meerdere eerdere grids met die naam, dan kies je bij het toevoegen verplicht welke (in de app een knop per grid); nooit automatisch de vorige.
-- **Herhalingsaantal:** altijd zonder spatie en vet: **2x** (niet "2 x"). Bij het herhalingsteken altijd; achter de naam alleen bij Pre-chorus, Chorus, Bridge en andere niet-verses ("Chorus 1 **2x**").
+- **Herhalingsaantal:** altijd zonder spatie en vet: **2x** (niet "2 x"). Bij het herhalingsteken altijd; achter de naam bij alle delen behalve verses ("Chorus 1 **2x**").
 - **Voorbeeld 2** (`Slagpatroon-4-4-8e-voorbeeld-2`): Intro, Verse 1 (grid), Chorus 1 (grid), Verse 2 + 3 (= Verse 1), Pre-chorus 1 (grid), Chorus 1 **2x**, Pre-chorus 1, Verse 4 (grid), Pre-chorus 2 (grid), Chorus 2 (grid), Verse 5 (grid), Verse 6 (= Verse 4).
 - **Maatsoort** (bijv. 4/4, groot en vet): alleen bij het eerste grid, links naast tellenrij en lege rij.
 - **Herhalingstekens**, alleen bij een deel dat herhaald wordt:
