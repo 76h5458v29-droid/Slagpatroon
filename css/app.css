@@ -98,7 +98,11 @@ button:active { background: #e6e6e6; }
 .tb-right { margin-left: auto; display: flex; gap: 8px; }
 #undo:disabled { opacity: .4; }
 .sheet-hint { margin: 0 0 8px; }
-#chord-input { width: 100%; padding: 8px; border: 1px solid #bbb; border-radius: 6px; font-weight: bold; }
+/* akkoord kiezen */
+.choices.notes { grid-template-columns: repeat(auto-fill, minmax(54px, 1fr)); gap: 6px; }
+.choices.notes button { padding: 9px 2px; font-weight: bold; }
+.choices.notes button.wide { grid-column: 1 / -1; font-weight: normal; }
+.chord-preview { margin-left: 8px; color: var(--accent); }
 .dlg-btns { display: flex; gap: 8px; margin-top: 12px; }
 .dlg-btns button { flex: 1; }
 

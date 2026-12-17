@@ -129,6 +129,27 @@ export function cellOwner(parts, i) {
   return p.repeatOf ? parts.find(q => q.id === p.repeatOf) : p;
 }
 
+// ---------- akkoorden ----------
+// Opslag als tekst, bijv. 'F♯m7/A'. Grondtoon en bastoon met ♯ en ♭ (Unicode).
+export const NOTES = ['C', 'C♯', 'D♭', 'D', 'D♯', 'E♭', 'E', 'F', 'F♯', 'G♭', 'G', 'G♯', 'A♭', 'A', 'A♯', 'B♭', 'B'];
+export const CHORD_TYPES = ['', 'm', '7', 'maj7', 'm7', '6', 'm6', '9', 'add9', 'sus2', 'sus4', '7sus4', 'dim', 'dim7', 'aug', 'm7♭5', '5', '11', '13'];
+export const CHORD_EXT_MAX = 10;
+
+// '#' en 'b' na een toonletter worden ♯ en ♭.
+const normNote = n => n.replace('#', '♯').replace(/^([A-G])b$/, '$1♭');
+
+// 'F♯m7/A' -> { root: 'F♯', ext: 'm7', bass: 'A' }. Wat niet als akkoord te lezen is,
+// komt helemaal in root (wordt dan gewoon vet getekend).
+export function parseChord(str) {
+  const s = String(str || '').trim();
+  const m = s.match(/^([A-G][♯♭#b]?)(.*?)(?:\/([A-G][♯♭#b]?))?$/);
+  if (!m) return { root: s, ext: '', bass: '' };
+  return { root: normNote(m[1]), ext: m[2], bass: m[3] ? normNote(m[3]) : '' };
+}
+export function chordString({ root, ext = '', bass = '' }) {
+  return root ? `${root}${ext}${bass ? '/' + bass : ''}` : '';
+}
+
 export const PART_NAMES = ['Intro', 'Verse', 'Pre-chorus', 'Chorus', 'Post-chorus', 'Bridge', 'Interlude', 'Solo', 'Instrumental', 'Outro'];
 export const CUSTOM_NAME_MAX = 20;
 

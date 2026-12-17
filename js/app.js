@@ -1,5 +1,5 @@
 // Hoofdscript: instellingen, song form, opslag en weergave. UI-teksten in het Engels.
-import { defaultSong, normalizeSong, newId, PART_NAMES, CUSTOM_NAME_MAX, partLabel as labelOf, variantLabel, canMove, repeatSources } from './model.js?v=dev';
+import { defaultSong, normalizeSong, newId, PART_NAMES, CUSTOM_NAME_MAX, partLabel as labelOf, variantLabel, canMove, repeatSources, NOTES, CHORD_TYPES, CHORD_EXT_MAX, chordString } from './model.js?v=dev';
 import { renderSheet } from './render.js?v=dev';
 
 const STORE_KEY = 'slagpatroon.song.v1';
@@ -271,7 +271,16 @@ sheet.addEventListener('pointerup', e => {
   // alleen als de vinger nog op hetzelfde vakje is
   if (!el || el.dataset.part !== p.pid || Number(el.dataset.i) !== p.i) return;
   if (p.fill) cycleCell(p.pid, p.i);
-  else openChord(p.pid, p.i);
+  // akkoord: pas openen bij het click-event van dezelfde tik, anders valt die klik
+  // meteen op een knop in het venster (dat er dan al overheen ligt)
+  else chordTap = { pid: p.pid, i: p.i };
+});
+let chordTap = null;
+sheet.addEventListener('click', e => {
+  const t = chordTap;
+  chordTap = null;
+  const el = e.target.closest('.hit-chord');
+  if (t && el && el.dataset.part === t.pid && Number(el.dataset.i) === t.i) openChord(t.pid, t.i);
 });
 function cancelPress() {
   if (press && press.timer) clearTimeout(press.timer);
@@ -286,27 +295,69 @@ sheet.addEventListener('contextmenu', e => {
 let lastPointerMouse = false;
 sheet.addEventListener('pointerdown', e => { lastPointerMouse = e.pointerType === 'mouse'; }, true);
 
-// akkoord
+// akkoord kiezen in stappen: grondtoon -> toevoeging -> bastoon (optioneel)
 const chordDlg = $('chord-dialog');
-let chordAt = null;
+let chordAt = null;      // { pid, i }
+let pick = null;         // { root, ext, bass }
+const STEPS = ['root', 'ext', 'bass'];
+let step = 'root';
+
+const noteBtns = (attr, extra = '') => extra + NOTES.map(n => `<button type="button" ${attr}="${n}">${n}</button>`).join('');
+$('chord-roots').innerHTML = noteBtns('data-root');
+$('chord-exts').innerHTML = CHORD_TYPES.map(t => `<button type="button" data-ext="${t}">${t || 'major'}</button>`).join('');
+$('chord-basses').innerHTML = noteBtns('data-bass', '<button type="button" data-bass="" class="wide">No bass note</button>');
+
+function showStep(s) {
+  step = s;
+  for (const k of STEPS) $('chord-step-' + k).hidden = k !== s;
+  $('chord-back').hidden = s === 'root';
+  $('chord-preview').textContent = pick && pick.root ? chordString(pick) : '';
+}
 function openChord(pid, i) {
   chordAt = { pid, i };
-  $('chord-input').value = (song.chords[pid] || [])[i] || '';
+  const cur = (song.chords[pid] || [])[i] || '';
+  pick = { root: '', ext: '', bass: '' };
+  $('chord-ext-input').value = '';
+  $('chord-clear').hidden = !cur;
+  showStep('root');
+  $('chord-preview').textContent = cur;
   if (chordDlg.showModal) chordDlg.showModal(); else chordDlg.setAttribute('open', '');
-  $('chord-input').focus();
-  $('chord-input').select();
 }
 function setChord(v) {
   if (!chordAt) return;
   const { pid, i } = chordAt;
   const arr = song.chords[pid];
   if (arr && (arr[i] || '') !== v) update({ chords: { ...song.chords, [pid]: arr.map((c, j) => (j === i ? v : c)) } });
-  chordAt = null;
-  chordDlg.close();
+  closeChord();
 }
-$('chord-form').addEventListener('submit', e => { e.preventDefault(); setChord($('chord-input').value.trim()); });
+function closeChord() { chordAt = null; chordDlg.close(); }
+
+$('chord-roots').addEventListener('click', e => {
+  const b = e.target.closest('[data-root]');
+  if (!b) return;
+  pick.root = b.dataset.root;
+  showStep('ext');
+});
+$('chord-exts').addEventListener('click', e => {
+  const b = e.target.closest('[data-ext]');
+  if (!b) return;
+  pick.ext = b.dataset.ext;
+  showStep('bass');
+});
+$('chord-ext-form').addEventListener('submit', e => {
+  e.preventDefault();
+  pick.ext = $('chord-ext-input').value.trim().replace(/#/g, '♯').slice(0, CHORD_EXT_MAX);
+  showStep('bass');
+});
+$('chord-basses').addEventListener('click', e => {
+  const b = e.target.closest('[data-bass]');
+  if (!b) return;
+  pick.bass = b.dataset.bass;
+  setChord(chordString(pick));
+});
+$('chord-back').addEventListener('click', () => showStep(STEPS[Math.max(0, STEPS.indexOf(step) - 1)]));
 $('chord-clear').addEventListener('click', () => setChord(''));
-$('chord-cancel').addEventListener('click', () => { chordAt = null; chordDlg.close(); });
+$('chord-cancel').addEventListener('click', closeChord);
 
 // Pdf of printen, direct met lege grids (opnemen is niet nodig). Op de iPhone kies
 // je in het printvenster Delen → Bewaar in Bestanden voor een pdf. De titel wordt

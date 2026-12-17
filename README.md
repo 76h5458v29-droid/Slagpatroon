@@ -36,7 +36,7 @@ De app en het blad zijn in het Engels.
 6. Invullen en corrigeren op het blad:
    - tik op een vakje in de onderste rij: ↓ → ↑ → x → leeg;
    - houd een gevuld vakje ingedrukt (of rechtsklik met de muis) voor een accent (>);
-   - tik op een vakje in de bovenste rij om een akkoord in te vullen; leeg maken of **Clear** verwijdert het;
+   - tik op een vakje in de bovenste rij om een akkoord te kiezen: eerst de grondtoon (C, C♯, D♭ … B), dan het type (major, m, 7, maj7 … of zelf typen), dan eventueel een bastoon (C/E). **Delete chord** wist het akkoord. Een lange naam loopt door over lege vakjes ernaast, anders wordt hij kleiner;
    - **Undo** maakt de laatste wijzigingen ongedaan (ook in Settings en Song form), stap voor stap;
    - scrollen telt niet als tik. Gebruik bij 16e op de iPhone zoom 300% of 400%.
 7. Met **Make PDF / Print** maak je direct een pdf of print je het blad, ook met lege grids (opnemen is niet nodig). Op de iPhone: in het printvenster Delen → Bewaar in Bestanden.

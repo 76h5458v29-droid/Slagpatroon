@@ -10,7 +10,7 @@
 <body>
   <header class="topbar no-print">
     <span class="app-name">Slagpatroon</span>
-    <span class="version">step 3a</span>
+    <span class="version">step 3b</span>
   </header>
 
   <main>
@@ -83,15 +83,28 @@
     </dialog>
 
     <dialog id="chord-dialog" class="no-print">
-      <form id="chord-form">
-        <h3>Chord</h3>
-        <input id="chord-input" type="text" maxlength="10" placeholder="e.g. Am7" autocomplete="off" autocapitalize="sentences" spellcheck="false">
-        <div class="dlg-btns">
-          <button type="submit">OK</button>
-          <button type="button" id="chord-clear">Clear</button>
-          <button type="button" id="chord-cancel">Cancel</button>
-        </div>
-      </form>
+      <h3>Chord <span id="chord-preview" class="chord-preview"></span></h3>
+      <div id="chord-step-root">
+        <h4>1. Root</h4>
+        <div id="chord-roots" class="choices notes"></div>
+      </div>
+      <div id="chord-step-ext" hidden>
+        <h4>2. Type</h4>
+        <div id="chord-exts" class="choices notes"></div>
+        <form id="chord-ext-form" class="custom">
+          <input id="chord-ext-input" type="text" maxlength="10" placeholder="Other, e.g. 7♯9" autocomplete="off" autocapitalize="off" spellcheck="false">
+          <button type="submit">Next</button>
+        </form>
+      </div>
+      <div id="chord-step-bass" hidden>
+        <h4>3. Bass note (optional)</h4>
+        <div id="chord-basses" class="choices notes"></div>
+      </div>
+      <div class="dlg-btns">
+        <button type="button" id="chord-back">Back</button>
+        <button type="button" id="chord-clear">Delete chord</button>
+        <button type="button" id="chord-cancel">Cancel</button>
+      </div>
     </dialog>
 
     <div class="toolbar no-print">
@@ -109,7 +122,7 @@
         <button id="make-pdf" type="button">Make PDF / Print</button>
       </span>
     </div>
-    <p class="hint no-print sheet-hint">Tap a cell in the bottom row: ↓ ↑ x empty. Hold (or right-click): accent &gt;. Tap the top row: chord.</p>
+    <p class="hint no-print sheet-hint">Tap a cell in the bottom row: ↓ ↑ x empty. Hold (or right-click): accent &gt;. Tap the top row: chord (root, type, bass note).</p>
 
     <section id="sheet-wrap">
       <div id="sheet" class="sheet"></div>

@@ -55,7 +55,7 @@ Online: https://claude.ai/artifact/GfvFNe7vRn1gBZAYEzvAZZ (pagina Slagpatroon-te
 
 Van boven naar beneden, direct op elkaar aansluitend (geen ruimte ertussen):
 
-1. Akkoordrij (lege vakjes; akkoordnaam 10 pt vet in het vakje van de tel waarop het akkoord begint).
+1. Akkoordrij (lege vakjes; het akkoord staat in het vakje waar het begint, zie "Akkoorden").
 2. Tellenrij.
    - 4/4 8e: `1 & 2 & 3 & 4 &`; 16e: `1 e & e 2 e & e …`
    - 3/4: hetzelfde, tot en met 3.
@@ -82,6 +82,15 @@ Er staat géén puntjesregel meer boven een grid.
   - :‖ rechts van de laatste regel van het deel, het gespiegelde ‖: en even dicht tegen het grid (dikke + dunne streep + 2 puntjes);
   - het aantal (bijv. **2x**, 8 pt, vet) boven het rechter herhalingsteken. Past het bij 4 maten niet binnen de breedte, dan schuift het naar links en wordt het zo nodig iets kleiner.
 - Grids die niet herhaald worden: geen herhalingstekens en geen `x`.
+
+## Akkoorden
+
+- Opbouw: grondtoon + toevoeging + optionele bastoon (slash-akkoord), bijv. C, Cm, Cadd9, C/E, F♯m7♭5/A.
+- Grondtoon en bastoon: C, C♯, D♭, D, D♯, E♭, E, F, F♯, G♭, G, G♯, A♭, A, A♯, B♭, B (met ♯ en ♭, niet # en b).
+- Toevoegingen: geen (majeur), m, 7, maj7, m7, 6, m6, 9, add9, sus2, sus4, 7sus4, dim, dim7, aug, m7♭5, 5, 11, 13, of een eigen toevoeging.
+- Weergave: alles vet; grondtoon 7 pt, toevoeging en bastoon iets kleiner (80 %, ca. 5,6 pt) erachter. Die grootte is zo gekozen dat drie tekens zoals F♯m volledig in één 8e-vakje (0,56 cm) passen; 10 pt (papieren templates) past daar in Verdana/Tahoma vet niet.
+- Past de naam niet in één vakje, dan loopt hij door over de volgende lege akkoordvakjes van dezelfde regel. Staat er verderop in de regel al een akkoord (of eindigt de regel), dan wordt de hele naam kleiner tot hij past.
+- In de app: tik op een akkoordvakje en kies in stappen grondtoon, toevoeging en bastoon. Een akkoord wissen kan ook.
 
 ## Pijltjes en getekende noten
 

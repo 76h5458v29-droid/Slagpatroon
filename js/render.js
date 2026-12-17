@@ -2,7 +2,7 @@
 // Eenheden in mm; elk blok (kop, grid-regel, naamregel) is een eigen SVG met
 // dezelfde breedte, zodat scherm en afdruk (A4 staand) gelijk zijn.
 import {
-  cellsPerBar, countLabels, isBeatLabel, beamGroupSize, layoutBlocks, paginate,
+  cellsPerBar, countLabels, isBeatLabel, beamGroupSize, layoutBlocks, paginate, parseChord,
 } from './model.js?v=dev';
 import { TS_DIGITS } from './glyphs.js?v=dev';
 import { verdanaWidth } from './verdana.js?v=dev';
@@ -18,6 +18,9 @@ const S = 5.57;              // hoogte van een rij; 8e-vakje vierkant
 // Herhalingstekens (vanaf de rand van het grid): puntjes, dunne en dikke streep.
 const REP = { dot: 2.03, thin: 2.71, thick: 3.32 };
 const TOP_EXTRA = 7.3;       // ruimte voor pijltjes en noten boven de eerste maat
+// Akkoord: grondtoon vet CHORD_FS; toevoeging en bastoon iets kleiner (CHORD_SUB).
+// Zo gekozen dat 'F♯m' in één 8e-vakje (5,57 mm) past (gemeten in Verdana vet).
+const CHORD_FS = 7 * PT, CHORD_SUB = 0.8, CHORD_PAD = 0.3;
 const GAP = 5.0;             // ruimte tussen blokken (de deelnaam staat erin)
 const THIN = 0.25 * PT;      // ¼ pt
 const BAR = 1 * PT;          // 1 pt
@@ -183,14 +186,26 @@ function renderGrid(song, blk) {
       const i = bi * cpb + j;
       const x = xOf(i), cx = x + w / 2;
       const idx = barInPart * cpb + j;
-      const chord = (song.chords[part.id] || [])[idx];
-      if (chord) fg += text(x + 0.45, yC + S - 1.45, chord, 10 * PT, { bold: true });
       fg += text(cx, yT + S / 2 + 0.68, labels[j], 6 * PT, { anchor: 'middle', bold: isBeatLabel(labels[j]) });
       const cell = (song.cells[part.id] || [])[idx];
       if (cell) fg += fillCellSvg(cell, x, yF, res);
       hits += `<rect class="hit hit-chord" data-part="${part.id}" data-i="${idx}" x="${f(x)}" y="${f(yC)}" width="${f(w)}" height="${f(S)}"/>`;
       hits += `<rect class="hit hit-fill" data-part="${part.id}" data-i="${idx}" x="${f(x)}" y="${f(yF)}" width="${f(w)}" height="${f(S)}"/>`;
     }
+  });
+
+  // akkoorden: mogen doorlopen over volgende lege akkoordvakjes in deze regel; staat
+  // er al een akkoord (of eindigt de regel), dan kleiner tot het past
+  const chordAt = [];
+  blk.bars.forEach((barInPart, bi) => {
+    for (let j = 0; j < cpb; j++) {
+      const c = (song.chords[part.id] || [])[barInPart * cpb + j];
+      if (c) chordAt.push({ i: bi * cpb + j, c });
+    }
+  });
+  chordAt.forEach(({ i, c }, k) => {
+    const xEnd = k + 1 < chordAt.length ? xOf(chordAt[k + 1].i) : xE;
+    fg += chordSvg(c, xOf(i) + CHORD_PAD, yC, xEnd - xOf(i) - CHORD_PAD - 0.2);
   });
 
   // pijltjes en noten boven de allereerste maat
@@ -240,6 +255,24 @@ function renderGrid(song, blk) {
     `<g class="bg">${bg}</g><g class="grid">${grid}</g><g class="fg">${fg}</g><g class="hits">${hits}</g>`,
     'blk-grid');
 }
+// Geschatte breedte (mm) van vette tekst: Verdana-tabel × 1,09; ♯ 0,50 em, ♭ 0,47 em.
+function boldWidth(t, size) {
+  let w = 0;
+  for (const ch of t) w += ch === '♯' ? 0.5 * size : ch === '♭' ? 0.47 * size : verdanaWidth(ch, size) * 1.09;
+  return w;
+}
+// Akkoord in de akkoordrij vanaf x, maximaal room mm breed.
+function chordSvg(str, x, yC, room) {
+  const { root, ext, bass } = parseChord(str);
+  const rest = ext + (bass ? '/' + bass : '');
+  let fr = CHORD_FS, fe = CHORD_FS * CHORD_SUB;
+  const w = boldWidth(root, fr) + boldWidth(rest, fe);
+  if (w > room) { const k = room / w; fr *= k; fe *= k; } // kleiner tot het past
+  const y = yC + S / 2 + fr * 0.36; // grondtoon verticaal gecentreerd
+  return `<text class="chord" x="${f(x)}" y="${f(y)}" font-weight="bold"><tspan font-size="${f(fr)}">${esc(root)}</tspan>` +
+    (rest ? `<tspan font-size="${f(fe)}">${esc(rest)}</tspan>` : '') + '</text>';
+}
+
 const dot = (x, y) => `<circle cx="${f(x)}" cy="${f(y)}" r="0.235"/>`;
 
 // Hele blad.

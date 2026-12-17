@@ -113,7 +113,11 @@ Het blad is A4 staand: 197 mm bruikbare breedte en marges van 10 / 6,5 / 7 / 6,5
 - **Vakje in de lege rij aantikken:** ↓ → ↑ → x → leeg. Leeg maken haalt ook het accent weg. Elke handmatige wijziging zet `u` (onzeker) op false.
 - **Lang indrukken (500 ms):** accent (>) aan/uit, alleen bij een gevuld vakje. Met de muis ook rechtsklik (alleen als de laatste aanwijzer een muis was, zodat Android-lang-indrukken niet dubbel telt).
 - **Scrollen telt niet als tik:** meer dan 10 px bewegen of `pointercancel` annuleert; de tik telt alleen als de vinger op hetzelfde vakje loslaat. Op `.sheet`: geen tekstselectie, geen iOS-menu, geen tik-markering, `touch-action: manipulation` (geen dubbeltik-zoom; scrollen en knijpen blijven werken).
-- **Akkoord:** tik op de akkoordrij → pop-up Chord (max. 10 tekens; OK, Clear, Cancel; Enter = OK). Leeg of Clear verwijdert het akkoord. 10 pt vet in het vakje waar het akkoord begint (was al zo getekend).
+- **Akkoord kiezen (step 3b):** tik op de akkoordrij → pop-up Chord in drie stappen: 1. Root (17 knoppen: C, C♯, D♭ … B♭, B), 2. Type (major, m, 7, maj7, m7, 6, m6, 9, add9, sus2, sus4, 7sus4, dim, dim7, aug, m7♭5, 5, 11, 13, of eigen invoer max. 10 tekens; # wordt ♯), 3. Bass note (No bass note of 17 tonen) → opgeslagen. Knoppen Back, Delete chord (alleen als er al een akkoord staat), Cancel. Bovenin een voorbeeld van de keuze.
+  - Opslag ongewijzigd als tekst in `chords`, bijv. `F♯m7/A`. `parseChord` / `chordString`, `NOTES`, `CHORD_TYPES` in `model.js`.
+  - Tekenen: `chordSvg` in `render.js`. Grondtoon vet `CHORD_FS` = 7 pt, toevoeging + bastoon 80 % erachter (één `<text>` met twee `<tspan>`). 7 pt gekozen zodat F♯m in één 8e-vakje past (gemeten in Chromium met Verdana vet: F 0,65 em, ♯ 0,50, m 1,06); 10 pt past niet. Breedte geschat met de Verdana-tabel × 1,09 (♯ 0,50 em, ♭ 0,47 em).
+  - Ruimte: tot het volgende akkoord in dezelfde grid-regel of het einde van de regel; past het niet, dan wordt het geheel kleiner (geen ondergrens).
+  - Tik op een akkoordvakje opent het venster pas bij het `click`-event van dezelfde tik; anders valt die klik direct op een knop in het venster (gevonden in de test).
 - **Undo:** knop in de werkbalk (ook Ctrl/Cmd+Z buiten invoervelden). Geldt voor alles wat via `update()` gaat: vakjes, accenten, akkoorden én Settings en Song form. Typen in één veld binnen 1,5 s is één stap (`update(changes, key)`). Max. 200 stappen, alleen in het geheugen (weg na herladen).
 - **Zoom:** 400% toegevoegd, voor 16e-vakjes op de iPhone (bij 200% ca. 10 px breed, bij 400% ca. 20 px).
 - **Pdf:** gecontroleerd dat ↓ ↑ x, accenten en akkoorden goed in de pdf komen; klikvlakken worden niet afgedrukt.
@@ -133,7 +137,7 @@ Het blad is A4 staand: 197 mm bruikbare breedte en marges van 10 / 6,5 / 7 / 6,5
 
 | Bestand | Inhoud |
 | --- | --- |
-| `index.html` | App: Settings, Song form, pop-up Add part, zoom, blad (`#sheet`). Versielabel in de topbalk (nu `step 3a`). |
+| `index.html` | App: Settings, Song form, pop-up Add part, zoom, blad (`#sheet`). Versielabel in de topbalk (nu `step 3b`). |
 | `template.html` | Printbare lege template of voorbeeld (zie §2). |
 | `css/app.css` | Opmaak app, smalle schermen, print-CSS (`@page`), template-pagina (`body.tpl`). |
 | `js/app.js` | UI-logica: Settings, Song form, Add part, opslag, zoom, tekenen van het blad. |
