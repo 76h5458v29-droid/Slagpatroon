@@ -141,7 +141,7 @@ export const CUSTOM_NAME_MAX = 20;
 // - Verse: elk verse krijgt een volgnummer in de volgorde van het nummer (Verse 1,
 //   Verse 2, ...), ook een herhaling (zonder grid). Een herhaling die N keer gespeeld
 //   wordt telt als N verses: 'Verse 2 2x' is Verse 2 en 3, het volgende is Verse 4.
-//   Een verse met grid telt als één, ook met Repeats.
+//   Dat geldt ook voor een verse met grid en Repeats N (‖: :‖): Verse 1 2x = Verse 1 en 2.
 // - Andere namen: alleen nummeren als er meer varianten (originelen met grid) met
 //   dezelfde naam zijn (Chorus 1, Chorus 2). Een herhaling krijgt de naam en het
 //   nummer van de variant die herhaald wordt.
@@ -153,7 +153,7 @@ export function partLabel(parts, p) {
     for (const q of parts) {
       if (!isVerse(srcOf(parts, q).name)) continue;
       if (q === p) break;
-      n += q.repeatOf ? q.times : 1;
+      n += q.times;
     }
     return `${src.name} ${n}`;
   }

@@ -69,7 +69,7 @@ Er staat géén puntjesregel meer boven een grid.
 - **Nummering van delen** (de app nummert automatisch):
   - Een deel zonder grid is een herhaling: alleen de naam staat er, op een lijntje.
   - **Verse:** elk verse krijgt een volgnummer in de volgorde van het nummer (Verse 1, Verse 2, Verse 3 ...), ook een herhaling. Een verse met een nieuw grid krijgt gewoon het volgende nummer.
-  - Een verse-herhaling die meer keer gespeeld wordt telt als zoveel verses: "Verse 2 **2x**" is Verse 2 en 3; het volgende verse heet Verse 4. (Een verse mét grid en ‖: :‖ telt als één.)
+  - Een verse-herhaling die meer keer gespeeld wordt telt als zoveel verses: "Verse 2 **2x**" is Verse 2 en 3; het volgende verse heet Verse 4. Dat geldt ook voor een verse mét grid en ‖: :‖: "Verse 1" met **2x** is Verse 1 en 2; het volgende verse heet Verse 3.
   - Bij een verse zonder grid kies je welke versie herhaald wordt; standaard het vorige verse met grid. Achter de naam staat altijd de verwijzing: "Verse 5 (= Verse 3)", met herhaling "Verse 2 **2x** (= Verse 1)".
   - **Pre-chorus, Chorus, Bridge** (en Intro en eigen namen): zolang er één variant (grid) is, geen nummer; een herhaling heet dan gewoon "Chorus". Komt er een afwijkende variant (nieuw grid), dan pas nummeren: de eerste variant wordt "Chorus 1", de nieuwe "Chorus 2", enzovoort. Een herhaling krijgt het nummer van de variant die herhaald wordt.
 - **Herhalingsaantal:** altijd zonder spatie en vet: **2x** (niet "2 x"). Dat geldt bij het herhalingsteken en achter de naam van een deel, bijv. "Verse 2 **2x** (= Verse 1)".
@@ -116,7 +116,7 @@ Volgorde in het voorbeeld:
 1. **Intro:** grid van 2 maten, met maatsoort, pijltjes en noten boven maat 1.
 2. **Verse 1:** grid van 4 maten met ‖: :‖ en **2x**.
 3. **Chorus:** grid van 4 maten.
-4. **Verse 2 (= Verse 1):** alleen de naam met verwijzing.
+4. **Verse 3 (= Verse 1):** alleen de naam met verwijzing (Verse 1 met **2x** telt als Verse 1 en 2).
 5. **Chorus:** alleen de naam (één variant, dus geen nummer).
 6. **Bridge:** grid van 4 maten.
 7. **Chorus 2x:** één naamregel met het aantal.

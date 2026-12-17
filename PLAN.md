@@ -94,17 +94,17 @@ Het blad is A4 staand: 197 mm bruikbare breedte en marges van 10 / 6,5 / 7 / 6,5
 - **Afdruk:** `.page` 197 mm breed zonder vaste hoogte; `break-after: page` op elke pagina behalve `.page-last`. Niet afhankelijk van `break-inside: avoid` (blijft als extra).
 - **Template:** `template.html` gebruikt dezelfde pagina-opmaak (vel 210 mm, geen schaduw en geen paginanummer). Template en voorbeeld blijven 1 pagina; de bestanden in `Instructies-slagpatroon-songvorm/` zijn niet opnieuw gemaakt, want de opmaak binnen de pagina is ongewijzigd.
 - **Getest (Playwright, pdfinfo, png's):** lang nummer 4/4 in 8e en 16e → 2 pagina's, part over twee pagina's verdeeld, geen blok over de grens; randgeval 3/4 16e met 279,4 mm inhoud → 1 pagina, met één maat extra → 2; templates 4/4 8e/16e, 6/8 16e en voorbeelden → 1 pagina; 390 px: niets afgekapt.
-- Versielabel: `step 2` (na §2b: `step 2c`).
+- Versielabel: `step 2` (na §2b: `step 2d`).
 
 ## 2b. Nummering van delen en 2x (na stap 2, op verzoek van de gebruiker)
 
 - **Herhalingsaantal:** altijd zonder spatie en vet, "2x", bij :‖ en achter de naam.
-- **Verse:** elk verse krijgt een volgnummer in de volgorde van het nummer, ook een herhaling (zonder grid). Een herhaling met Repeats N telt als N verses ("Verse 2 2x" = Verse 2 en 3; volgende is Verse 4). Een verse mét grid telt als één, ook met Repeats (eigen keuze; bevestigen bij de gebruiker als het speelt). Een nieuw verse-grid krijgt het volgende nummer.
+- **Verse:** elk verse krijgt een volgnummer in de volgorde van het nummer, ook een herhaling (zonder grid). Een herhaling met Repeats N telt als N verses ("Verse 2 2x" = Verse 2 en 3; volgende is Verse 4). Ook een verse mét grid en Repeats N telt als N verses (Verse 1 2x = Verse 1 en 2; volgende is Verse 3). Bevestigd door de gebruiker: een dubbel verse is zo herkenbaar als twee verses. Een nieuw verse-grid krijgt het volgende nummer.
 - **Welke versie:** bij een verse-herhaling kiest de gebruiker de versie (`repeatOf`, dropdown "= Verse N" in de lijst); standaard het vorige verse met grid (knop "Verse" in Add part). Achter de naam altijd de verwijzing: "Verse 6 (= Verse 4)", "Verse 2 2x (= Verse 1)" met 2x vet. Andere namen krijgen geen verwijzing.
 - **Lijst:** grid-parts met een nummer tonen dat nummer grijs onder de dropdown.
 - **Andere namen (Pre-chorus, Chorus, Bridge, Intro, eigen namen):** pas nummeren als er meer varianten (originelen met grid) met dezelfde naam zijn; een herhaling krijgt het nummer van zijn variant.
 - **Code:** `partLabel`, `isVerse`, `repeatRef` ("= Verse N") en `repeatSources` (kandidaten) in `model.js`; `layoutBlocks` voegt verses niet samen en geeft `ref` mee; `renderName` zet naam, vet `Nx` en verwijzing in één `<text>` met `<tspan>`. In `app.js`: `srcPicker`.
-- Templates en voorbeelden in `Instructies-slagpatroon-songvorm/` opnieuw gemaakt (Verdana). Voorbeeld: Intro, Verse 1 2x, Chorus, Verse 2 (= Verse 1), Chorus, Bridge, Chorus 2x. Nieuw: `template.html?...&example=2` → `Slagpatroon-4-4-8e-voorbeeld-2.pdf/.png` met het voorbeeld van de gebruiker (alle regels).
+- Templates en voorbeelden in `Instructies-slagpatroon-songvorm/` opnieuw gemaakt (Verdana). Voorbeeld: Intro, Verse 1 2x, Chorus, Verse 3 (= Verse 1), Chorus, Bridge, Chorus 2x. Nieuw: `template.html?...&example=2` → `Slagpatroon-4-4-8e-voorbeeld-2.pdf/.png` met het voorbeeld van de gebruiker (alle regels).
 
 ### Templates en voorbeeld
 
@@ -118,7 +118,7 @@ Het blad is A4 staand: 197 mm bruikbare breedte en marges van 10 / 6,5 / 7 / 6,5
 
 | Bestand | Inhoud |
 | --- | --- |
-| `index.html` | App: Settings, Song form, pop-up Add part, zoom, blad (`#sheet`). Versielabel in de topbalk (nu `step 2c`). |
+| `index.html` | App: Settings, Song form, pop-up Add part, zoom, blad (`#sheet`). Versielabel in de topbalk (nu `step 2d`). |
 | `template.html` | Printbare lege template of voorbeeld (zie §2). |
 | `css/app.css` | Opmaak app, smalle schermen, print-CSS (`@page`), template-pagina (`body.tpl`). |
 | `js/app.js` | UI-logica: Settings, Song form, Add part, opslag, zoom, tekenen van het blad. |
