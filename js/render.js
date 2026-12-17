@@ -100,10 +100,11 @@ function renderName(blk) {
   // lijntje op dezelfde plek als bij een grid (bovenkant akkoordrij), daaronder één
   // rij ruimte, zodat naamregels en grids hetzelfde ritme houden
   const y = GAP;
-  let b = label(blk.label, y, false);
-  if (blk.times > 1) {
-    b += text(verdanaWidth(blk.label, NAME_FS) + 1.2, y - 0.95, `${blk.times}x`, NAME_FS, { bold: true });
-  }
+  // 'Verse 2 2x (= Verse 1)': 2x vet; één <text> met tspans, zodat de spaties kloppen
+  let t = esc(blk.label);
+  if (blk.times > 1) t += ` <tspan font-weight="bold">${blk.times}x</tspan>`;
+  if (blk.ref) t += ` (${esc(blk.ref)})`;
+  const b = `<text x="0" y="${f(y - 0.95)}" font-size="${f(NAME_FS)}" xml:space="preserve">${t}</text>` + line(0, y, L, y, 0.5 * PT);
   return svg(NAME_H, b, 'blk-name');
 }
 

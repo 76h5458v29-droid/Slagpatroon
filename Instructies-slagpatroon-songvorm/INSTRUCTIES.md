@@ -1,4 +1,4 @@
-# Instructies: slagpatroon-songvorm (versie 17 dec 2026, bijgewerkt: kop zonder Feel-label, herhalingen op één regel, deelnaam boven de akkoordrij, paginering, nummering van delen en 2x)
+# Instructies: slagpatroon-songvorm (versie 17 dec 2026, bijgewerkt: kop zonder Feel-label, herhalingen op één regel, deelnaam boven de akkoordrij, paginering, nummering van delen, 2x en verwijzing = Verse N)
 
 Deze versie vervangt alle eerdere instructies over de songvorm (de oude liggende "Songvorm" met 4 grids en de staande versie met puntjesregels boven elk grid). Bekijk eerst de voorbeelden in deze map; die zijn leidend als tekst en beeld ooit verschillen.
 
@@ -8,11 +8,12 @@ Deze versie vervangt alle eerdere instructies over de songvorm (de oude liggende
 | --- | --- |
 | `Slagpatroon-4-4-8e-voorbeeld.png` / `.pdf` | Ingevuld nummer, 8e noten |
 | `Slagpatroon-4-4-16e-voorbeeld.png` / `.pdf` | Zelfde nummer, 16e noten |
+| `Slagpatroon-4-4-8e-voorbeeld-2.png` / `.pdf` | Nummering: verses, varianten, `2x` en `(= Verse N)` |
 | `Slagpatroon-4-4-8e.png` / `.pdf` | Lege template om te printen, 8e |
 | `Slagpatroon-4-4-16e.pdf` | Lege template, 16e |
 | `gen.js` | Oorspronkelijke generator (node + docx); kopregel bijgewerkt, maar niet meer de bron van de bestanden |
 
-De pdf's en png's hierboven worden nu gemaakt met de app zelf: `template.html?ts=4-4&res=8` (lege template; ook `3-4`, `6-8` en `res=16`) en `template.html?ts=4-4&res=8&example=1` (voorbeeld). Zo zijn template, voorbeeld en app altijd gelijk.
+De pdf's en png's hierboven worden nu gemaakt met de app zelf: `template.html?ts=4-4&res=8` (lege template; ook `3-4`, `6-8` en `res=16`) en `template.html?ts=4-4&res=8&example=1` (voorbeeld; `example=2` voor voorbeeld 2). Zo zijn template, voorbeeld en app altijd gelijk.
 
 Online: https://claude.ai/artifact/GfvFNe7vRn1gBZAYEzvAZZ (pagina Slagpatroon-templates, alle maatsoorten).
 
@@ -67,9 +68,12 @@ Er staat géén puntjesregel meer boven een grid.
 - **Deelnaam:** 8 pt, op een lijntje (0,5 pt) in de linkerkolom. Dat lijntje loopt op de hoogte van de bovenkant van de akkoordrij en sluit aan op de bovenste lijn van het grid, alsof die naar links doorloopt. De naam staat op het lijntje, dus boven de akkoordrij; een lange naam loopt naar rechts door boven de akkoordvakjes. Linkerkolom ca. 1,2 cm breed. Uitzondering: bij het eerste grid (pijltjes en noten boven maat 1) mag de naam niet over de noten lopen; daar krimpt hij zo nodig horizontaal tot hij in de linkerkolom past. Eigen namen hooguit 20 tekens.
 - **Nummering van delen** (de app nummert automatisch):
   - Een deel zonder grid is een herhaling: alleen de naam staat er, op een lijntje.
-  - **Verse:** elk verse krijgt een volgnummer in de volgorde van het nummer (Verse 1, Verse 2, Verse 3 ...), ook een herhaling. Een verse zonder grid is een herhaling van het vorige verse met grid. Een verse met een nieuw grid krijgt gewoon het volgende nummer.
+  - **Verse:** elk verse krijgt een volgnummer in de volgorde van het nummer (Verse 1, Verse 2, Verse 3 ...), ook een herhaling. Een verse met een nieuw grid krijgt gewoon het volgende nummer.
+  - Een verse-herhaling die meer keer gespeeld wordt telt als zoveel verses: "Verse 2 **2x**" is Verse 2 en 3; het volgende verse heet Verse 4. (Een verse mét grid en ‖: :‖ telt als één.)
+  - Bij een verse zonder grid kies je welke versie herhaald wordt; standaard het vorige verse met grid. Achter de naam staat altijd de verwijzing: "Verse 5 (= Verse 3)", met herhaling "Verse 2 **2x** (= Verse 1)".
   - **Pre-chorus, Chorus, Bridge** (en Intro en eigen namen): zolang er één variant (grid) is, geen nummer; een herhaling heet dan gewoon "Chorus". Komt er een afwijkende variant (nieuw grid), dan pas nummeren: de eerste variant wordt "Chorus 1", de nieuwe "Chorus 2", enzovoort. Een herhaling krijgt het nummer van de variant die herhaald wordt.
-- **Herhalingsaantal:** altijd zonder spatie en vet: **2x** (niet "2 x"). Dat geldt bij het herhalingsteken en achter de naam van een deel, bijv. "Verse 2 **2x**".
+- **Herhalingsaantal:** altijd zonder spatie en vet: **2x** (niet "2 x"). Dat geldt bij het herhalingsteken en achter de naam van een deel, bijv. "Verse 2 **2x** (= Verse 1)".
+- **Voorbeeld 2** (`Slagpatroon-4-4-8e-voorbeeld-2`): Intro, Verse 1 (grid), Chorus 1 (grid), Verse 2 **2x** (= Verse 1), Pre-chorus 1 (grid), Chorus 1 **2x**, Pre-chorus 1, Verse 4 (grid), Pre-chorus 2 (grid), Chorus 2 (grid), Verse 5 (grid), Verse 6 (= Verse 4).
 - **Maatsoort** (bijv. 4/4, groot en vet): alleen bij het eerste grid, links naast tellenrij en lege rij.
 - **Herhalingstekens**, alleen bij een deel dat herhaald wordt:
   - ‖: links naast tellenrij en lege rij van de eerste regel van het deel;
@@ -112,7 +116,7 @@ Volgorde in het voorbeeld:
 1. **Intro:** grid van 2 maten, met maatsoort, pijltjes en noten boven maat 1.
 2. **Verse 1:** grid van 4 maten met ‖: :‖ en **2x**.
 3. **Chorus:** grid van 4 maten.
-4. **Verse 2:** alleen de naam (herhaling van Verse 1).
+4. **Verse 2 (= Verse 1):** alleen de naam met verwijzing.
 5. **Chorus:** alleen de naam (één variant, dus geen nummer).
 6. **Bridge:** grid van 4 maten.
 7. **Chorus 2x:** één naamregel met het aantal.

@@ -1,5 +1,5 @@
 // Hoofdscript: instellingen, song form, opslag en weergave. UI-teksten in het Engels.
-import { defaultSong, normalizeSong, newId, PART_NAMES, CUSTOM_NAME_MAX, partLabel as labelOf, canMove, isVerse } from './model.js';
+import { defaultSong, normalizeSong, newId, PART_NAMES, CUSTOM_NAME_MAX, partLabel as labelOf, canMove, isVerse, repeatSources } from './model.js';
 import { renderSheet } from './render.js';
 
 const STORE_KEY = 'slagpatroon.song.v1';
@@ -67,12 +67,13 @@ function drawParts() {
     const src = p.repeatOf ? song.parts.find(q => q.id === p.repeatOf) : null;
     const known = PART_NAMES.includes(p.name);
     const nameCell = src
-      ? `<div class="repeat-name"><span class="rep-icon" aria-hidden="true">↻</span> ${esc(partLabel(p))}</div>`
+      ? `<div class="repeat-name"><span class="rep-icon" aria-hidden="true">↻</span> ${esc(partLabel(p))}</div>${srcPicker(i)}`
       : `<select data-k="pick" aria-label="Part">
            ${PART_NAMES.map(n => `<option value="${n}"${n === p.name ? ' selected' : ''}>${n}</option>`).join('')}
            <option value="${CUSTOM}"${known ? '' : ' selected'}>Custom…</option>
          </select>
-         <input type="text" data-k="name" aria-label="Custom name" placeholder="Custom name" maxlength="${CUSTOM_NAME_MAX}"${known ? ' hidden' : ''}>`;
+         <input type="text" data-k="name" aria-label="Custom name" placeholder="Custom name" maxlength="${CUSTOM_NAME_MAX}"${known ? ' hidden' : ''}>
+         ${partLabel(p) !== p.name ? `<div class="repeat-src">${esc(partLabel(p))}</div>` : ''}`;
     row.innerHTML = `
       <div class="c-name">${nameCell}</div>
       <div class="c-num"><input type="number" inputmode="numeric" min="1" max="64" data-k="bars" aria-label="Bars"${src ? ' disabled' : ''}></div>
@@ -84,6 +85,8 @@ function drawParts() {
       </div>`;
     row.querySelector('[data-k=bars]').value = p.bars;
     row.querySelector('[data-k=times]').value = p.times;
+    const srcSel = row.querySelector('[data-k=src]');
+    if (srcSel) srcSel.addEventListener('change', () => { setPart(i, { repeatOf: srcSel.value }); drawParts(); });
     if (!src) {
       const pick = row.querySelector('[data-k=pick]');
       const nameIn = row.querySelector('[data-k=name]');
@@ -98,7 +101,8 @@ function drawParts() {
     for (const k of ['bars', 'times']) {
       row.querySelector(`[data-k=${k}]`).addEventListener('change', e => {
         setPart(i, { [k]: e.target.value });
-        e.target.value = song.parts[i][k];
+        if (k === 'times' && song.parts[i].repeatOf) drawParts();
+        else e.target.value = song.parts[i][k];
       });
     }
     row.querySelector('[data-act=up]').addEventListener('click', () => movePart(i, -1));
@@ -106,6 +110,19 @@ function drawParts() {
     row.querySelector('[data-act=del]').addEventListener('click', () => delPart(i));
     box.appendChild(row);
   });
+}
+
+// Bij een herhaling: kiezen welke versie herhaald wordt (alleen als er meer zijn).
+// Een verse toont altijd '= Verse N'.
+function srcPicker(i) {
+  const p = song.parts[i];
+  const opts = repeatSources(song.parts, i);
+  const verse = isVerse(p.name);
+  if (opts.length > 1) {
+    return `<select data-k="src" aria-label="Repeat of">${opts.map(q =>
+      `<option value="${q.id}"${q.id === p.repeatOf ? ' selected' : ''}>= ${esc(partLabel(q))}</option>`).join('')}</select>`;
+  }
+  return verse && opts[0] ? `<div class="repeat-src">= ${esc(partLabel(opts[0]))}</div>` : '';
 }
 
 function setPart(i, changes) {

@@ -9,7 +9,8 @@
 <body class="tpl">
   <!-- Lege template of voorbeeld om te printen.
        template.html?ts=4-4&res=8            lege template (ts: 4-4, 3-4, 6-8; res: 8, 16)
-       template.html?ts=4-4&res=8&example=1  ingevuld voorbeeld uit INSTRUCTIES.md -->
+       template.html?ts=4-4&res=8&example=1  ingevuld voorbeeld uit INSTRUCTIES.md
+       template.html?ts=4-4&res=8&example=2  voorbeeld nummering -->
   <main><section id="sheet-wrap"><div id="sheet" class="sheet"></div></section></main>
   <script type="module">
     import { renderTemplate, renderSheet } from './js/render.js';
@@ -19,10 +20,26 @@
     const res = Number(q.get('res')) === 16 ? 16 : 8;
     const tsTag = ts.replace('/', '-'), resTag = res === 8 ? '8e' : '16e';
     let html;
+    // example=2: voorbeeld nummering (verses, varianten, '= Verse N')
+    const EX2 = [
+      { id: 'i', name: 'Intro', bars: 2, times: 1 },
+      { id: 'v1', name: 'Verse', bars: 4, times: 1 },
+      { id: 'c1', name: 'Chorus', bars: 4, times: 1 },
+      { id: 'rv1', repeatOf: 'v1', times: 2 },
+      { id: 'p1', name: 'Pre-chorus', bars: 2, times: 1 },
+      { id: 'rc1', repeatOf: 'c1', times: 2 },
+      { id: 'rp1', repeatOf: 'p1' },
+      { id: 'v4', name: 'Verse', bars: 4, times: 1 },
+      { id: 'p2', name: 'Pre-chorus', bars: 2, times: 1 },
+      { id: 'c2', name: 'Chorus', bars: 4, times: 1 },
+      { id: 'v5', name: 'Verse', bars: 4, times: 1 },
+      { id: 'rv6', repeatOf: 'v4' },
+    ];
     if (q.get('example')) {
+      const ex2 = q.get('example') === '2';
       const song = normalizeSong({
         title: '', artist: '', ts, res, bpm: 100, feel: '', capo: '',
-        parts: [
+        parts: ex2 ? EX2 : [
           { id: 'i', name: 'Intro', bars: 2, times: 1 },
           { id: 'v', name: 'Verse', bars: 4, times: 2 },
           { id: 'c', name: 'Chorus', bars: 4, times: 1 },
@@ -33,7 +50,7 @@
         ],
       });
       html = renderSheet(song, { blankHead: true });
-      document.title = `Slagpatroon ${tsTag} ${resTag} voorbeeld`;
+      document.title = `Slagpatroon ${tsTag} ${resTag} voorbeeld${ex2 ? ' 2' : ''}`;
     } else {
       html = renderTemplate(ts, res);
       document.title = `Slagpatroon ${tsTag} ${resTag}`;
