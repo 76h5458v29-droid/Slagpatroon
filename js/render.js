@@ -1,224 +1,203 @@
-// Tekent het slagpatroon als SVG, één SVG per regel. Eenheden in mm,
-// zodat scherm en afdruk (A4 staand) dezelfde opmaak hebben.
+// Tekent het blad als SVG volgens Instructies-slagpatroon-songvorm (17 dec 2026).
+// Eenheden in mm; elk blok (kop, grid-regel, naamregel) is een eigen SVG met
+// dezelfde breedte, zodat scherm en afdruk (A4 staand) gelijk zijn.
 import {
-  cellsPerBar, countLabels, isBeatLabel, habitDir, beamGroupSize, layoutLines,
+  cellsPerBar, countLabels, isBeatLabel, beamGroupSize, layoutBlocks,
 } from './model.js';
 
-export const PAGE_W = 190;          // bruikbare breedte A4 staand (10 mm marge)
-const GUTTER = 9;                   // linkerkantlijn voor de maatsoort
-const COLS = 32;                    // vakjes per regel (4/4)
-export const CW = (PAGE_W - GUTTER) / COLS; // breedte van één vakje
+export const PAGE_W = 197;   // 21 cm min 2 × 0,65 cm marge
+const L = 12;                // linkerkolom (deelnaam, maatsoort, ‖:)
+const S = 5.57;              // hoogte van een rij; 8e-vakje vierkant
+const ARROW_H = 3.1;         // pijltjesrij boven de eerste maat
+const NOTES_H = 4.5;         // notenrij boven de eerste maat
+const GAP = 3.5;             // ruimte tussen blokken
+const PT = 0.3528;           // 1 pt in mm
+const THIN = 0.25 * PT;      // ¼ pt
+const BAR = 1 * PT;          // 1 pt
+const GREY = '#e6e6e6';
+const FONT = 'Tahoma, Verdana, sans-serif';
 
-const ROW = { name: 4.5, chord: 5, arrow: 4, notation: 7.5, count: 4, bottom: 1.5 };
-const THIN = 0.15, THICK = 0.6;
-const SHADE = '#e3e3e3';
-
-export function lineHeight(res) {
-  return ROW.name + ROW.chord + ROW.arrow + ROW.notation + ROW.count + fillHeight(res) + ROW.bottom;
-}
-// 8e: vierkant vakje, 16e: twee keer zo hoog als breed.
-function fillHeight(res) { return res === 8 ? CW : CW * 2; }
-
+export const cellW = res => (res === 8 ? S : S / 2);
 const f = n => Math.round(n * 100) / 100;
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
-function arrowPath(cx, top, bottom, dir, sw) {
-  const head = Math.min(1.3, (bottom - top) * 0.4);
-  const hw = head * 0.6;
+function svg(h, body, cls = '') {
+  return `<svg class="blk ${cls}" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${PAGE_W} ${f(h)}" font-family="${FONT}">${body}</svg>`;
+}
+function line(x1, y1, x2, y2, w) {
+  return `<line x1="${f(x1)}" y1="${f(y1)}" x2="${f(x2)}" y2="${f(y2)}" stroke="#000" stroke-width="${f(w * 1000) / 1000}"/>`;
+}
+function text(x, y, t, size, opts = {}) {
+  const a = opts.anchor ? ` text-anchor="${opts.anchor}"` : '';
+  const b = opts.bold ? ' font-weight="bold"' : '';
+  const ff = opts.family ? ` font-family="${opts.family}"` : '';
+  return `<text x="${f(x)}" y="${f(y)}" font-size="${f(size)}"${a}${b}${ff}>${esc(t)}</text>`;
+}
+
+function arrow(cx, top, bottom, dir, sw, hw) {
+  const head = Math.min(1.2, (bottom - top) * 0.4);
   if (dir === 'down') {
-    return `<line x1="${f(cx)}" y1="${f(top)}" x2="${f(cx)}" y2="${f(bottom - head * 0.6)}" stroke="#000" stroke-width="${sw}"/>` +
-      `<path d="M${f(cx - hw)} ${f(bottom - head)} L${f(cx + hw)} ${f(bottom - head)} L${f(cx)} ${f(bottom)} Z" fill="#000"/>`;
+    return line(cx, top, cx, bottom - head * 0.5, sw) +
+      `<path d="M${f(cx - hw)} ${f(bottom - head)} L${f(cx + hw)} ${f(bottom - head)} L${f(cx)} ${f(bottom)} Z"/>`;
   }
-  return `<line x1="${f(cx)}" y1="${f(top + head * 0.6)}" x2="${f(cx)}" y2="${f(bottom)}" stroke="#000" stroke-width="${sw}"/>` +
-    `<path d="M${f(cx - hw)} ${f(top + head)} L${f(cx + hw)} ${f(top + head)} L${f(cx)} ${f(top)} Z" fill="#000"/>`;
+  return line(cx, top + head * 0.5, cx, bottom, sw) +
+    `<path d="M${f(cx - hw)} ${f(top + head)} L${f(cx + hw)} ${f(top + head)} L${f(cx)} ${f(top)} Z"/>`;
 }
 
-function muteMark(cx, cy, size, sw) {
-  const h = size / 2;
-  return `<path d="M${f(cx - h)} ${f(cy - h)} L${f(cx + h)} ${f(cy + h)} M${f(cx + h)} ${f(cy - h)} L${f(cx - h)} ${f(cy + h)}" stroke="#000" stroke-width="${sw}" fill="none"/>`;
-}
-
-function accentMark(cx, cy, w, h, sw) {
-  return `<path d="M${f(cx - w / 2)} ${f(cy - h / 2)} L${f(cx + w / 2)} ${f(cy)} L${f(cx - w / 2)} ${f(cy + h / 2)}" stroke="#000" stroke-width="${sw}" fill="none" stroke-linejoin="miter"/>`;
-}
-
-function esc(s) {
-  return String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-}
-
-// Inhoud van een ingevuld vakje (richting, gedempt, accent, onzeker).
+// Inhoud van een ingevuld vakje in de lege rij: ↓ ↑ x, > voor accent, stippelrand als onzeker.
 export function fillCellSvg(cell, x, y, res) {
-  const h = fillHeight(res);
-  const cx = x + CW / 2;
+  const w = cellW(res), cx = x + w / 2;
+  const narrow = res === 16;
   let out = '';
   if (cell.u) {
-    out += `<rect class="uncertain" x="${f(x + 0.5)}" y="${f(y + 0.5)}" width="${f(CW - 1)}" height="${f(h - 1)}" fill="none" stroke="#e08a00" stroke-width="0.3" stroke-dasharray="0.8 0.6"/>`;
+    out += `<rect class="uncertain" x="${f(x + 0.35)}" y="${f(y + 0.35)}" width="${f(w - 0.7)}" height="${f(S - 0.7)}" fill="none" stroke="#e08a00" stroke-width="0.25" stroke-dasharray="0.6 0.45"/>`;
   }
-  // verdeling: accent bovenin, teken eronder
-  const accH = res === 8 ? 1.1 : 1.6;
-  const accY = y + (res === 8 ? 1.15 : 2.2);
-  const symTop = y + (res === 8 ? 2.2 : 4.0);
-  const symBot = y + h - (res === 8 ? 0.7 : 1.4);
-  if (cell.a && cell.d) out += accentMark(cx, accY, res === 8 ? 1.6 : 2.0, accH, 0.3);
-  if (cell.d === 'down' || cell.d === 'up') out += arrowPath(cx, symTop, symBot, cell.d, 0.35);
-  if (cell.d === 'mute') out += muteMark(cx, (symTop + symBot) / 2, Math.min(2.6, symBot - symTop), 0.4);
+  const top = y + 2.0, bot = y + S - 0.6;
+  if (cell.a && cell.d) {
+    const aw = narrow ? 1.2 : 1.5, ah = 0.9, ay = y + 1.05;
+    out += `<path d="M${f(cx - aw / 2)} ${f(ay - ah / 2)} L${f(cx + aw / 2)} ${f(ay)} L${f(cx - aw / 2)} ${f(ay + ah / 2)}" stroke="#000" stroke-width="0.22" fill="none"/>`;
+  }
+  if (cell.d === 'down' || cell.d === 'up') out += arrow(cx, top, bot, cell.d, 0.28, narrow ? 0.55 : 0.7);
+  if (cell.d === 'mute') {
+    const h = narrow ? 0.9 : 1.2, cy = (top + bot) / 2;
+    out += `<path d="M${f(cx - h)} ${f(cy - h)} L${f(cx + h)} ${f(cy + h)} M${f(cx + h)} ${f(cy - h)} L${f(cx - h)} ${f(cy + h)}" stroke="#000" stroke-width="0.32" fill="none"/>`;
+  }
   return out;
 }
 
-// Eén regel als SVG-tekst.
-export function renderLine(song, line, lineIndex, isLastLine) {
+// Kop: titel en BPM, Feel en Capo.
+function renderHead(song) {
+  const fs = 10 * PT, y1 = 4.6, y2 = 10.9;
+  const xLab = PAGE_W - 30, xVal = PAGE_W - 16;
+  let b = '';
+  b += song.title ? text(0, y1, song.title, fs, { bold: true }) : text(0, y1, '.'.repeat(52), fs);
+  b += text(xLab, y1, 'BPM:', fs, { bold: true }) + text(xVal, y1, String(song.bpm), fs);
+  b += text(0, y2, 'Feel:', fs, { bold: true });
+  const box = (x, on) => `<rect x="${f(x)}" y="${f(y2 - 2.45)}" width="2.5" height="2.5" fill="none" stroke="#000" stroke-width="0.2"/>` +
+    (on ? `<path d="M${f(x + 0.5)} ${f(y2 - 1.2)} L${f(x + 1.1)} ${f(y2 - 0.45)} L${f(x + 2.1)} ${f(y2 - 2.1)}" stroke="#000" stroke-width="0.35" fill="none"/>` : '');
+  b += box(10.2, song.feel === 'recht') + text(13.6, y2, 'recht', fs);
+  b += box(27.6, song.feel === 'shuffle') + text(31.0, y2, 'shuffle / swing', fs);
+  b += text(xLab, y2, 'Capo:', fs, { bold: true }) + text(xVal, y2, song.capo || '...', fs);
+  return svg(12.7, b, 'blk-head');
+}
+
+// Alleen de naam op een lijntje (herhaling van een eerder deel).
+function renderName(name) {
+  const y0 = GAP;
+  const b = text(0, y0 + S - 0.7, name, 8 * PT) + line(0, y0 + S, L, y0 + S, 0.5 * PT);
+  return svg(y0 + S + 0.3, b, 'blk-name');
+}
+
+// Gebalkte noten boven één maat, stok recht onder het pijltje.
+function notes(x0, y, cpb, group, res, w) {
+  let out = '';
+  const headY = y + NOTES_H - 0.75, beamY = y + 0.35;
+  const rx = res === 8 ? 0.68 : 0.55, ry = rx * 0.68;
+  for (let i = 0; i < cpb; i++) {
+    const sx = x0 + i * w + w / 2;
+    const hx = sx - rx * 0.9;
+    out += `<ellipse cx="${f(hx)}" cy="${f(headY)}" rx="${f(rx)}" ry="${f(ry)}" transform="rotate(-22 ${f(hx)} ${f(headY)})"/>`;
+    out += line(sx, headY - 0.15, sx, beamY, 0.13);
+  }
+  for (let g = 0; g < cpb; g += group) {
+    const xa = x0 + g * w + w / 2 - 0.07, xb = x0 + (g + group - 1) * w + w / 2 + 0.07;
+    out += `<rect x="${f(xa)}" y="${f(beamY)}" width="${f(xb - xa)}" height="0.45"/>`;
+    if (res === 16) out += `<rect x="${f(xa)}" y="${f(beamY + 0.8)}" width="${f(xb - xa)}" height="0.45"/>`;
+  }
+  return out;
+}
+
+// Eén grid-regel van een deel.
+function renderGrid(song, blk) {
   const { ts, res } = song;
+  const { part } = blk;
   const cpb = cellsPerBar(ts, res);
   const labels = countLabels(ts, res);
   const group = beamGroupSize(ts, res);
-  const fillH = fillHeight(res);
-  const H = lineHeight(res);
-  const nCells = line.bars.length * cpb;
+  const w = cellW(res);
+  const N = blk.bars.length * cpb;
+  const x0 = L, xE = L + N * w;
+  const extra = blk.firstGrid ? ARROW_H + NOTES_H : 0;
+  const yC = GAP + extra, yT = yC + S, yF = yT + S, yB = yF + S;
+  const rep = part.times > 1;
+  const xOf = i => x0 + i * w;
 
-  const yChord = ROW.name;
-  const yArrow = yChord + ROW.chord;
-  const yNot = yArrow + ROW.arrow;
-  const yCount = yNot + ROW.notation;
-  const yFill = yCount + ROW.count;
-  const yEnd = yFill + fillH;
-  const xOf = i => GUTTER + i * CW;
-  const xEnd = xOf(nCells);
+  let bg = '', grid = '', fg = '', hits = '';
 
-  let bg = '', grid = '', content = '', hits = '', marks = '';
-
-  // achtergrond op de tel
-  for (let i = 0; i < nCells; i++) {
+  // grijs op de tel in tellenrij en lege rij
+  for (let i = 0; i < N; i++) {
     if (!isBeatLabel(labels[i % cpb])) continue;
-    const x = f(xOf(i)), w = f(CW);
-    for (const [y, h] of [[yChord, ROW.chord], [yArrow, ROW.arrow], [yCount, ROW.count], [yFill, fillH]]) {
-      bg += `<rect x="${x}" y="${f(y)}" width="${w}" height="${f(h)}" fill="${SHADE}"/>`;
-    }
+    bg += `<rect x="${f(xOf(i))}" y="${f(yT)}" width="${f(w)}" height="${f(2 * S)}" fill="${GREY}"/>`;
+  }
+  // rijlijnen
+  for (const y of [yC, yT, yF, yB]) grid += line(x0, y, xE, y, THIN);
+  // vakjeslijnen, dik vóór elke 1
+  for (let i = 0; i <= N; i++) {
+    grid += line(xOf(i), yC, xOf(i), yB, (i % cpb === 0 && i < N) ? BAR : THIN);
   }
 
-  // horizontale lijnen van de vakjesrijen
-  for (const [y1, y2] of [[yChord, yNot], [yCount, yEnd]]) {
-    const ys = y1 === yChord ? [yChord, yArrow, yNot] : [yCount, yFill, yEnd];
-    for (const y of ys) grid += `<line x1="${f(GUTTER)}" y1="${f(y)}" x2="${f(xEnd)}" y2="${f(y)}" stroke="#000" stroke-width="${THIN}"/>`;
-  }
-  // dunne verticale lijnen per vakje
-  for (let i = 1; i < nCells; i++) {
-    if (i % cpb === 0) continue;
-    const x = f(xOf(i));
-    grid += `<line x1="${x}" y1="${f(yChord)}" x2="${x}" y2="${f(yNot)}" stroke="#000" stroke-width="${THIN}"/>`;
-    grid += `<line x1="${x}" y1="${f(yCount)}" x2="${x}" y2="${f(yEnd)}" stroke="#000" stroke-width="${THIN}"/>`;
-  }
-
-  line.bars.forEach((bar, bi) => {
-    const { part, partIndex, barInPart } = bar;
-    const x0 = xOf(bi * cpb);
-    const x1 = xOf((bi + 1) * cpb);
-
-    // maatstreep (dik) voor elke 1
-    grid += `<line x1="${f(x0)}" y1="${f(yChord)}" x2="${f(x0)}" y2="${f(yEnd)}" stroke="#000" stroke-width="${THICK}"/>`;
-
-    // naam van het deel boven de regel waar het begint
-    if (barInPart === 0) {
-      const off = (part.times > 1 && partIndex > 0) ? 1.8 : 0.3;
-      content += `<text x="${f(x0 + off)}" y="${f(ROW.name - 1.1)}" font-size="3.2" font-weight="bold">${esc(part.name || 'Deel ' + (partIndex + 1))}</text>`;
-      // '… x' rechts boven het stuk van dit deel op deze regel
-      if (part.times > 1) {
-        let lastBi = bi;
-        while (lastBi + 1 < line.bars.length && line.bars[lastBi + 1].part === part) lastBi++;
-        content += `<text x="${f(xOf((lastBi + 1) * cpb) - 0.4)}" y="${f(ROW.name - 1.1)}" font-size="3.2" text-anchor="end">${part.times} x</text>`;
-      }
-      // ||: aan het begin van een herhaald deel (niet het eerste deel)
-      if (part.times > 1 && partIndex > 0) marks += repeatStart(x0, yChord, yEnd, yFill, fillH);
-    }
-    // :|| aan het eind van een herhaald deel
-    if (part.times > 1 && barInPart === part.bars - 1) marks += repeatEnd(x1, yChord, yEnd, yFill, fillH);
-
+  blk.bars.forEach((barInPart, bi) => {
     for (let j = 0; j < cpb; j++) {
       const i = bi * cpb + j;
-      const x = xOf(i);
-      const cx = x + CW / 2;
-      const label = labels[j];
+      const x = xOf(i), cx = x + w / 2;
       const idx = barInPart * cpb + j;
-
-      // akkoord
-      const chord = (song.chords[part.id] || [])[idx] || '';
-      if (chord) content += `<text x="${f(x + (j === 0 ? 0.8 : 0.4))}" y="${f(yChord + ROW.chord - 1.4)}" font-size="3.1">${esc(chord)}</text>`;
-
-      // vaste pijltjesrij
-      content += arrowPath(cx, yArrow + 0.6, yArrow + ROW.arrow - 0.6, habitDir(label), 0.25);
-
-      // tellen
-      content += `<text x="${f(cx)}" y="${f(yCount + ROW.count - 1.05)}" font-size="2.9" text-anchor="middle">${esc(label)}</text>`;
-
-      // ingevuld vakje
+      const chord = (song.chords[part.id] || [])[idx];
+      if (chord) fg += text(x + 0.45, yC + S - 1.45, chord, 10 * PT, { bold: true });
+      fg += text(cx, yT + S / 2 + 0.68, labels[j], 5.5 * PT, { anchor: 'middle', bold: isBeatLabel(labels[j]) });
       const cell = (song.cells[part.id] || [])[idx];
-      if (cell) content += fillCellSvg(cell, x, yFill, res);
-
-      // klikvlakken
-      hits += `<rect class="hit hit-chord" data-part="${part.id}" data-i="${idx}" x="${f(x)}" y="${f(yChord)}" width="${f(CW)}" height="${f(ROW.chord)}"/>`;
-      hits += `<rect class="hit hit-fill" data-part="${part.id}" data-i="${idx}" x="${f(x)}" y="${f(yFill)}" width="${f(CW)}" height="${f(fillH)}"/>`;
+      if (cell) fg += fillCellSvg(cell, x, yF, res);
+      hits += `<rect class="hit hit-chord" data-part="${part.id}" data-i="${idx}" x="${f(x)}" y="${f(yC)}" width="${f(w)}" height="${f(S)}"/>`;
+      hits += `<rect class="hit hit-fill" data-part="${part.id}" data-i="${idx}" x="${f(x)}" y="${f(yF)}" width="${f(w)}" height="${f(S)}"/>`;
     }
-
-    // ritmenotatie: gebalkte noten
-    content += notation(x0, yNot, cpb, group, res);
   });
 
-  // slotstreep van de regel
-  if (isLastLine) {
-    grid += `<line x1="${f(xEnd - 1.1)}" y1="${f(yChord)}" x2="${f(xEnd - 1.1)}" y2="${f(yEnd)}" stroke="#000" stroke-width="${THIN * 2}"/>`;
-    grid += `<line x1="${f(xEnd - 0.45)}" y1="${f(yChord)}" x2="${f(xEnd - 0.45)}" y2="${f(yEnd)}" stroke="#000" stroke-width="0.9"/>`;
-  } else {
-    grid += `<line x1="${f(xEnd)}" y1="${f(yChord)}" x2="${f(xEnd)}" y2="${f(yEnd)}" stroke="#000" stroke-width="${THICK}"/>`;
+  // pijltjes en noten boven de allereerste maat
+  if (blk.firstGrid) {
+    const ya = GAP;
+    for (let j = 0; j < cpb; j++) {
+      const cx = xOf(j) + w / 2;
+      fg += arrow(cx, ya + 0.5, ya + ARROW_H - 0.4, j % 2 === 0 ? 'down' : 'up', 0.13, 0.42);
+    }
+    fg += notes(x0, ya + ARROW_H, cpb, group, res, w);
   }
 
-  // maatsoort alleen bij het eerste grid
-  if (lineIndex === 0) {
+  // deelnaam links naast de akkoordrij, op een lijntje
+  if (blk.firstRow) {
+    fg += text(0, yT - 0.7, part.name, 8 * PT) + line(0, yT, L, yT, 0.5 * PT);
+  }
+
+  // maatsoort bij het eerste grid
+  if (blk.firstGrid) {
     const [num, den] = ts.split('/');
-    const cx = GUTTER / 2;
-    content += `<text x="${f(cx)}" y="${f(yNot + 5)}" font-size="5" font-weight="bold" text-anchor="middle">${num}</text>`;
-    content += `<text x="${f(cx)}" y="${f(yNot + 10.2)}" font-size="5" font-weight="bold" text-anchor="middle">${den}</text>`;
+    const cx = rep && blk.firstRow ? L - 6.2 : L - 3.6;
+    const serif = 'Georgia, "Times New Roman", serif';
+    fg += text(cx, yT + S - 0.9, num, 6.3, { anchor: 'middle', bold: true, family: serif });
+    fg += text(cx, yF + S - 0.9, den, 6.3, { anchor: 'middle', bold: true, family: serif });
   }
 
-  return `<svg class="line-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${PAGE_W} ${f(H)}" data-line="${lineIndex}">` +
-    `<g class="bg">${bg}</g><g class="grid">${grid}</g><g class="content">${content}</g><g class="marks">${marks}</g><g class="hits">${hits}</g></svg>`;
-}
-
-function repeatStart(x, yTop, yBot, yFill, fillH) {
-  return `<line x1="${f(x + 0.3)}" y1="${f(yTop)}" x2="${f(x + 0.3)}" y2="${f(yBot)}" stroke="#000" stroke-width="0.9"/>` +
-    `<line x1="${f(x + 1.0)}" y1="${f(yTop)}" x2="${f(x + 1.0)}" y2="${f(yBot)}" stroke="#000" stroke-width="${THIN * 2}"/>` +
-    dots(x + 1.6, yFill, fillH);
-}
-function repeatEnd(x, yTop, yBot, yFill, fillH) {
-  return `<line x1="${f(x - 0.3)}" y1="${f(yTop)}" x2="${f(x - 0.3)}" y2="${f(yBot)}" stroke="#000" stroke-width="0.9"/>` +
-    `<line x1="${f(x - 1.0)}" y1="${f(yTop)}" x2="${f(x - 1.0)}" y2="${f(yBot)}" stroke="#000" stroke-width="${THIN * 2}"/>` +
-    dots(x - 1.6, yFill, fillH);
-}
-function dots(x, yFill, fillH) {
-  return `<circle cx="${f(x)}" cy="${f(yFill + fillH * 0.33)}" r="0.4" fill="#000"/>` +
-    `<circle cx="${f(x)}" cy="${f(yFill + fillH * 0.67)}" r="0.4" fill="#000"/>`;
-}
-
-// Gebalkte noten voor één maat.
-function notation(x0, yNot, cpb, group, res) {
-  let out = '';
-  const headY = yNot + ROW.notation - 1.5;
-  const beamY = yNot + 1.0;
-  const stemX = i => x0 + i * CW + CW / 2 + 0.78;
-  for (let i = 0; i < cpb; i++) {
-    const cx = x0 + i * CW + CW / 2;
-    out += `<ellipse cx="${f(cx)}" cy="${f(headY)}" rx="0.95" ry="0.66" transform="rotate(-20 ${f(cx)} ${f(headY)})" fill="#000"/>`;
-    out += `<line x1="${f(stemX(i))}" y1="${f(headY - 0.2)}" x2="${f(stemX(i))}" y2="${f(beamY)}" stroke="#000" stroke-width="0.16"/>`;
+  // herhalingstekens
+  if (rep && blk.firstRow) {
+    fg += line(x0 - 3.0, yT, x0 - 3.0, yB, 0.5) + line(x0 - 2.25, yT, x0 - 2.25, yB, 0.13);
+    fg += dot(x0 - 1.4, yF - 1.4) + dot(x0 - 1.4, yF + 1.4);
+    fg += text(PAGE_W, yT - 0.7, `${part.times} x`, 8 * PT, { anchor: 'end' });
   }
-  for (let g = 0; g < cpb; g += group) {
-    const xa = stemX(g) - 0.08, xb = stemX(g + group - 1) + 0.08;
-    out += `<rect x="${f(xa)}" y="${f(beamY)}" width="${f(xb - xa)}" height="0.6" fill="#000"/>`;
-    if (res === 16) out += `<rect x="${f(xa)}" y="${f(beamY + 1.05)}" width="${f(xb - xa)}" height="0.6" fill="#000"/>`;
+  if (rep && blk.lastRow) {
+    fg += dot(xE + 5.2, yF - 1.4) + dot(xE + 5.2, yF + 1.4);
+    fg += line(xE + 5.95, yT, xE + 5.95, yB, 0.13) + line(xE + 6.45, yT, xE + 6.45, yB, 0.5);
   }
-  return out;
-}
 
-// Hele blad: titel plus alle regels.
+  return svg(yB + 0.3,
+    `<g class="bg">${bg}</g><g class="grid">${grid}</g><g class="fg">${fg}</g><g class="hits">${hits}</g>`,
+    'blk-grid');
+}
+const dot = (x, y) => `<circle cx="${f(x)}" cy="${f(y)}" r="0.38"/>`;
+
+// Hele blad.
 export function renderSheet(song) {
-  const lines = layoutLines(song);
-  const svgs = lines.map((ln, i) => `<div class="line">${renderLine(song, ln, i, i === lines.length - 1)}</div>`);
-  const title = song.title ? esc(song.title) : '<span class="placeholder">Zonder titel</span>';
-  return `<header class="sheet-head"><h1>${title}</h1><div class="tempo">${song.bpm} BPM</div></header>` + svgs.join('');
+  const blocks = layoutBlocks(song);
+  const parts = [`<div class="blk-wrap">${renderHead(song)}</div>`];
+  for (const b of blocks) {
+    parts.push(`<div class="blk-wrap">${b.type === 'grid' ? renderGrid(song, b) : renderName(b.name)}</div>`);
+  }
+  return parts.join('');
 }

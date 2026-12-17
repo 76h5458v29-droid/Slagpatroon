@@ -36,10 +36,14 @@ function fillSettings() {
   $('ts').value = song.ts;
   $('res').value = String(song.res);
   $('bpm').value = song.bpm;
+  $('feel').value = song.feel;
+  $('capo').value = song.capo;
   drawParts();
 }
 
 $('title').addEventListener('input', e => update({ title: e.target.value }));
+$('feel').addEventListener('change', e => update({ feel: e.target.value }));
+$('capo').addEventListener('input', e => update({ capo: e.target.value }));
 $('bpm').addEventListener('change', e => { update({ bpm: e.target.value }); $('bpm').value = song.bpm; });
 
 function changeGridType(key, value) {

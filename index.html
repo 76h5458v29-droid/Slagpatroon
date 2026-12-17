@@ -10,7 +10,7 @@
 <body>
   <header class="topbar no-print">
     <span class="app-name">Slagpatroon</span>
-    <span class="version">stap 1</span>
+    <span class="version">stap 1b</span>
   </header>
 
   <main>
@@ -41,6 +41,20 @@
         <div class="field">
           <label for="bpm">Tempo (BPM)</label>
           <input id="bpm" type="number" inputmode="numeric" min="30" max="300" step="1">
+        </div>
+      </div>
+      <div class="row">
+        <div class="field">
+          <label for="feel">Feel</label>
+          <select id="feel">
+            <option value="">niet ingevuld</option>
+            <option value="recht">recht</option>
+            <option value="shuffle">shuffle / swing</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="capo">Capo</label>
+          <input id="capo" type="text" inputmode="numeric" placeholder="geen" autocomplete="off">
         </div>
       </div>
 

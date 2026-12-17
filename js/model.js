@@ -26,9 +26,10 @@ export function countLabels(ts, res) {
 // Valt dit vakje op een tel (label is een cijfer)?
 export function isBeatLabel(label) { return /^\d$/.test(label); }
 
-// Gewoonte-richting: neer op de tel en &, op bij e en a.
-export function habitDir(label) {
-  return (isBeatLabel(label) || label === '&') ? 'down' : 'up';
+// Gewoonte-richting: om en om per vakje, neer op het eerste vakje van de maat
+// (zoals de pijltjes in de template).
+export function habitDir(indexInBar) {
+  return indexInBar % 2 === 0 ? 'down' : 'up';
 }
 
 // Aantal vakjes per balk in de ritmenotatie.
@@ -38,8 +39,8 @@ export function beamGroupSize(ts, res) {
   return res === 8 ? 3 : 6;               // 6/8
 }
 
-// Maten per regel: 8e = 4, 16e = 2.
-export function barsPerLine(res) { return res === 8 ? 4 : 2; }
+// Maten per grid-regel (8e en 16e gelijk; 16e-vakjes zijn half zo breed).
+export const BARS_PER_ROW = 4;
 
 // Duur van één vakje in seconden.
 export function cellDuration(ts, res, bpm) {
@@ -60,13 +61,15 @@ export function emptyCell() { return { d: null, a: false, u: false }; }
 export function defaultSong() {
   return normalizeSong({
     title: '',
+    feel: '',
+    capo: '',
     ts: '4/4',
     res: 8,
     bpm: 100,
     parts: [
       { id: newId(), name: 'Intro', bars: 4, times: 1 },
-      { id: newId(), name: 'Verse', bars: 8, times: 1 },
-      { id: newId(), name: 'Chorus', bars: 8, times: 1 },
+      { id: newId(), name: 'Verse', bars: 4, times: 1 },
+      { id: newId(), name: 'Chorus', bars: 4, times: 1 },
       { id: newId(), name: 'Bridge', bars: 4, times: 1 },
     ],
     cells: {},
@@ -81,6 +84,8 @@ export function normalizeSong(song) {
   s.res = RESOLUTIONS.includes(Number(s.res)) ? Number(s.res) : 8;
   s.bpm = clampInt(s.bpm, 30, 300, 100);
   s.title = String(s.title || '');
+  s.feel = ['recht', 'shuffle'].includes(s.feel) ? s.feel : '';
+  s.capo = String(s.capo || '');
   s.parts = (s.parts || []).map(p => ({
     id: p.id || newId(),
     name: String(p.name ?? ''),
@@ -130,18 +135,28 @@ function clampInt(v, min, max, def) {
   return Math.min(max, Math.max(min, n));
 }
 
-// Verdeelt alle maten van het stuk over regels.
-// Resultaat: [{ bars: [{ part, partIndex, barInPart }] }]
-export function layoutLines(song) {
-  const per = barsPerLine(song.res);
-  const all = [];
+// Blokken op het blad, in de volgorde van het nummer.
+// grid: { type:'grid', part, partIndex, bars:[barInPart...], firstRow, lastRow, firstGrid }
+// name: { type:'name', name }  (herhaling van een eerder deel: alleen de naam)
+export function layoutBlocks(song) {
+  const blocks = [];
+  let firstGrid = true;
   song.parts.forEach((part, partIndex) => {
-    if (part.repeat) return; // weergave van herhalingen volgt
-    for (let b = 0; b < part.bars; b++) all.push({ part, partIndex, barInPart: b });
+    if (part.repeat) {
+      for (let t = 0; t < part.times; t++) blocks.push({ type: 'name', name: part.name });
+      return;
+    }
+    for (let b = 0; b < part.bars; b += BARS_PER_ROW) {
+      const bars = [];
+      for (let k = b; k < Math.min(part.bars, b + BARS_PER_ROW); k++) bars.push(k);
+      blocks.push({
+        type: 'grid', part, partIndex, bars,
+        firstRow: b === 0, lastRow: b + BARS_PER_ROW >= part.bars, firstGrid,
+      });
+      firstGrid = false;
+    }
   });
-  const lines = [];
-  for (let i = 0; i < all.length; i += per) lines.push({ bars: all.slice(i, i + per) });
-  return lines;
+  return blocks;
 }
 
 // Volgorde waarin gespeeld wordt (met herhalingen), voor de opname.
