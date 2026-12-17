@@ -10,7 +10,7 @@
 <body>
   <header class="topbar no-print">
     <span class="app-name">Slagpatroon</span>
-    <span class="version">step 3c</span>
+    <span class="version">step 3d</span>
   </header>
 
   <main>
@@ -98,12 +98,26 @@
       </div>
     </dialog>
 
+    <dialog id="ann-dialog" class="no-print panel-dlg">
+      <h3>Direction <span id="ann-where" class="chord-preview"></span></h3>
+      <div id="ann-types" class="choices"></div>
+      <div id="ann-len-wrap" class="ann-len">
+        <h4>Length</h4>
+        <div class="stepper"><button type="button" id="ann-minus">−</button><span id="ann-len"></span><button type="button" id="ann-plus">+</button></div>
+      </div>
+      <div class="dlg-btns">
+        <button type="button" id="ann-delete">Delete</button>
+        <button type="button" id="ann-cancel">Cancel</button>
+        <button type="button" id="ann-ok" class="primary">OK</button>
+      </div>
+    </dialog>
+
     <dialog id="marks-dialog" class="no-print panel-dlg">
       <h3>Marks</h3>
       <div class="marks">
         <button type="button" id="mk-accent" aria-pressed="false"><b>&gt;</b> Accent</button>
-        <button type="button" id="mk-stac" aria-pressed="false"><b>·</b> Staccato</button>
-        <button type="button" id="mk-pm" aria-pressed="false"><b>PM</b> Palm mute</button>
+        <button type="button" id="mk-stac" aria-pressed="false"><b>·</b> Staccato / choke</button>
+        <button type="button" id="mk-ferm" aria-pressed="false"><b>⌒</b> Fermata</button>
       </div>
       <p id="marks-note" class="hint">Accent and staccato need a stroke (↓ ↑ x R).</p>
       <div class="dlg-btns"><button type="button" id="mk-done" class="primary">Done</button></div>
@@ -124,7 +138,7 @@
         <button id="make-pdf" type="button">Make PDF / Print</button>
       </span>
     </div>
-    <p class="hint no-print sheet-hint">Bottom row, tap: ↓ ↑ x R rest empty. Hold (or right-click): accent &gt;, staccato ·, palm mute. PM row, tap: palm mute on/off. Top row, tap: chord.</p>
+    <p class="hint no-print sheet-hint">Bottom row, tap: ↓ ↑ x R rest empty. Hold (or right-click): accent &gt;, staccato/choke ·, fermata. Below the grid, tap: direction (PM, let ring, cresc., dim., p–f, rit., a tempo). Top row, tap: chord.</p>
 
     <section id="sheet-wrap">
       <div id="sheet" class="sheet"></div>

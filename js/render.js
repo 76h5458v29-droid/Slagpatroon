@@ -18,14 +18,15 @@ const S = 5.57;              // hoogte van een rij; 8e-vakje vierkant
 // Herhalingstekens (vanaf de rand van het grid): puntjes, dunne en dikke streep.
 const REP = { dot: 2.03, thin: 2.71, thick: 3.32 };
 const TOP_EXTRA = 7.3;       // ruimte voor pijltjes en noten boven de eerste maat
-// Akkoord: grondtoon vet CHORD_FS; toevoeging en bastoon iets kleiner (CHORD_SUB).
-// Zo gekozen dat 'F♯m' in één 8e-vakje (5,57 mm) past (gemeten in Verdana vet).
-const CHORD_FS = 7 * PT, CHORD_SUB = 0.8, CHORD_PAD = 0.3;
+// Akkoord: grondtoon (+ m) vet CHORD_FS, zo gekozen dat 3 tekens (G♯m, C♯m) altijd in
+// één 8e-vakje passen; toevoeging en bastoon kleiner en hoog erachter (CHORD_SUP),
+// zodat Fmaj7 ook in één vakje past.
+const CHORD_FS = 6 * PT, CHORD_SUP = 0.62, CHORD_PADL = 0.25, CHORD_PADR = 0.15;
 const GAP = 5.0;             // ruimte tussen blokken (de deelnaam staat erin)
 const THIN = 0.25 * PT;      // ¼ pt
 const BAR = 1 * PT;          // 1 pt
 const GREY = '#e6e6e6';
-const PM_FS = 5.5 * PT;       // 'PM' in de palm-mute-rij
+const ANN_FS = 5.5 * PT;      // tekst op de aanwijzingsregel
 const BOLD_W = 1.1;          // breedte vet t.o.v. regular (schatting)
 const FONT = 'Tahoma, Verdana, sans-serif';
 
@@ -53,33 +54,39 @@ function arrow(cx, top, bottom, dir, sw = 0.21, hw = 0.74, hh = 0.88) {
   return `<path d="M${f(cx)} ${f(top)} L${f(cx)} ${f(bottom)} M${f(cx - hw)} ${f(base)} L${f(cx)} ${f(tip)} L${f(cx + hw)} ${f(base)}" stroke="#000" stroke-width="${sw}" fill="none" stroke-linejoin="miter" stroke-miterlimit="10"/>`;
 }
 
-// Inhoud van een vakje in de onderste rij: ↓ ↑ x R of rustteken; > (accent) erboven,
-// · (staccato) eronder; oranje stippelrand als onzeker.
+// Inhoud van een vakje in de onderste rij. Vaste indeling (mm vanaf de bovenkant):
+// 0,3-1,85 ruimte boven (> accent, fermate), 1,95-4,25 het teken zelf (↓ ↑ x R of
+// rust), 4,35-5,3 ruimte onder (· staccato/choke). Tekens zijn overal even groot,
+// ook in 16e en met of zonder toevoeging.
+const SYM_TOP = 1.95, SYM_BOT = 4.25;
 export function fillCellSvg(cell, x, y, res) {
   const w = cellW(res), cx = x + w / 2;
-  const narrow = res === 16;
   let out = '';
   if (cell.u) {
     out += `<rect class="uncertain" x="${f(x + 0.35)}" y="${f(y + 0.35)}" width="${f(w - 0.7)}" height="${f(S - 0.7)}" fill="none" stroke="#e08a00" stroke-width="0.25" stroke-dasharray="0.6 0.45"/>`;
   }
   const stroke = cell.d && cell.d !== 'rest';
-  const stac = stroke && cell.s;
-  const top = y + 2.0, bot = y + S - (stac ? 1.3 : 0.6);
-  if (cell.a && stroke) {
-    const aw = narrow ? 1.2 : 1.5, ah = 0.9, ay = y + 1.05;
+  const top = y + SYM_TOP, bot = y + SYM_BOT, cy = (top + bot) / 2;
+  const acc = cell.a && stroke, ferm = cell.f && cell.d;
+  if (ferm) {
+    const r = acc ? 0.62 : 0.8, yb = y + (acc ? 0.95 : 1.45);
+    out += `<path d="M${f(cx - r)} ${f(yb)} A${f(r)} ${f(r * 0.85)} 0 0 1 ${f(cx + r)} ${f(yb)}" stroke="#000" stroke-width="0.22" fill="none"/>` +
+      `<circle cx="${f(cx)}" cy="${f(yb - 0.18)}" r="0.17"/>`;
+  }
+  if (acc) {
+    const aw = ferm ? 1.0 : 1.3, ah = ferm ? 0.55 : 0.8, ay = y + (ferm ? 1.45 : 1.1);
     out += `<path d="M${f(cx - aw / 2)} ${f(ay - ah / 2)} L${f(cx + aw / 2)} ${f(ay)} L${f(cx - aw / 2)} ${f(ay + ah / 2)}" stroke="#000" stroke-width="0.22" fill="none"/>`;
   }
-  if (stac) out += `<circle cx="${f(cx)}" cy="${f(y + S - 0.68)}" r="0.27"/>`;
-  if (cell.d === 'down' || cell.d === 'up') out += arrow(cx, top, bot, cell.d, 0.21, narrow ? 0.6 : 0.74, 0.88);
+  if (stroke && cell.s) out += `<circle cx="${f(cx)}" cy="${f(y + 4.85)}" r="0.27"/>`;
+  if (cell.d === 'down' || cell.d === 'up') out += arrow(cx, top, bot, cell.d, 0.21, 0.6, 0.75);
   if (cell.d === 'mute') {
-    const h = Math.min(narrow ? 0.9 : 1.2, (bot - top) / 2), cy = (top + bot) / 2;
-    out += `<path d="M${f(cx - h)} ${f(cy - h)} L${f(cx + h)} ${f(cy + h)} M${f(cx + h)} ${f(cy - h)} L${f(cx - h)} ${f(cy + h)}" stroke="#000" stroke-width="0.32" fill="none"/>`;
+    const h = 0.85;
+    out += `<path d="M${f(cx - h)} ${f(cy - h)} L${f(cx + h)} ${f(cy + h)} M${f(cx + h)} ${f(cy - h)} L${f(cx - h)} ${f(cy + h)}" stroke="#000" stroke-width="0.3" fill="none"/>`;
   }
   if (cell.d === 'root') {
-    const fs = (narrow ? 6 : 7.5) * PT;
-    out += `<text x="${f(cx)}" y="${f(bot - 0.1)}" font-size="${f(fs)}" font-weight="bold" text-anchor="middle">R</text>`;
+    out += `<text x="${f(cx)}" y="${f(cy + 0.83)}" font-size="${f(6.5 * PT)}" font-weight="bold" text-anchor="middle">R</text>`;
   }
-  if (cell.d === 'rest') out += restSvg(cx, y + 1.3, y + S - 0.7, res);
+  if (cell.d === 'rest') out += restSvg(cx, top + 0.15, bot + 0.05, res);
   return out;
 }
 
@@ -102,8 +109,8 @@ function restSvg(cx, top, bot, res) {
 // Hoogtes van de blokken in mm (gelijk aan de viewBox-hoogtes hieronder).
 const HEAD_LH = 6.35, HEAD_Y1 = 4.6;
 const HEAD_H = HEAD_Y1 + 2 * HEAD_LH + 2.1;
-const PMH = 3.5;             // rij palm mute onder het grid
-const gridH = firstGrid => GAP + (firstGrid ? TOP_EXTRA : 0) + 3 * S + PMH + 0.3;
+const ANN_H = 3.5;           // aanwijzingsregel onder het grid (geen lijnen)
+const gridH = firstGrid => GAP + (firstGrid ? TOP_EXTRA : 0) + 3 * S + ANN_H + 0.3;
 const NAME_H = GAP + S;
 export const blockHeight = blk => (blk.type === 'grid' ? gridH(blk.firstGrid) : NAME_H);
 
@@ -190,7 +197,7 @@ function renderGrid(song, blk) {
   const N = blk.bars.length * cpb;
   const x0 = L, xE = L + N * w;
   const extra = blk.firstGrid ? TOP_EXTRA : 0;
-  const yC = GAP + extra, yT = yC + S, yF = yT + S, yB = yF + S, yP = yB + PMH;
+  const yC = GAP + extra, yT = yC + S, yF = yT + S, yB = yF + S;
   const rep = part.times > 1 || Boolean(part.xText);
   const xOf = i => x0 + i * w;
 
@@ -201,11 +208,28 @@ function renderGrid(song, blk) {
     if (!isBeatLabel(labels[i % cpb])) continue;
     bg += `<rect x="${f(xOf(i))}" y="${f(yT)}" width="${f(w)}" height="${f(2 * S)}" fill="${GREY}"/>`;
   }
+  // akkoorden (eerst, omdat een akkoord over twee vakjes het tussenlijntje weghaalt)
+  const chordAt = new Map();
+  blk.bars.forEach((barInPart, bi) => {
+    for (let j = 0; j < cpb; j++) {
+      const c = (song.chords[part.id] || [])[barInPart * cpb + j];
+      if (c) chordAt.set(bi * cpb + j, c);
+    }
+  });
+  const joined = new Set();   // vakjesgrenzen zonder lijn in de akkoordrij
+  for (const [i, c] of chordAt) {
+    // het volgende vakje is vrij als het in deze regel ligt, in dezelfde maat, zonder akkoord
+    const nextFree = i + 1 < N && (i + 1) % cpb !== 0 && !chordAt.has(i + 1);
+    const r = chordSvg(c, xOf(i), yC, w, nextFree);
+    fg += r.svg;
+    if (r.cells === 2) joined.add(i + 1);
+  }
+
   // rijlijnen
-  for (const y of [yC, yT, yF, yB, yP]) grid += line(x0, y, xE, y, THIN);
+  for (const y of [yC, yT, yF, yB]) grid += line(x0, y, xE, y, THIN);
   // vakjeslijnen, dik vóór elke 1
   for (let i = 0; i <= N; i++) {
-    grid += line(xOf(i), yC, xOf(i), yP, (i % cpb === 0 && i < N) ? BAR : THIN);
+    grid += line(xOf(i), joined.has(i) ? yT : yC, xOf(i), yB, (i % cpb === 0 && i < N) ? BAR : THIN);
   }
 
   blk.bars.forEach((barInPart, bi) => {
@@ -218,36 +242,16 @@ function renderGrid(song, blk) {
       if (cell) fg += fillCellSvg(cell, x, yF, res);
       hits += `<rect class="hit hit-chord" data-part="${part.id}" data-i="${idx}" x="${f(x)}" y="${f(yC)}" width="${f(w)}" height="${f(S)}"/>`;
       hits += `<rect class="hit hit-fill" data-part="${part.id}" data-i="${idx}" x="${f(x)}" y="${f(yF)}" width="${f(w)}" height="${f(S)}"/>`;
-      hits += `<rect class="hit hit-pm" data-part="${part.id}" data-i="${idx}" x="${f(x)}" y="${f(yB)}" width="${f(w)}" height="${f(PMH)}"/>`;
+      hits += `<rect class="hit hit-ann" data-part="${part.id}" data-i="${idx}" x="${f(x)}" y="${f(yB)}" width="${f(w)}" height="${f(ANN_H)}"/>`;
     }
   });
 
-  // akkoorden: mogen doorlopen over volgende lege akkoordvakjes in deze regel; staat
-  // er al een akkoord (of eindigt de regel), dan kleiner tot het past
-  const chordAt = [];
-  blk.bars.forEach((barInPart, bi) => {
-    for (let j = 0; j < cpb; j++) {
-      const c = (song.chords[part.id] || [])[barInPart * cpb + j];
-      if (c) chordAt.push({ i: bi * cpb + j, c });
-    }
-  });
-  chordAt.forEach(({ i, c }, k) => {
-    const xEnd = k + 1 < chordAt.length ? xOf(chordAt[k + 1].i) : xE;
-    fg += chordSvg(c, xOf(i) + CHORD_PAD, yC, xEnd - xOf(i) - CHORD_PAD - 0.2);
-  });
-
-  // palm mute: 'PM' bij het eerste vakje van een reeks, stippellijn tot het laatste, '|' aan het eind
-  const pmOn = i => { const bi = Math.floor(i / cpb); const c = (song.cells[part.id] || [])[blk.bars[bi] * cpb + (i % cpb)]; return Boolean(c && c.pm); };
-  for (let i = 0; i < N; i++) {
-    if (!pmOn(i) || (i > 0 && pmOn(i - 1))) continue;
-    let j = i; while (j + 1 < N && pmOn(j + 1)) j++;
-    const yt = yB + PMH / 2 + 0.75, xs = xOf(i) + 0.35, xe = xOf(j + 1) - 0.35;
-    fg += text(xs, yt, 'PM', PM_FS, { bold: true });
-    const xl = xs + verdanaWidth('PM', PM_FS) * 1.09 + 0.5;
-    if (j > i && xe - xl > 0.6) {
-      fg += `<line x1="${f(xl)}" y1="${f(yB + PMH / 2)}" x2="${f(xe)}" y2="${f(yB + PMH / 2)}" stroke="#000" stroke-width="0.2" stroke-dasharray="0.6 0.5"/>`;
-      fg += line(xe, yB + 0.8, xe, yB + PMH - 0.8, 0.25);
-    }
+  // aanwijzingen op de regel onder het grid (mogen over regels van het part doorlopen)
+  const r0 = blk.bars[0] * cpb, r1 = r0 + N;
+  for (const m of (song.marks || {})[part.id] || []) {
+    const s0 = m.i, e0 = m.i + m.n;
+    if (s0 >= r1 || e0 <= r0) continue;
+    fg += annSvg(m, Math.max(s0, r0) - r0, Math.min(e0, r1) - r0, s0 >= r0, e0 <= r1, xOf, yB, (Math.max(s0, r0) - s0) / m.n, (Math.min(e0, r1) - s0) / m.n);
   }
 
   // pijltjes en noten boven de allereerste maat
@@ -297,22 +301,72 @@ function renderGrid(song, blk) {
     `<g class="bg">${bg}</g><g class="grid">${grid}</g><g class="fg">${fg}</g><g class="hits">${hits}</g>`,
     'blk-grid');
 }
-// Geschatte breedte (mm) van vette tekst: Verdana-tabel × 1,09; ♯ 0,50 em, ♭ 0,47 em.
-function boldWidth(t, size) {
+// Geschatte breedte (mm): Verdana-tabel (vet × 1,09); ♯ 0,50 em, ♭ 0,47 em.
+function textW(t, size, bold) {
   let w = 0;
-  for (const ch of t) w += ch === '♯' ? 0.5 * size : ch === '♭' ? 0.47 * size : verdanaWidth(ch, size) * 1.09;
+  for (const ch of t) w += ch === '♯' ? 0.5 * size : ch === '♭' ? 0.47 * size : verdanaWidth(ch, size) * (bold ? 1.09 : 1);
   return w;
 }
-// Akkoord in de akkoordrij vanaf x, maximaal room mm breed.
-function chordSvg(str, x, yC, room) {
+// Splitst een akkoord in hoofdtekst (grondtoon, bij mineur met m) en kleine, hoge
+// toevoeging: 'C♯m7/B' -> main 'C♯m', sup '7', bass '/B'.
+function chordParts(str) {
   const { root, ext, bass } = parseChord(str);
-  const rest = ext + (bass ? '/' + bass : '');
-  let fr = CHORD_FS, fe = CHORD_FS * CHORD_SUB;
-  const w = boldWidth(root, fr) + boldWidth(rest, fe);
-  if (w > room) { const k = room / w; fr *= k; fe *= k; } // kleiner tot het past
-  const y = yC + S / 2 + fr * 0.36; // grondtoon verticaal gecentreerd
-  return `<text class="chord" x="${f(x)}" y="${f(y)}" font-weight="bold"><tspan font-size="${f(fr)}">${esc(root)}</tspan>` +
-    (rest ? `<tspan font-size="${f(fe)}">${esc(rest)}</tspan>` : '') + '</text>';
+  const minor = /^m(?!aj)/.test(ext);
+  return { main: root + (minor ? 'm' : ''), sup: minor ? ext.slice(1) : ext, bass: bass ? '/' + bass : '' };
+}
+// Akkoord in de akkoordrij vanaf vakje x (breedte w). Past het niet in één vakje, dan
+// over twee vakjes (als het volgende vrij is; het tussenlijntje vervalt), anders op
+// twee regels (bijv. A♯aug boven, /B eronder). Past het dan nog niet: kleiner.
+function chordSvg(str, x, yC, w, nextFree) {
+  const { main, sup, bass } = chordParts(str);
+  const fr = CHORD_FS, fs = CHORD_FS * CHORD_SUP;
+  const tail = sup + bass;
+  const width1 = textW(main, fr, true) + textW(tail, fs, false);
+  const room = n => n * w - CHORD_PADL - CHORD_PADR;
+  const one = (k, yb, m, t) => `<tspan font-size="${f(fr * k)}" font-weight="bold">${esc(m)}</tspan>` +
+    (t ? `<tspan font-size="${f(fs * k)}" dy="${f(-fr * k * 0.42)}">${esc(t)}</tspan>` : '');
+  const X = x + CHORD_PADL;
+  // één regel, in één of twee vakjes
+  for (const n of nextFree ? [1, 2] : [1]) {
+    if (width1 <= room(n)) {
+      return { cells: n, svg: `<text class="chord" x="${f(X)}" y="${f(yC + S / 2 + fr * 0.36)}">${one(1, 0, main, tail)}</text>` };
+    }
+  }
+  // twee regels: boven grondtoon + toevoeging, onder de bastoon (zonder bastoon: de toevoeging)
+  const cells = nextFree ? 2 : 1;
+  const top = bass ? [main, sup] : [main, ''], bottom = bass || sup;
+  const wTop = textW(top[0], fr, true) + textW(top[1], fs, false), wBot = textW(bottom, fs * 1.15, false);
+  const k = Math.min(1, room(cells) / Math.max(wTop, wBot));
+  const svg = `<text class="chord" x="${f(X)}" y="${f(yC + 0.45 + fr * k * 0.75)}">${one(k, 0, top[0], top[1])}</text>` +
+    `<text class="chord" x="${f(X)}" y="${f(yC + S - 0.55)}" font-size="${f(fs * 1.15 * k)}">${esc(bottom)}</text>`;
+  return { cells, svg };
+}
+
+// Aanwijzing op de regel onder het grid, van vakje a tot b (lokaal in deze regel).
+// first: begint in deze regel (label tekenen); last: eindigt hier (eindstreepje).
+// t0, t1: welk deel van de aanwijzing dit stuk is (voor de hairpin).
+function annSvg(m, a, b, first, last, xOf, yB, t0, t1) {
+  const ym = yB + ANN_H / 2, yt = ym + 0.75;
+  const xs = xOf(a) + 0.35, xe = xOf(b) - 0.35;
+  let out = '', xl = xs;
+  const lab = (t, size, opts) => { out += text(xs, yt, t, size, opts); xl = xs + textW(t, size, opts.bold) + 0.5; };
+  if (m.t === 'pm' || m.t === 'ring') {
+    if (first) lab(m.t === 'pm' ? 'PM' : 'let ring', ANN_FS, { bold: m.t === 'pm' });
+    else xl = xOf(a) + 0.2;
+    if (m.n > 1 && xe - xl > 0.6) {
+      out += `<line x1="${f(xl)}" y1="${f(ym)}" x2="${f(xe)}" y2="${f(ym)}" stroke="#000" stroke-width="0.2" stroke-dasharray="0.6 0.5"/>`;
+      if (last) out += line(xe, ym - 0.9, xe, ym + 0.9, 0.25);
+    }
+  } else if (m.t === 'cresc' || m.t === 'dim') {
+    const H = 1.7, h = t => (m.t === 'cresc' ? t : 1 - t) * H / 2;
+    const x1 = first ? xs : xOf(a), x2 = last ? xe : xOf(b);
+    out += `<path d="M${f(x1)} ${f(ym - h(t0))} L${f(x2)} ${f(ym - h(t1))} M${f(x1)} ${f(ym + h(t0))} L${f(x2)} ${f(ym + h(t1))}" stroke="#000" stroke-width="0.22" fill="none"/>`;
+  } else if (first) {
+    const dyn = ['p', 'mp', 'mf', 'f'].includes(m.t);
+    const t = { rit: 'rit.', atempo: 'a tempo' }[m.t] || m.t;
+    out += `<text x="${f(xs)}" y="${f(dyn ? ym + 1.0 : yt)}" font-size="${f(dyn ? 8 * PT : 6 * PT)}" font-style="italic"${dyn ? ' font-weight="bold" font-family="Times New Roman, Times, serif"' : ''}>${esc(t)}</text>`;
+  }
+  return out;
 }
 
 const dot = (x, y) => `<circle cx="${f(x)}" cy="${f(y)}" r="0.235"/>`;

@@ -59,10 +59,16 @@ export function newId() {
 // Vakje in de onderste rij.
 // d: hoofdteken: null (leeg) | 'down' | 'up' | 'mute' (x) | 'root' (R, alleen grondtoon/
 //    basnoot) | 'rest' (rustteken, bewust stil)
-// a: accent (>), s: staccato (·), pm: palm mute (eigen rij onder het grid), u: onzeker
+// a: accent (>), s: staccato/choke (·), f: fermate, u: onzeker
 export const FILL_CYCLE = [null, 'down', 'up', 'mute', 'root', 'rest'];
 export const isStroke = d => d === 'down' || d === 'up' || d === 'mute' || d === 'root';
-export function emptyCell() { return { d: null, a: false, s: false, pm: false, u: false }; }
+export function emptyCell() { return { d: null, a: false, s: false, f: false, u: false }; }
+
+// Aanwijzingen op de regel onder het grid, per part: [{ i, t, n }]
+// i: vakje waar hij begint (index in het part), n: lengte in vakjes (1 bij een punt).
+export const ANN_SPAN = ['pm', 'ring', 'cresc', 'dim'];          // met lengte
+export const ANN_TYPES = ['pm', 'ring', 'cresc', 'dim', 'p', 'mp', 'mf', 'f', 'rit', 'atempo'];
+export const ANN_LABEL = { pm: 'PM', ring: 'let ring', cresc: 'cresc. <', dim: 'dim. >', p: 'p', mp: 'mp', mf: 'mf', f: 'f', rit: 'rit.', atempo: 'a tempo' };
 
 export function defaultSong() {
   return normalizeSong({
@@ -113,7 +119,7 @@ export function normalizeSong(song) {
     p.name = src.name; p.bars = src.bars;
   }
   const cpb = cellsPerBar(s.ts, s.res);
-  const cells = {}; const chords = {};
+  const cells = {}; const chords = {}; const marks = {};
   for (const p of s.parts) {
     if (p.repeatOf) continue;
     const n = p.bars * cpb;
@@ -121,8 +127,21 @@ export function normalizeSong(song) {
     const oldK = (s.chords || {})[p.id] || [];
     cells[p.id] = Array.from({ length: n }, (_, i) => oldC[i] ? { ...emptyCell(), ...oldC[i] } : emptyCell());
     chords[p.id] = Array.from({ length: n }, (_, i) => oldK[i] || '');
+    // aanwijzingen; oude palm-mute-vlaggen (step 3c) worden PM-aanwijzingen
+    let ann = ((s.marks || {})[p.id] || []).filter(a => ANN_TYPES.includes(a.t));
+    for (let i = 0; i < n; i++) {
+      if (!cells[p.id][i].pm || (i > 0 && cells[p.id][i - 1].pm)) continue;
+      let j = i; while (j + 1 < n && cells[p.id][j + 1].pm) j++;
+      ann.push({ i, t: 'pm', n: j - i + 1 });
+    }
+    cells[p.id].forEach(c => { delete c.pm; });
+    ann = ann.filter(a => a.i >= 0 && a.i < n)
+      .map(a => ({ i: a.i | 0, t: a.t, n: ANN_SPAN.includes(a.t) ? Math.max(1, Math.min(n - a.i, a.n | 0)) : 1 }))
+      .sort((a, b) => a.i - b.i);
+    // één aanwijzing per beginvakje
+    marks[p.id] = ann.filter((a, k) => k === 0 || ann[k - 1].i !== a.i);
   }
-  s.cells = cells; s.chords = chords;
+  s.cells = cells; s.chords = chords; s.marks = marks;
   return s;
 }
 

@@ -1,5 +1,5 @@
 // Hoofdscript: instellingen, song form, opslag en weergave. UI-teksten in het Engels.
-import { defaultSong, normalizeSong, newId, PART_NAMES, CUSTOM_NAME_MAX, partLabel as labelOf, variantLabel, canMove, repeatSources, NOTES, CHORD_TYPES, CHORD_EXT_MAX, chordString, parseChord, FILL_CYCLE, isStroke } from './model.js?v=dev';
+import { defaultSong, normalizeSong, newId, PART_NAMES, CUSTOM_NAME_MAX, partLabel as labelOf, variantLabel, canMove, repeatSources, NOTES, CHORD_TYPES, CHORD_EXT_MAX, chordString, parseChord, FILL_CYCLE, isStroke, ANN_TYPES, ANN_SPAN, ANN_LABEL, cellsPerBar } from './model.js?v=dev';
 import { renderSheet } from './render.js?v=dev';
 
 const STORE_KEY = 'slagpatroon.song.v1';
@@ -22,7 +22,8 @@ function save() {
 
 function hasContent(s) {
   return Object.values(s.cells).some(arr => arr.some(c => c.d)) ||
-    Object.values(s.chords).some(arr => arr.some(Boolean));
+    Object.values(s.chords).some(arr => arr.some(Boolean)) ||
+    Object.values(s.marks || {}).some(arr => arr.length > 0);
 }
 
 // Elke wijziging gaat via update(). Vooraf wordt de oude stand bewaard voor Undo.
@@ -78,7 +79,7 @@ function changeGridType(key, value) {
     fillSettings();
     return;
   }
-  update({ [key]: value, cells: {}, chords: {} });
+  update({ [key]: value, cells: {}, chords: {}, marks: {} });
 }
 $('ts').addEventListener('change', e => changeGridType('ts', e.target.value));
 $('res').addEventListener('change', e => changeGridType('res', Number(e.target.value)));
@@ -219,8 +220,8 @@ function drawSheet() {
 
 // ---------- vakjes en akkoorden aantikken ----------
 // Onderste rij, kort tikken: ↓ → ↑ → x → R → rustteken → leeg. Lang indrukken (500 ms,
-// of rechtsklik): paneel met accent, staccato en palm mute. PM-rij: tik = PM aan/uit.
-// Akkoordrij: tik = akkoordpaneel. Bewegen (scrollen) telt niet als tik.
+// of rechtsklik): paneel met accent, staccato/choke en fermate. Regel onder het grid:
+// tik = aanwijzing kiezen. Akkoordrij: tik = akkoordpaneel. Scrollen telt niet als tik.
 const LONG_MS = 500, MOVE_PX = 10;
 let press = null;
 
@@ -233,7 +234,7 @@ function cycleCell(pid, i) {
   setCell(pid, i, c => {
     const d = FILL_CYCLE[(FILL_CYCLE.indexOf(c.d) + 1) % FILL_CYCLE.length];
     // accent en staccato horen bij een slag; bij rust of leeg vervallen ze
-    return { ...c, d, a: isStroke(d) && c.a, s: isStroke(d) && c.s, u: false };
+    return { ...c, d, a: isStroke(d) && c.a, s: isStroke(d) && c.s, f: Boolean(d) && c.f, u: false };
   });
 }
 const cellOf = (pid, i) => (song.cells[pid] || [])[i];
@@ -243,7 +244,7 @@ sheet.addEventListener('pointerdown', e => {
   lastPointerMouse = e.pointerType === 'mouse';
   const el = e.target.closest('.hit');
   if (!el || (e.pointerType === 'mouse' && e.button !== 0)) return;
-  const kind = el.classList.contains('hit-fill') ? 'fill' : el.classList.contains('hit-pm') ? 'pm' : 'chord';
+  const kind = el.classList.contains('hit-fill') ? 'fill' : el.classList.contains('hit-ann') ? 'ann' : 'chord';
   press = { pid: el.dataset.part, i: Number(el.dataset.i), kind, x: e.clientX, y: e.clientY, long: false, timer: null };
   if (kind === 'fill') {
     press.timer = setTimeout(() => {
@@ -266,17 +267,17 @@ sheet.addEventListener('pointerup', e => {
   const el = e.target.closest('.hit');
   if (!el || el.dataset.part !== p.pid || Number(el.dataset.i) !== p.i) return;
   if (p.kind === 'fill') cycleCell(p.pid, p.i);
-  else if (p.kind === 'pm') setCell(p.pid, p.i, c => ({ ...c, pm: !c.pm }));
-  // akkoord: pas openen bij het click-event van dezelfde tik, anders valt die klik
-  // meteen op een knop in het paneel (dat er dan al overheen ligt)
-  else chordTap = { pid: p.pid, i: p.i };
+  // akkoord of aanwijzing: paneel pas openen bij het click-event van dezelfde tik,
+  // anders valt die klik meteen op een knop in het paneel
+  else panelTap = p;
 });
-let chordTap = null;
+let panelTap = null;
 sheet.addEventListener('click', e => {
-  const t = chordTap;
-  chordTap = null;
-  const el = e.target.closest('.hit-chord');
-  if (t && el && el.dataset.part === t.pid && Number(el.dataset.i) === t.i) openChord(t.pid, t.i);
+  const t = panelTap;
+  panelTap = null;
+  const el = e.target.closest('.hit');
+  if (!t || !el || el.dataset.part !== t.pid || Number(el.dataset.i) !== t.i) return;
+  if (t.kind === 'chord') openChord(t.pid, t.i); else openAnn(t.pid, t.i);
 });
 function cancelPress() {
   if (press && press.timer) clearTimeout(press.timer);
@@ -309,12 +310,13 @@ function drawMarks() {
   const c = cellOf(marksAt.pid, marksAt.i);
   if (!c) return;
   const stroke = isStroke(c.d);
-  for (const [k, id] of [['a', 'mk-accent'], ['s', 'mk-stac'], ['pm', 'mk-pm']]) {
+  for (const [k, id] of [['a', 'mk-accent'], ['s', 'mk-stac'], ['f', 'mk-ferm']]) {
     $(id).setAttribute('aria-pressed', String(Boolean(c[k])));
     $(id).classList.toggle('on', Boolean(c[k]));
   }
   $('mk-accent').disabled = !stroke;
   $('mk-stac').disabled = !stroke;
+  $('mk-ferm').disabled = !c.d;
   $('marks-note').hidden = stroke;
 }
 function openMarks(pid, i) {
@@ -322,7 +324,7 @@ function openMarks(pid, i) {
   drawMarks();
   openDlg(marksDlg);
 }
-for (const [k, id] of [['a', 'mk-accent'], ['s', 'mk-stac'], ['pm', 'mk-pm']]) {
+for (const [k, id] of [['a', 'mk-accent'], ['s', 'mk-stac'], ['f', 'mk-ferm']]) {
   $(id).addEventListener('click', () => {
     if (!marksAt) return;
     setCell(marksAt.pid, marksAt.i, c => ({ ...c, [k]: !c[k], u: false }));
@@ -330,6 +332,55 @@ for (const [k, id] of [['a', 'mk-accent'], ['s', 'mk-stac'], ['pm', 'mk-pm']]) {
   });
 }
 $('mk-done').addEventListener('click', () => { marksAt = null; marksDlg.close(); });
+
+// ---- aanwijzing onder het grid: PM, let ring, cresc., dim., p, mp, mf, f, rit., a tempo ----
+const annDlg = $('ann-dialog');
+armOnPress(annDlg);
+let annAt = null;   // { pid, i, t, n, existing }
+$('ann-types').innerHTML = ANN_TYPES.map(t => `<button type="button" data-ann="${t}">${ANN_LABEL[t]}</button>`).join('');
+const cellName = (i) => {
+  const cpb = cellsPerBar(song.ts, song.res);
+  return `bar ${Math.floor(i / cpb) + 1}, cell ${(i % cpb) + 1}`;
+};
+function drawAnn() {
+  for (const b of annDlg.querySelectorAll('[data-ann]')) b.classList.toggle('on', b.dataset.ann === annAt.t);
+  const span = ANN_SPAN.includes(annAt.t);
+  $('ann-len-wrap').hidden = !span;
+  $('ann-len').textContent = `${annAt.n} cell${annAt.n > 1 ? 's' : ''} (to ${cellName(annAt.i + annAt.n - 1)})`;
+  $('ann-ok').disabled = !annAt.t;
+}
+function openAnn(pid, i) {
+  const cur = ((song.marks || {})[pid] || []).find(m => m.i === i);
+  const cpb = cellsPerBar(song.ts, song.res);
+  annAt = { pid, i, t: cur ? cur.t : '', n: cur ? cur.n : cpb - (i % cpb), existing: Boolean(cur) };
+  $('ann-where').textContent = cellName(i);
+  $('ann-delete').disabled = !cur;
+  drawAnn();
+  openDlg(annDlg);
+}
+const annMax = () => song.cells[annAt.pid].length - annAt.i;
+$('ann-types').addEventListener('click', e => {
+  const b = e.target.closest('[data-ann]');
+  if (!b) return;
+  annAt.t = b.dataset.ann;
+  drawAnn();
+});
+$('ann-minus').addEventListener('click', () => { annAt.n = Math.max(1, annAt.n - 1); drawAnn(); });
+$('ann-plus').addEventListener('click', () => { annAt.n = Math.min(annMax(), annAt.n + 1); drawAnn(); });
+function setAnn(m) {
+  const { pid, i } = annAt;
+  const list = ((song.marks || {})[pid] || []).filter(x => x.i !== i);
+  if (m) list.push(m);
+  update({ marks: { ...song.marks, [pid]: list } });
+  annAt = null;
+  annDlg.close();
+}
+$('ann-ok').addEventListener('click', () => {
+  if (!annAt.t) return;
+  setAnn({ i: annAt.i, t: annAt.t, n: ANN_SPAN.includes(annAt.t) ? annAt.n : 1 });
+});
+$('ann-delete').addEventListener('click', () => setAnn(null));
+$('ann-cancel').addEventListener('click', () => { annAt = null; annDlg.close(); });
 
 // ---- akkoordpaneel: grondtoon, toevoeging, bastoon, eigen toevoeging, wissen ----
 const chordDlg = $('chord-dialog');

@@ -35,9 +35,9 @@ De app en het blad zijn in het Engels.
 5. Het blad staat als A4-pagina's onder elkaar. Een nieuwe pagina begint pas als de vorige vol is; een grid-regel wordt nooit gesplitst en een deelnaam blijft bij zijn eerste regel. Het paginanummer staat alleen op het scherm, niet in de afdruk.
 6. Invullen en corrigeren op het blad:
    - tik op een vakje in de onderste rij: ↓ → ↑ → x (gedempt) → R (alleen grondtoon/basnoot) → rustteken → leeg;
-   - houd een vakje ingedrukt (of rechtsklik met de muis) voor het paneel met accent (>), staccato (·) en palm mute (PM);
-   - tik in de smalle PM-rij onder het grid om palm mute per vakje aan of uit te zetten; meerdere vakjes achter elkaar worden "PM - - - |";
-   - tik op een vakje in de bovenste rij: in één paneel kies je grondtoon (C, C♯, D♭ … B), type (major, m, 7, maj7 … of zelf typen) en eventueel een bastoon (C/E), en bevestig je met **OK**. **Delete** wist het akkoord. Een lange naam loopt door over lege vakjes ernaast, anders wordt hij kleiner;
+   - houd een vakje ingedrukt (of rechtsklik met de muis) voor het paneel met accent (>), staccato/choke (·) en fermate;
+   - tik onder een vakje (onder het grid) voor een aanwijzing die daar begint: PM, let ring, cresc., dim. (met lengte), p, mp, mf, f, rit., a tempo;
+   - tik op een vakje in de bovenste rij: in één paneel kies je grondtoon (C, C♯, D♭ … B), type (major, m, 7, maj7 … of zelf typen) en eventueel een bastoon (C/E), en bevestig je met **OK**. **Delete** wist het akkoord. Toevoeging en bastoon staan klein en hoog achter het akkoord (F<sup>maj7</sup>). Past het niet in één vakje, dan over twee vakjes, of op twee regels als het volgende vakje bezet is;
    - **Undo** maakt de laatste wijzigingen ongedaan (ook in Settings en Song form), stap voor stap;
    - scrollen telt niet als tik. Gebruik bij 16e op de iPhone zoom 300% of 400%.
 7. Met **Make PDF / Print** maak je direct een pdf of print je het blad, ook met lege grids (opnemen is niet nodig). Op de iPhone: in het printvenster Delen → Bewaar in Bestanden.

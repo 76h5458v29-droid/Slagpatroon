@@ -1,4 +1,4 @@
-# Instructies: slagpatroon-songvorm (versie 17 dec 2026, bijgewerkt: kop zonder Feel-label, herhalingen op één regel, deelnaam boven de akkoordrij, paginering, nummering van delen, 2x, Verse 1 + 2 en verwijzing = Verse N)
+# Instructies: slagpatroon-songvorm (versie 17 dec 2026, bijgewerkt: kop zonder Feel-label, herhalingen op één regel, deelnaam boven de akkoordrij, paginering, nummering van delen, 2x, Verse 1 + 2, verwijzing = Verse N, akkoorden, tekens en aanwijzingen)
 
 Deze versie vervangt alle eerdere instructies over de songvorm (de oude liggende "Songvorm" met 4 grids en de staande versie met puntjesregels boven elk grid). Bekijk eerst de voorbeelden in deze map; die zijn leidend als tekst en beeld ooit verschillen.
 
@@ -61,7 +61,7 @@ Van boven naar beneden, direct op elkaar aansluitend (geen ruimte ertussen):
    - 3/4: hetzelfde, tot en met 3.
    - 6/8 8e: `1 & a 2 & a`; 16e: `1 e & e a e 2 e & e a e`.
 3. Lege rij (om in te vullen; tekens zie "Tekens in de onderste rij").
-4. Palm-mute-rij: smalle rij (0,35 cm) direct onder de lege rij, met dezelfde vakjes; de maatstrepen lopen erdoor.
+4. Aanwijzingsregel: 0,35 cm direct onder de lege rij, buiten het raster en zonder lijnen (zie "Aanwijzingen").
 
 Er staat géén puntjesregel meer boven een grid.
 
@@ -89,17 +89,31 @@ Er staat géén puntjesregel meer boven een grid.
 - Opbouw: grondtoon + toevoeging + optionele bastoon (slash-akkoord), bijv. C, Cm, Cadd9, C/E, F♯m7♭5/A.
 - Grondtoon en bastoon: C, C♯, D♭, D, D♯, E♭, E, F, F♯, G♭, G, G♯, A♭, A, A♯, B♭, B (met ♯ en ♭, niet # en b).
 - Toevoegingen: geen (majeur), m, 7, maj7, m7, 6, m6, 9, add9, sus2, sus4, 7sus4, dim, dim7, aug, m7♭5, 5, 11, 13, of een eigen toevoeging.
-- Weergave: alles vet; grondtoon 7 pt, toevoeging en bastoon iets kleiner (80 %, ca. 5,6 pt) erachter. Die grootte is zo gekozen dat drie tekens zoals F♯m volledig in één 8e-vakje (0,56 cm) passen; 10 pt (papieren templates) past daar in Verdana/Tahoma vet niet.
-- Past de naam niet in één vakje, dan loopt hij door over de volgende lege akkoordvakjes van dezelfde regel. Staat er verderop in de regel al een akkoord (of eindigt de regel), dan wordt de hele naam kleiner tot hij past.
+- Lettergrootte: grondtoon (met m bij mineur) vet 6 pt, zo gekozen dat 3 tekens (C♯m, G♯m, D♭) altijd in één 8e-vakje (0,56 cm) passen. 10 pt (papieren templates) past daar in Verdana/Tahoma vet niet.
+- Toevoegingen (maj7, sus4, aug, add9, 7, ♭5 …) en de bastoon (/B) kleiner (62 %, niet vet) en hoog achter het grondakkoord, zoals in akkoordboeken: F<sup>maj7</sup>, C♯m<sup>7</sup>, E<sup>7/G♯</sup>. Fmaj7 past zo in één vakje.
+- Past een akkoord niet in één vakje, dan loopt het over twee vakjes en vervalt het tussenlijntje in de akkoordrij. Dat kan alleen als het volgende vakje vrij is en in dezelfde maat ligt.
+- Is het volgende vakje bezet (of past het ook in twee vakjes niet), dan komt het akkoord op twee regels: boven grondakkoord + toevoeging, eronder de bastoon (A♯<sup>aug</sup> boven, /B eronder); zonder bastoon staat de toevoeging eronder. Past het dan nog niet, dan wordt het kleiner.
+- Bij 16e is een vakje half zo breed; een akkoord neemt dan meestal twee vakjes (één 8e) in.
 - In de app: tik op een akkoordvakje; er opent een knoppenpaneel (geen dropdown) met knoppen voor grondtoon, toevoeging en bastoon, een veld voor een eigen toevoeging en knoppen Delete (wissen), Cancel en OK.
 
 ## Tekens in de onderste rij
 
-- Hoofdteken per vakje: ↓, ↑, x (gedempt), R (alleen grondtoon/basnoot, zonder snaarnummer), rustteken of leeg.
+- Hoofdteken per vakje: ↓, ↑, x (gedempt / dead strum), R (alleen grondtoon/basnoot, zonder snaarnummer), rustteken of leeg.
 - Rustteken: het muzikale rustteken dat bij de resolutie past (8e-rust met één vlag, 16e-rust met twee vlaggen); betekent bewust stil.
-- Te combineren met een slag (↓ ↑ x R): > accent (boven het teken) en · staccato (direct na de aanslag afdempen; onder het teken). Een vakje kan dus bijv. ↓ met > en · hebben. Bij rust of leeg vervallen accent en staccato.
-- Palm mute (PM): in de palm-mute-rij, per vakje aan of uit. Staan meerdere vakjes achter elkaar aan, dan staat "PM" bij het eerste vakje met een stippellijn tot het laatste vakje en een streepje aan het eind (PM - - - - |). Een reeks loopt binnen één grid-regel.
-- In de app: kort tikken wisselt ↓ → ↑ → x → R → rustteken → leeg. Lang indrukken opent een klein paneel met aan/uit-knoppen voor accent, staccato en PM. Tikken in de PM-rij zet PM direct aan of uit.
+- Elk vakje heeft een vaste indeling, zodat een toevoeging er altijd bij past: boven ruimte voor > (accent) en de fermate, in het midden het teken, onder ruimte voor · (staccato/choke). Dat geldt voor alle tekens, ook x en R.
+- Pijltjes (en x, R, rust) hebben overal dezelfde grootte: in 8e en 16e, met of zonder toevoeging.
+- Accent en staccato/choke alleen bij een slag (↓ ↑ x R); de fermate ook bij een rust.
+- In de app: kort tikken wisselt ↓ → ↑ → x → R → rustteken → leeg. Lang indrukken opent een klein paneel met aan/uit-knoppen voor accent, staccato/choke en fermate.
+
+## Aanwijzingen (regel onder het grid)
+
+- Onder elke grid-regel een aanwijzingsregel, buiten het raster en zonder lijnen. Een aanwijzing begint onder het vakje dat je aantikt.
+- PM (palm mute) en let ring: tekst bij het begin, stippellijn tot het eind en een eindstreepje (PM - - - - |).
+- cresc. en dim.: hairpin (< of >) van begin tot eind.
+- p, mp, mf, f: dynamiek, vet cursief met schreef, bij het beginvakje.
+- rit. en a tempo: cursieve tekst bij het beginvakje.
+- PM, let ring, cresc. en dim. hebben een lengte in vakjes en mogen doorlopen op de volgende regel(s) van hetzelfde deel; de tekst staat alleen bij het begin, het eindstreepje alleen aan het eind.
+- In de app: tik onder een vakje, kies de aanwijzing, bij PM / let ring / cresc. / dim. de lengte (standaard tot het eind van de maat), en OK. Delete wist hem.
 
 ## Pijltjes en getekende noten
 
