@@ -24,7 +24,7 @@ const TOP_EXTRA = 7.3;       // ruimte voor pijltjes en noten boven de eerste ma
 // hoog direct tegen de grondtoon (CHORD_ACC); toevoeging en bastoon kleiner en hoog
 // erachter (CHORD_SUP).
 const CHORD_FS = 8.5 * PT, CHORD_SUP = 0.62, CHORD_ACC = 0.7, CHORD_LS = -0.03;
-const CHORD_PADL = 0.2, CHORD_PADR = 0.1;
+const CHORD_PADL = 0.15, CHORD_PADR = 0.15;
 const CHORD_FONT = "'Roboto Condensed', 'Arial Narrow', sans-serif";
 const MUSIC_FONT = "'Noto Music'";
 const GAP = 5.0;             // ruimte tussen blokken (de deelnaam staat erin)
@@ -365,18 +365,21 @@ function chordSvg(str, x, yC, w, nextFree) {
   const { main, sup, bass } = chordRuns(str, fr, fs);
   const all = [...main, ...sup, ...bass];
   const room = n => n * w - CHORD_PADL - CHORD_PADR;
-  const X = x + CHORD_PADL;
   const yBase = yC + S / 2 + CAP * fr / 2;
+  // gecentreerd in het vakje; is er links geen ruimte meer, dan naar rechts uitwijken
+  const xAt = width => Math.max(x + CHORD_PADL, x + w / 2 - width / 2);
   // één regel, in één of twee vakjes
   for (const n of nextFree ? [1, 2] : [1]) {
-    if (runsW(all) <= room(n)) return { cells: n, svg: runsSvg(all, X, yBase) };
+    const wd = runsW(all);
+    if (wd <= room(n)) return { cells: n, svg: runsSvg(all, xAt(wd), yBase) };
   }
   // twee regels: boven grondtoon + toevoeging, onder de bastoon (zonder bastoon: de toevoeging)
   const cells = nextFree ? 2 : 1;
   const top = bass.length ? [...main, ...sup] : main;
   const bottom = scaleRuns(bass.length ? bass : sup, 1.15, fr * 0.42);
   const k = Math.min(1, room(cells) / Math.max(runsW(top), runsW(bottom)));
-  const svg = runsSvg(scaleRuns(top, k), X, yC + 0.45 + fr * k * 0.75) + runsSvg(scaleRuns(bottom, k), X, yC + S - 0.55);
+  const t = scaleRuns(top, k), u = scaleRuns(bottom, k);
+  const svg = runsSvg(t, xAt(runsW(t)), yC + 0.45 + fr * k * 0.75) + runsSvg(u, xAt(runsW(u)), yC + S - 0.55);
   return { cells, svg };
 }
 

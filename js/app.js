@@ -390,10 +390,11 @@ let chordAt = null;      // { pid, i }
 let pick = null;         // { root, acc, ext, bass, bassAcc }
 
 const letterBtns = attr => NOTE_LETTERS.map(n => `<button type="button" ${attr}="${n}">${n}</button>`).join('');
-const accBtns = attr => ACCIDENTALS.map(a => `<button type="button" class="acc" ${attr}="${a}">${a}</button>`).join('');
+// ♯/♭ in een eigen span, zodat het teken (Noto Music) midden in de knop staat
+const accBtns = attr => ACCIDENTALS.map(a => `<button type="button" class="acc" ${attr}="${a}"><span class="${a === '♯' ? 'sharp' : 'flat'}">${a}</span></button>`).join('');
 $('chord-roots').innerHTML = letterBtns('data-root');
 $('chord-acc').innerHTML = accBtns('data-acc');
-$('chord-exts').innerHTML = CHORD_TYPES.map(t => `<button type="button" data-ext="${t}">${t || 'major'}</button>`).join('');
+$('chord-exts').innerHTML = CHORD_TYPES.map(t => `<button type="button" data-ext="${t}">${t || 'maj'}</button>`).join('');
 $('chord-basses').innerHTML = '<button type="button" data-bass="">none</button>' + letterBtns('data-bass');
 $('chord-bass-acc').innerHTML = accBtns('data-bassacc');
 

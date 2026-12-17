@@ -123,8 +123,13 @@ button:active { background: #e6e6e6; }
 .marks button { text-align: left; padding: 10px 12px; }
 .marks button b { display: inline-block; width: 34px; }
 .chord-preview { margin-left: 8px; color: var(--accent); font-family: 'Roboto Condensed', 'Noto Music', sans-serif; font-weight: 700; }
-.choices.accs { grid-template-columns: repeat(2, 64px); margin-top: 5px; }
-.choices.notes button.acc { font-family: 'Noto Music', var(--font); font-weight: normal; font-size: 26px; line-height: 1; padding: 0 2px; height: 36px; }
+/* alle knoppen in het akkoordpaneel even hoog; ♯/♭ even breed als een toonknop */
+.panel-dlg .choices.notes button { height: 36px; padding: 0 2px; line-height: 1; display: flex; align-items: center; justify-content: center; }
+.choices.notes button.acc { overflow: hidden; }
+/* Noto Music heeft een grote ascent: het teken zou te laag staan; schuif het naar het midden */
+.choices.notes button.acc span { font-family: 'Noto Music', var(--font); font-weight: normal; font-size: 24px; line-height: 1; display: inline-block; }
+.choices.notes button.acc .sharp { transform: translateY(-0.3em); }
+.choices.notes button.acc .flat { transform: translateY(-0.17em); }
 .choices.notes.row7 { grid-template-columns: repeat(7, 1fr); }
 .choices.notes.row8 { grid-template-columns: 1.7fr repeat(7, 1fr); }
 .dlg-btns { display: flex; gap: 8px; margin-top: 12px; }
@@ -183,3 +188,4 @@ body.tpl .sheet { width: 210mm; min-width: 0; padding: 0; }
 body.tpl .page { box-shadow: none; }
 body.tpl .page-no { display: none; }
 @media print { body.tpl .sheet { width: 197mm; } }
+.choices.accs.row8 button:first-child { grid-column: 2; }  /* ♯ onder C, ♭ onder D */
