@@ -1,6 +1,6 @@
 # PLAN – Slagpatroon-app
 
-Stand: 17 december 2026. Stap 1 is af en door de gebruiker getest en goedgekeurd. Stap 2 is nog niet begonnen.
+Stand: 17 december 2026. Stap 1 is af en goedgekeurd. Stap 2 (paginering) is gebouwd en getest; wacht op test en akkoord van de gebruiker. Stap 3 is nog niet begonnen.
 
 Dit document is bedoeld om in een nieuwe sessie zonder voorkennis direct verder te kunnen.
 
@@ -81,7 +81,19 @@ Het blad is A4 staand: 197 mm bruikbare breedte en marges van 10 / 6,5 / 7 / 6,5
 - **Herhalingstekens:** ‖: en :‖ zijn elkaars spiegelbeeld (dikke streep 0,38 mm, dunne 0,17 mm, 2 puntjes). Afstanden vanaf de gridrand: puntjes 2,03, dun 2,71, dik 3,32 mm.
   - "N x" staat boven :‖. Past het niet binnen 197 mm, dan lijnt het rechts uit op de paginarand en wordt het zo nodig kleiner, tot 6 pt.
 - **Ingevulde vakjes (lege rij):** ↓ ↑, x (gedempt), > (accent) en een oranje stippelrand voor onzeker. Die weergave is al gebouwd, maar wordt nog nergens gevuld.
-- **Afdrukken:** de print-CSS zet `@page` A4 staand en `break-inside: avoid` per blok. Er is nog geen knop "Pdf maken" en geen bewuste paginering; zie stap 2.
+- **Afdrukken:** de print-CSS zet `@page` A4 staand. Paginering: zie §2a. Er is nog geen knop "Pdf maken" (stap 3).
+
+## 2a. Wat in stap 2 is gedaan (paginering)
+
+- **Beslissing van de gebruiker (open punt uit het plan):** de regels van een part mogen over twee pagina's verdeeld worden, maar één regel (grid) wordt nooit gesplitst. Een sectienaam staat nooit los onderaan een pagina zonder het eerste grid eronder. Vastgelegd in INSTRUCTIES.md (§ Paginering).
+- **Hoe:** `render.js` kent de hoogte van elk blok in mm (`HEAD_H` 19,4; grid `gridH(firstGrid)` 22,01 of 29,31 met pijltjes en noten; naamregel `NAME_H` 10,57; gelijk aan de viewBox-hoogtes). `paginate(heights, pageH)` in `model.js` (puur) vult pagina's van `PAGE_H = 280` mm en begint pas een nieuwe als het volgende blok niet past. `pagesOf(blocks)` in `render.js` geeft de verdeling.
+- **Sectienaam:** de deelnaam zit in de ruimte boven de akkoordrij binnen het SVG-blok van de eerste grid-regel. Naam en eerste regel vormen dus één blok en kunnen niet gescheiden worden. Een naamregel van een "Repeat of" is zelf compleet en mag onderaan staan.
+- **HTML:** `<div class="page">` met `<div class="page-inner">` en de blokken; na elke pagina `<div class="page-no no-print">Page n / N</div>`. De laatste pagina heeft ook `page-last`.
+- **Scherm:** elke pagina is een wit A4-vel (`aspect-ratio: 210 / 297`, marges in % van de breedte: 4,762 / 3,095 / 3,333 %) met schaduw op een grijze achtergrond, met daaronder het paginanummer. Werkt met zoom.
+- **Afdruk:** `.page` 197 mm breed zonder vaste hoogte; `break-after: page` op elke pagina behalve `.page-last`. Niet afhankelijk van `break-inside: avoid` (blijft als extra).
+- **Template:** `template.html` gebruikt dezelfde pagina-opmaak (vel 210 mm, geen schaduw en geen paginanummer). Template en voorbeeld blijven 1 pagina; de bestanden in `Instructies-slagpatroon-songvorm/` zijn niet opnieuw gemaakt, want de opmaak binnen de pagina is ongewijzigd.
+- **Getest (Playwright, pdfinfo, png's):** lang nummer 4/4 in 8e en 16e → 2 pagina's, part over twee pagina's verdeeld, geen blok over de grens; randgeval 3/4 16e met 279,4 mm inhoud → 1 pagina, met één maat extra → 2; templates 4/4 8e/16e, 6/8 16e en voorbeelden → 1 pagina; 390 px: niets afgekapt.
+- Versielabel: `step 2`.
 
 ### Templates en voorbeeld
 
@@ -91,16 +103,16 @@ Het blad is A4 staand: 197 mm bruikbare breedte en marges van 10 / 6,5 / 7 / 6,5
 - **Bestanden in `Instructies-slagpatroon-songvorm/`:** de pdf's en png's zijn hiermee gemaakt (Verdana, 150 dpi), zodat ze gelijk zijn aan de app.
 - **`gen.js`:** de oude docx-generator. Hij is bijgewerkt maar niet meer de bron en draait hier niet: de hulpscripts notes.py en marks.py ontbreken.
 
-## 3. Bestanden (alle aangemaakt of gewijzigd in stap 1)
+## 3. Bestanden (aangemaakt in stap 1; in stap 2 gewijzigd: `render.js`, `model.js`, `app.css`, `index.html`, INSTRUCTIES.md, README, PLAN)
 
 | Bestand | Inhoud |
 | --- | --- |
-| `index.html` | App: Settings, Song form, pop-up Add part, zoom, blad (`#sheet`). Versielabel in de topbalk (nu `step 1e`). |
+| `index.html` | App: Settings, Song form, pop-up Add part, zoom, blad (`#sheet`). Versielabel in de topbalk (nu `step 2`). |
 | `template.html` | Printbare lege template of voorbeeld (zie §2). |
 | `css/app.css` | Opmaak app, smalle schermen, print-CSS (`@page`), template-pagina (`body.tpl`). |
 | `js/app.js` | UI-logica: Settings, Song form, Add part, opslag, zoom, tekenen van het blad. |
-| `js/model.js` | Datamodel en pure functies (ook bruikbaar in Node). `normalizeSong`, `cellsPerBar`, `countLabels`, `beamGroupSize`, `habitDir`, `partLabel`, `canMove`/`orderValid`, `layoutBlocks` (blokken voor het blad), `playOrder` (speelvolgorde voor de opname), `PART_NAMES`, `CUSTOM_NAME_MAX = 20`, `BARS_PER_ROW = 4`. |
-| `js/render.js` | Tekent het blad als SVG in mm: `renderSheet(song, {blankHead})`, `renderTemplate(ts, res)`, `fillCellSvg`. Constanten bovenaan: `PAGE_W = 197`, `L = 12`, `S = 5.57`, `GAP = 5.0`, `TOP_EXTRA = 7.3`, `REP`. |
+| `js/model.js` | Datamodel en pure functies (ook bruikbaar in Node). `normalizeSong`, `cellsPerBar`, `countLabels`, `beamGroupSize`, `habitDir`, `partLabel`, `canMove`/`orderValid`, `layoutBlocks` (blokken voor het blad), `paginate` (blokken over pagina's), `playOrder` (speelvolgorde voor de opname), `PART_NAMES`, `CUSTOM_NAME_MAX = 20`, `BARS_PER_ROW = 4`. |
+| `js/render.js` | Tekent het blad als SVG in mm: `renderSheet(song, {blankHead})` (met pagina's), `renderTemplate(ts, res)`, `fillCellSvg`, `blockHeight`, `pagesOf`. Constanten bovenaan: `PAGE_W = 197`, `PAGE_H = 280`, `L = 12`, `S = 5.57`, `GAP = 5.0`, `TOP_EXTRA = 7.3`, `REP`. |
 | `js/glyphs.js` | Contouren van de maatsoortcijfers 2, 3, 4, 6 en 8. |
 | `js/verdana.js` | Breedtetabel Verdana (tekens 32–255) en `verdanaWidth(text, sizeMm)`. |
 | `.github/workflows/pages.yml` | Publicatie naar GitHub Pages. |
@@ -154,20 +166,9 @@ Het blad is A4 staand: 197 mm bruikbare breedte en marges van 10 / 6,5 / 7 / 6,5
 
 Werk per stap. Na elke stap: README en versielabel bijwerken, pushen naar de branch en `main`, en de gebruiker laten testen. Wacht op akkoord voor de volgende stap.
 
-### Stap 2 – Paginering
+### Stap 2 – Paginering (gebouwd, wacht op akkoord)
 
-**Doel:** het blad in nette A4-pagina's verdelen, op het scherm en in de afdruk.
-
-- Een nieuwe A4-pagina begint alleen als de huidige pagina vol is. Geen lege halve pagina's en geen geforceerde pagina per part.
-- Een grid wordt nooit over twee pagina's gesplitst. Een grid-blok (akkoordrij + tellenrij + lege rij, met pijltjes en noten bij het eerste grid) staat altijd heel op één pagina. Een naamregel blijft bij elkaar.
-- Uitgangspunt is een vaste maat, zonder verkleinen om op één pagina te passen. Bruikbare hoogte A4: 297 − 10 − 7 = 280 mm. Kop alleen op pagina 1.
-- **Aanpak:** bereken de hoogte van elk blok in mm. De SVG-viewBox-hoogtes staan in `render.js` (kop, grid-regel met of zonder `TOP_EXTRA`, naamregel). Verdeel de blokken zelf over pagina's en render per pagina een container van 197 × 280 mm, met `break-after: page` in de print-CSS. Vertrouw niet alleen op `break-inside: avoid`: Safari op iOS respecteert dat niet altijd.
-- **Op het scherm:** pagina's zichtbaar als A4-vellen onder elkaar, met een dunne rand of schaduw. Daarbij hoort een paginanummer of scheiding, alleen op het scherm en niet in de afdruk, want een voettekst is bewust niet gewenst.
-- **Open punt om met de gebruiker af te stemmen als het speelt:** moet een part van meer dan 4 maten (meerdere regels) bij elkaar blijven, of mogen de regels van één part over twee pagina's verdeeld worden? Voorstel: de regels mogen verdeeld worden, maar een regel zelf nooit.
-- **Testen:**
-  - een lang nummer (meer dan 1 pagina) in 8e en 16e;
-  - controleren dat er geen blok over een paginagrens loopt (Playwright-pdf, `pdfinfo` voor het aantal pagina's, png's bekijken);
-  - template en voorbeeld blijven één pagina.
+Zie §2a. Na akkoord van de gebruiker: stap 3.
 
 ### Stap 3 – Corrigeren, akkoorden, ongedaan maken, pdf
 

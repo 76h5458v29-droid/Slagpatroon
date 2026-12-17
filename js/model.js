@@ -193,6 +193,22 @@ export function layoutBlocks(song) {
   return blocks;
 }
 
+// Paginering: verdeel blokken (hoogtes in mm) over pagina's van pageH mm.
+// Een nieuwe pagina begint pas als het volgende blok niet meer past; een blok
+// wordt nooit gesplitst. Resultaat: lijst van pagina's met blok-indexen.
+// (De deelnaam zit in het grid-blok zelf en kan dus nooit los onderaan staan.)
+export function paginate(heights, pageH) {
+  const pages = [];
+  let cur = [], used = 0;
+  heights.forEach((h, i) => {
+    if (cur.length && used + h > pageH + 1e-6) { pages.push(cur); cur = []; used = 0; }
+    cur.push(i);
+    used += h;
+  });
+  if (cur.length) pages.push(cur);
+  return pages;
+}
+
 // Volgorde waarin gespeeld wordt (met herhalingen), voor de opname.
 // Resultaat: [{ partIndex, ownerId, pass, barInPart }]
 export function playOrder(song) {

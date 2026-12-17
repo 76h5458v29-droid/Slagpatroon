@@ -1,4 +1,4 @@
-# Instructies: slagpatroon-songvorm (versie 17 dec 2026, bijgewerkt: kop zonder Feel-label, herhalingen op één regel, deelnaam boven de akkoordrij)
+# Instructies: slagpatroon-songvorm (versie 17 dec 2026, bijgewerkt: kop zonder Feel-label, herhalingen op één regel, deelnaam boven de akkoordrij, paginering)
 
 Deze versie vervangt alle eerdere instructies over de songvorm (de oude liggende "Songvorm" met 4 grids en de staande versie met puntjesregels boven elk grid). Bekijk eerst de voorbeelden in deze map; die zijn leidend als tekst en beeld ooit verschillen.
 
@@ -31,6 +31,15 @@ Online: https://claude.ai/artifact/GfvFNe7vRn1gBZAYEzvAZZ (pagina Slagpatroon-te
   - links een puntjesregel voor de artiest (ingevuld: artiest); rechts **Capo:** met puntjes;
   - links alleen de twee aanvinkvakjes ☐ straight ☐ shuffle / swing, links uitgelijnd (géén label "Feel:").
   - De labels BPM en Capo staan onder elkaar uitgelijnd, de puntjes ook.
+
+## Paginering (meer dan één pagina)
+
+- Bruikbare hoogte per pagina: 29,7 − 1 − 0,7 = 28 cm. Vaste maat; nooit verkleinen om op minder pagina's te passen.
+- Een nieuwe pagina begint pas als de huidige vol is: het volgende blok past er niet meer op. Geen geforceerde pagina per deel en geen lege halve pagina's.
+- Een grid-regel (akkoordrij + tellenrij + lege rij, bij het eerste grid met pijltjes en noten) wordt nooit gesplitst.
+- De regels van één deel (meer dan 4 maten) mogen over twee pagina's verdeeld worden. ‖: blijft dan bij de eerste regel, :‖ en het aantal bij de laatste.
+- Een deelnaam staat nooit los onderaan een pagina: de naam hoort bij de eerste grid-regel van het deel en gaat altijd mee naar de volgende pagina. Een naamregel van een herhaald deel (zonder grid) is zelf compleet en mag wel onderaan een pagina staan.
+- De kop staat alleen op pagina 1. Geen paginanummer of voettekst op het blad (in de app staat het paginanummer alleen op het scherm).
 
 ## Vakjes
 
@@ -66,7 +75,7 @@ Er staat géén puntjesregel meer boven een grid.
 
 ## Pijltjes en getekende noten
 
-- Alleen boven de allereerste maat van de pagina, dus de eerste maat van het eerste grid.
+- Alleen boven de allereerste maat van het nummer (niet opnieuw op pagina 2), dus de eerste maat van het eerste grid.
 - Ze staan boven de akkoordrij: eerst de pijltjes, daaronder de noten.
 - Pijltjes ↓↑ om en om, één per vakje. De stok van elke noot staat recht onder het pijltje.
 - Balken:

@@ -2,12 +2,13 @@
 // Eenheden in mm; elk blok (kop, grid-regel, naamregel) is een eigen SVG met
 // dezelfde breedte, zodat scherm en afdruk (A4 staand) gelijk zijn.
 import {
-  cellsPerBar, countLabels, isBeatLabel, beamGroupSize, layoutBlocks,
+  cellsPerBar, countLabels, isBeatLabel, beamGroupSize, layoutBlocks, paginate,
 } from './model.js';
 import { TS_DIGITS } from './glyphs.js';
 import { verdanaWidth } from './verdana.js';
 
 export const PAGE_W = 197;   // 21 cm min 2 × 0,65 cm marge
+export const PAGE_H = 280;   // 29,7 cm min 1 cm boven en 0,7 cm onder
 const PT = 0.3528;           // 1 pt in mm
 const NAME_FS = 8 * PT;      // deelnaam en "2 x": 8 pt
 const L = 12;                // linkerkolom (maatsoort, ‖:); de naam staat erboven
@@ -68,10 +69,17 @@ export function fillCellSvg(cell, x, y, res) {
   return out;
 }
 
+// Hoogtes van de blokken in mm (gelijk aan de viewBox-hoogtes hieronder).
+const HEAD_LH = 6.35, HEAD_Y1 = 4.6;
+const HEAD_H = HEAD_Y1 + 2 * HEAD_LH + 2.1;
+const gridH = firstGrid => GAP + (firstGrid ? TOP_EXTRA : 0) + 3 * S + 0.3;
+const NAME_H = GAP + S;
+export const blockHeight = blk => (blk.type === 'grid' ? gridH(blk.firstGrid) : NAME_H);
+
 // Kop: titel en BPM, artiest en Capo, vakjes straight / shuffle / swing.
 function renderHead(song, tpl = false) {
-  const fs = 10 * PT, lh = 6.35;
-  const y1 = 4.6, y2 = y1 + lh, y3 = y2 + lh;
+  const fs = 10 * PT, lh = HEAD_LH;
+  const y1 = HEAD_Y1, y2 = y1 + lh, y3 = y2 + lh;
   const xLab = PAGE_W - 30, xVal = PAGE_W - 16;
   const dots = '.'.repeat(52);
   let b = '';
@@ -83,7 +91,7 @@ function renderHead(song, tpl = false) {
     (on ? `<path d="M${f(x + 0.5)} ${f(y3 - 1.2)} L${f(x + 1.1)} ${f(y3 - 0.45)} L${f(x + 2.1)} ${f(y3 - 2.1)}" stroke="#000" stroke-width="0.35" fill="none"/>` : '');
   b += box(0, song.feel === 'straight') + text(3.4, y3, 'straight', fs);
   b += box(20.8, song.feel === 'shuffle') + text(24.2, y3, 'shuffle / swing', fs);
-  return svg(y3 + 2.1, b, 'blk-head');
+  return svg(HEAD_H, b, 'blk-head');
 }
 
 // 'Repeat of': alleen de naam op een lijntje, bij meer keer "2 x" erachter.
@@ -95,7 +103,7 @@ function renderName(blk) {
   if (blk.times > 1) {
     b += text(verdanaWidth(blk.label, NAME_FS) + 1.2, y - 0.95, `${blk.times} x`, NAME_FS);
   }
-  return svg(y + S, b, 'blk-name');
+  return svg(NAME_H, b, 'blk-name');
 }
 
 // Deelnaam (8 pt) op een lijntje op hoogte y; het lijntje sluit aan op de bovenste
@@ -222,7 +230,7 @@ function renderGrid(song, blk) {
     fg += text(right, yT - 0.97, t, fs, { anchor: 'end' });
   }
 
-  return svg(yB + 0.3,
+  return svg(gridH(blk.firstGrid),
     `<g class="bg">${bg}</g><g class="grid">${grid}</g><g class="fg">${fg}</g><g class="hits">${hits}</g>`,
     'blk-grid');
 }
@@ -234,12 +242,19 @@ export function renderSheet(song, { blankHead = false } = {}) {
   return blocksHtml(song, layoutBlocks(song), blankHead);
 }
 
+// Verdeelt de blokken over A4-pagina's (kop alleen op pagina 1). Elke pagina is een
+// eigen container; in de afdruk volgt na elke pagina behalve de laatste een
+// paginagrens. Het paginanummer staat er alleen op het scherm onder.
+export function pagesOf(blocks) {
+  return paginate([HEAD_H, ...blocks.map(blockHeight)], PAGE_H);
+}
+
 function blocksHtml(song, blocks, tpl) {
-  const out = [`<div class="blk-wrap">${renderHead(song, tpl)}</div>`];
-  for (const b of blocks) {
-    out.push(`<div class="blk-wrap">${b.type === 'grid' ? renderGrid(song, b) : renderName(b)}</div>`);
-  }
-  return out.join('');
+  const html = [renderHead(song, tpl), ...blocks.map(b => (b.type === 'grid' ? renderGrid(song, b) : renderName(b)))];
+  const pages = pagesOf(blocks);
+  return pages.map((idx, n) =>
+    `<div class="page${n === pages.length - 1 ? ' page-last' : ''}"><div class="page-inner">${idx.map(i => `<div class="blk-wrap">${html[i]}</div>`).join('')}</div></div>` +
+    `<div class="page-no no-print">Page ${n + 1} / ${pages.length}</div>`).join('');
 }
 
 // Lege template om te printen: 8 grids van 4 maten. Grid 1-4: Intro, Verse, Chorus,

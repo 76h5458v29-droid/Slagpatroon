@@ -95,7 +95,7 @@ button:active { background: #e6e6e6; }
 .toolbar select { padding: 4px 6px; }
 
 #sheet-wrap {
-  background: #fff; border: 1px solid var(--line); border-radius: 8px;
+  background: #d9d9d9; border: 1px solid var(--line); border-radius: 8px;
   overflow-x: auto; -webkit-overflow-scrolling: touch;
 }
 .sheet {
@@ -104,6 +104,15 @@ button:active { background: #e6e6e6; }
   width: calc(var(--zoom, 1) * 100%);
   min-width: 100%;
 }
+/* Op het scherm: elke pagina een A4-vel (210 × 297) met de marges in % van de breedte
+   (10 / 6,5 / 7 / 6,5 mm), zodat de 197 × 280 mm binnen het vel op schaal blijft. */
+.page {
+  background: #fff; box-shadow: 0 1px 4px rgba(0,0,0,.25);
+  aspect-ratio: 210 / 297;
+  padding: 4.762% 3.095% 3.333%;
+}
+.page-no { text-align: center; font-size: 12px; color: #555; margin: 6px 0 14px; }
+.page-no:last-child { margin-bottom: 0; }
 .blk-wrap svg { display: block; width: 100%; height: auto; overflow: visible; }
 .blk text { fill: #000; }
 .blk .hit { fill: transparent; }
@@ -116,6 +125,10 @@ button:active { background: #e6e6e6; }
   main { padding: 0; max-width: none; }
   #sheet-wrap { border: 0; border-radius: 0; overflow: visible; }
   .sheet { padding: 0; width: 197mm !important; min-width: 0; }
+  #sheet-wrap { background: none; }
+  /* paginering gebeurt in render.js; hier alleen de paginagrens na elke pagina */
+  .page { aspect-ratio: auto; padding: 0; box-shadow: none; width: 197mm; }
+  .page:not(.page-last) { break-after: page; page-break-after: always; }
   .blk-wrap { break-inside: avoid; page-break-inside: avoid; }
   .blk-wrap svg { width: 197mm; }
   .blk .uncertain { stroke: #888; }
@@ -124,6 +137,8 @@ button:active { background: #e6e6e6; }
 /* template.html: lege template of voorbeeld, altijd op ware grootte */
 body.tpl { background: #fff; }
 body.tpl main { padding: 0; max-width: none; }
-body.tpl #sheet-wrap { border: 0; border-radius: 0; }
-body.tpl .sheet { width: 197mm; min-width: 0; padding: 10mm 6.5mm; }
-@media print { body.tpl .sheet { padding: 0; } }
+body.tpl #sheet-wrap { border: 0; border-radius: 0; background: #fff; }
+body.tpl .sheet { width: 210mm; min-width: 0; padding: 0; }
+body.tpl .page { box-shadow: none; }
+body.tpl .page-no { display: none; }
+@media print { body.tpl .sheet { width: 197mm; } }

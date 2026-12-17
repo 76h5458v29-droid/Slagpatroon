@@ -9,7 +9,7 @@ Werkt in Safari op iPhone en in Chrome op de computer.
 Zie `PLAN.md` voor details, keuzes en de resterende stappen.
 
 - [x] Stap 1: instellingen, song form en blad (A4 staand, volgens `Instructies-slagpatroon-songvorm`)
-- [ ] Stap 2: paginering (nieuwe A4-pagina alleen als de vorige vol is; grids nooit gesplitst)
+- [x] Stap 2: paginering (nieuwe A4-pagina alleen als de vorige vol is; grids nooit gesplitst, regels van een part mogen over twee pagina's)
 - [ ] Stap 3: corrigeren, akkoorden, ongedaan maken, pdf
 - [ ] Stap 4: metronoom en opnemen
 - [ ] Stap 5: slagen herkennen en automatische tests
@@ -31,7 +31,8 @@ De app en het blad zijn in het Engels.
    - Meerdere verschillende parts met dezelfde naam worden genummerd: Verse 1, Verse 2 (in de lijst én op het blad).
    - Met ↑ en ↓ verplaats je een part, met ✕ verwijder je het. Een herhaling kan niet boven zijn origineel komen.
 4. Lege templates en het voorbeeld om te printen: `template.html?ts=4-4&res=8` (ook `3-4`, `6-8`, `res=16`; met `&example=1` het voorbeeld), bijv. https://76h5458v29-droid.github.io/Slagpatroon/template.html?ts=4-4&res=8
-5. Met **Zoom** maak je het blad groter. Op de iPhone kun je het blad dan horizontaal verschuiven.
+5. Het blad staat als A4-pagina's onder elkaar. Een nieuwe pagina begint pas als de vorige vol is; een grid-regel wordt nooit gesplitst en een deelnaam blijft bij zijn eerste regel. Het paginanummer staat alleen op het scherm, niet in de afdruk.
+6. Met **Zoom** maak je het blad groter. Op de iPhone kun je het blad dan horizontaal verschuiven.
 
 Alles wat je invult, wordt automatisch in de browser op dit apparaat bewaard.
 
