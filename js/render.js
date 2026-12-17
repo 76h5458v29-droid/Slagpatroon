@@ -74,12 +74,13 @@ export function fillCellSvg(cell, x, y, res) {
   const top = y + SYM_TOP, bot = y + SYM_BOT, cy = (top + bot) / 2;
   const acc = cell.a && stroke, ferm = cell.f && cell.d;
   if (ferm) {
-    const r = acc ? 0.62 : 0.8, yb = y + (acc ? 0.95 : 1.45);
-    out += `<path d="M${f(cx - r)} ${f(yb)} A${f(r)} ${f(r * 0.85)} 0 0 1 ${f(cx + r)} ${f(yb)}" stroke="#000" stroke-width="0.22" fill="none"/>` +
-      `<circle cx="${f(cx)}" cy="${f(yb - 0.18)}" r="0.17"/>`;
+    // met accent: kleiner en hoger, met duidelijke ruimte tot het accent eronder
+    const r = acc ? 0.45 : 0.8, yb = y + (acc ? 0.62 : 1.45), k = acc ? 0.8 : 1;
+    out += `<path d="M${f(cx - r)} ${f(yb)} A${f(r)} ${f(r * 0.85)} 0 0 1 ${f(cx + r)} ${f(yb)}" stroke="#000" stroke-width="${f(0.22 * k * 100) / 100}" fill="none"/>` +
+      `<circle cx="${f(cx)}" cy="${f(yb - 0.18 * k)}" r="${f(0.17 * k * 100) / 100}"/>`;
   }
   if (acc) {
-    const aw = ferm ? 1.0 : 1.3, ah = ferm ? 0.55 : 0.8, ay = y + (ferm ? 1.45 : 1.1);
+    const aw = ferm ? 0.9 : 1.3, ah = ferm ? 0.42 : 0.8, ay = y + (ferm ? 1.42 : 1.1);
     out += `<path d="M${f(cx - aw / 2)} ${f(ay - ah / 2)} L${f(cx + aw / 2)} ${f(ay)} L${f(cx - aw / 2)} ${f(ay + ah / 2)}" stroke="#000" stroke-width="0.22" fill="none"/>`;
   }
   if (stroke && cell.s) out += `<circle cx="${f(cx)}" cy="${f(y + 4.85)}" r="0.27"/>`;
