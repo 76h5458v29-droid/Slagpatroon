@@ -1,4 +1,4 @@
-# Instructies: slagpatroon-songvorm (versie 17 dec 2026)
+# Instructies: slagpatroon-songvorm (versie 17 dec 2026, bijgewerkt: kop zonder Feel-label, herhalingen op één regel)
 
 Deze versie vervangt alle eerdere instructies over de songvorm (de oude liggende "Songvorm" met 4 grids en de staande versie met puntjesregels boven elk grid). Bekijk eerst de voorbeelden in deze map; die zijn leidend als tekst en beeld ooit verschillen.
 
@@ -10,7 +10,9 @@ Deze versie vervangt alle eerdere instructies over de songvorm (de oude liggende
 | `Slagpatroon-4-4-16e-voorbeeld.png` / `.pdf` | Zelfde nummer, 16e noten |
 | `Slagpatroon-4-4-8e.png` / `.pdf` | Lege template om te printen, 8e |
 | `Slagpatroon-4-4-16e.pdf` | Lege template, 16e |
-| `gen.js` | Generator (node + docx) waarmee de bestanden gemaakt zijn; referentie voor alle maten |
+| `gen.js` | Oorspronkelijke generator (node + docx); kopregel bijgewerkt, maar niet meer de bron van de bestanden |
+
+De pdf's en png's hierboven worden nu gemaakt met de app zelf: `template.html?ts=4-4&res=8` (lege template; ook `3-4`, `6-8` en `res=16`) en `template.html?ts=4-4&res=8&example=1` (voorbeeld). Zo zijn template, voorbeeld en app altijd gelijk.
 
 Online: https://claude.ai/artifact/GfvFNe7vRn1gBZAYEzvAZZ (pagina Slagpatroon-templates, alle maatsoorten).
 
@@ -18,14 +20,16 @@ Online: https://claude.ai/artifact/GfvFNe7vRn1gBZAYEzvAZZ (pagina Slagpatroon-te
 
 - Lege template: `Slagpatroon 4-4 8e`, `Slagpatroon 4-4 16e` (idem `3-4` en `6-8`).
 - Het woord "Songvorm" wordt voor deze opmaak niet meer gebruikt.
+- Alle tekst op het blad is Engels (straight, shuffle / swing, Intro, Verse, Pre-chorus, Chorus, Bridge).
 
 ## Pagina
 
 - A4 staand. Lettertype Tahoma.
 - Marges: boven 1 cm, onder 0,7 cm, links en rechts ca. 0,65 cm.
-- Kop, twee regels:
+- Kop, drie regels:
   - links een puntjesregel voor de titel (ingevuld: titel vet); rechts **BPM:** met puntjes;
-  - links **Feel:** ☐ recht ☐ shuffle / swing; rechts **Capo:** met puntjes.
+  - links een puntjesregel voor de artiest (ingevuld: artiest); rechts **Capo:** met puntjes;
+  - links alleen de twee aanvinkvakjes ☐ straight ☐ shuffle / swing, links uitgelijnd (géén label "Feel:").
   - De labels BPM en Capo staan onder elkaar uitgelijnd, de puntjes ook.
 
 ## Vakjes
@@ -51,12 +55,13 @@ Er staat géén puntjesregel meer boven een grid.
 
 ### Links en rechts van het grid
 
-- **Deelnaam:** links naast de akkoordrij, 8 pt, op een lijntje. Dat lijntje loopt op de hoogte van de grens tussen akkoordrij en tellenrij. Linkerkolom ca. 1,2 cm breed.
+- **Deelnaam:** links naast de akkoordrij, 8 pt, op een lijntje. Dat lijntje loopt op de hoogte van de grens tussen akkoordrij en tellenrij. Linkerkolom zo breed dat "Pre-chorus" in 8 pt Verdana past, plus 0,5 mm (ca. 1,58 cm). Langere namen krimpen horizontaal tot die breedte. Eigen namen hooguit 14 tekens.
+- Meerdere verschillende delen met dezelfde naam worden genummerd: Verse 1, Verse 2.
 - **Maatsoort** (bijv. 4/4, groot en vet): alleen bij het eerste grid, links naast tellenrij en lege rij.
 - **Herhalingstekens**, alleen bij een deel dat herhaald wordt:
-  - ‖: links naast tellenrij en lege rij;
-  - :‖ rechts daarvan;
-  - het aantal (bijv. `2 x`) rechts naast de akkoordrij.
+  - ‖: links naast tellenrij en lege rij van de eerste regel van het deel;
+  - :‖ rechts van de laatste regel van het deel, het gespiegelde ‖: en even dicht tegen het grid (dikke + dunne streep + 2 puntjes);
+  - het aantal (bijv. `2 x`, 8 pt) boven het rechter herhalingsteken. Past het bij 4 maten niet binnen de breedte, dan schuift het naar links en wordt het zo nodig iets kleiner.
 - Grids die niet herhaald worden: geen herhalingstekens en geen `x`.
 
 ## Pijltjes en getekende noten
@@ -84,7 +89,7 @@ Zie `Slagpatroon-4-4-8e-voorbeeld`.
 - Delen staan in de volgorde van het nummer.
 - Een deel dat voor het eerst voorkomt krijgt een grid. Het grid heeft zoveel maten als het deel lang is (bijv. intro 2 maten) en staat links uitgelijnd.
 - Een deel dat al eerder voorkwam en hetzelfde is (bijv. de tweede Verse of Chorus) krijgt geen grid. Alleen de naam staat op een lijntje, met dezelfde tussenruimte als de grids, zodat het geheel even rustig oogt.
-- Komt een deel twee keer achter elkaar, dan staat de naam twee keer onder elkaar.
+- Wordt zo'n herhaald deel meer keer achter elkaar gespeeld, dan staat er één naamregel met het aantal (8 pt) rechts naast de naam, bijv. "Chorus 2 x". Ook losse herhalingen van hetzelfde deel direct na elkaar worden samengevoegd tot één regel met het totaal.
 - Herhalingstekens en het aantal alleen bij een deel dat herhaald wordt (in het voorbeeld alleen de Verse, `2 x`).
 - Geen lege grids aan het eind.
 
@@ -96,8 +101,7 @@ Volgorde in het voorbeeld:
 4. **Verse:** alleen de naam.
 5. **Chorus:** alleen de naam.
 6. **Bridge:** grid van 4 maten.
-7. **Chorus:** alleen de naam.
-8. **Chorus:** alleen de naam.
+7. **Chorus 2 x:** één naamregel met het aantal.
 
 ## Bewust niet
 

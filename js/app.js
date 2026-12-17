@@ -1,5 +1,5 @@
 // Hoofdscript: instellingen, song form, opslag en weergave. UI-teksten in het Engels.
-import { defaultSong, normalizeSong, newId, PART_NAMES } from './model.js';
+import { defaultSong, normalizeSong, newId, PART_NAMES, CUSTOM_NAME_MAX, partLabel as labelOf, canMove } from './model.js';
 import { renderSheet } from './render.js';
 
 const STORE_KEY = 'slagpatroon.song.v1';
@@ -55,11 +55,8 @@ $('res').addEventListener('change', e => changeGridType('res', Number(e.target.v
 // ---------- song form ----------
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
-function partLabel(p) {
-  // Meerdere originele parts met dezelfde naam: nummeren (Verse 1, Verse 2).
-  const same = song.parts.filter(q => !q.repeatOf && q.name.trim().toLowerCase() === p.name.trim().toLowerCase());
-  return same.length > 1 ? `${p.name} ${same.indexOf(p) + 1}` : p.name;
-}
+// Meerdere originele parts met dezelfde naam: genummerd (Verse 1, Verse 2), net als op het blad.
+const partLabel = p => labelOf(song.parts, p);
 
 function drawParts() {
   const box = $('parts');
@@ -75,14 +72,14 @@ function drawParts() {
            ${PART_NAMES.map(n => `<option value="${n}"${n === p.name ? ' selected' : ''}>${n}</option>`).join('')}
            <option value="${CUSTOM}"${known ? '' : ' selected'}>Custom…</option>
          </select>
-         <input type="text" data-k="name" aria-label="Custom name" placeholder="Custom name"${known ? ' hidden' : ''}>`;
+         <input type="text" data-k="name" aria-label="Custom name" placeholder="Custom name" maxlength="${CUSTOM_NAME_MAX}"${known ? ' hidden' : ''}>`;
     row.innerHTML = `
       <div class="c-name">${nameCell}</div>
       <div class="c-num"><input type="number" inputmode="numeric" min="1" max="64" data-k="bars" aria-label="Bars"${src ? ' disabled' : ''}></div>
       <div class="c-num"><input type="number" inputmode="numeric" min="1" max="16" data-k="times" aria-label="Repeats"></div>
       <div class="c-btns">
-        <button type="button" data-act="up" aria-label="Move up">↑</button>
-        <button type="button" data-act="down" aria-label="Move down">↓</button>
+        <button type="button" data-act="up" aria-label="Move up"${canMove(song.parts, i, -1) ? '' : ' disabled'}>↑</button>
+        <button type="button" data-act="down" aria-label="Move down"${canMove(song.parts, i, 1) ? '' : ' disabled'}>↓</button>
         <button type="button" data-act="del" aria-label="Delete">✕</button>
       </div>`;
     row.querySelector('[data-k=bars]').value = p.bars;
@@ -93,9 +90,10 @@ function drawParts() {
       nameIn.value = p.name;
       pick.addEventListener('change', () => {
         if (pick.value === CUSTOM) { nameIn.hidden = false; nameIn.value = ''; nameIn.focus(); setPart(i, { name: '' }); }
-        else { nameIn.hidden = true; setPart(i, { name: pick.value }); }
+        else { nameIn.hidden = true; setPart(i, { name: pick.value }); drawParts(); }
       });
       nameIn.addEventListener('input', e => setPart(i, { name: e.target.value }));
+      nameIn.addEventListener('change', () => drawParts());
     }
     for (const k of ['bars', 'times']) {
       row.querySelector(`[data-k=${k}]`).addEventListener('change', e => {
@@ -114,8 +112,9 @@ function setPart(i, changes) {
   update({ parts: song.parts.map((p, j) => j === i ? { ...p, ...changes } : p) });
 }
 function movePart(i, dir) {
+  // Een 'Repeat of' blijft onder zijn origineel.
+  if (!canMove(song.parts, i, dir)) return;
   const j = i + dir;
-  if (j < 0 || j >= song.parts.length) return;
   const parts = song.parts.slice();
   [parts[i], parts[j]] = [parts[j], parts[i]];
   update({ parts });

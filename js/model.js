@@ -92,7 +92,7 @@ export function normalizeSong(song) {
   const raw = s.parts || [];
   s.parts = raw.map(p => ({
     id: p.id || newId(),
-    name: String(p.name ?? ''),
+    name: String(p.name ?? '').slice(0, CUSTOM_NAME_MAX),
     bars: clampInt(p.bars, 1, 64, 4),
     times: clampInt(p.times, 1, 16, 1),
     repeatOf: p.repeatOf || null,
@@ -134,6 +134,30 @@ export function cellOwner(parts, i) {
 }
 
 export const PART_NAMES = ['Intro', 'Verse', 'Pre-chorus', 'Chorus', 'Bridge'];
+export const CUSTOM_NAME_MAX = 14;
+
+// Naam zoals getoond: meerdere originele parts met dezelfde naam worden genummerd
+// (Verse 1, Verse 2). Een 'Repeat of' krijgt de naam van zijn origineel.
+export function partLabel(parts, p) {
+  const src = p.repeatOf ? parts.find(q => q.id === p.repeatOf) || p : p;
+  const key = src.name.trim().toLowerCase();
+  const same = parts.filter(q => !q.repeatOf && q.name.trim().toLowerCase() === key);
+  return same.length > 1 ? `${src.name} ${same.indexOf(src) + 1}` : src.name;
+}
+
+// Volgorde geldig? Elke 'Repeat of' moet onder zijn origineel staan.
+export function orderValid(parts) {
+  return parts.every((p, i) => !p.repeatOf || parts.findIndex(q => q.id === p.repeatOf) < i);
+}
+
+// Mag part i een plaats omhoog (dir -1) of omlaag (dir 1)?
+export function canMove(parts, i, dir) {
+  const j = i + dir;
+  if (j < 0 || j >= parts.length) return false;
+  const next = parts.slice();
+  [next[i], next[j]] = [next[j], next[i]];
+  return orderValid(next);
+}
 
 function clampInt(v, min, max, def) {
   const n = parseInt(v, 10);
@@ -142,21 +166,25 @@ function clampInt(v, min, max, def) {
 }
 
 // Blokken op het blad, in de volgorde van het nummer.
-// grid: { type:'grid', part, partIndex, bars:[barInPart...], firstRow, lastRow, firstGrid }
-// name: { type:'name', name }  (herhaling van een eerder deel: alleen de naam)
+// grid: { type:'grid', part, label, partIndex, bars:[barInPart...], firstRow, lastRow, firstGrid }
+// name: { type:'name', srcId, label, times }  ('Repeat of': alleen de naam, met "2 x" bij meer keer;
+//        losse herhalingen van hetzelfde part direct na elkaar worden samengevoegd)
 export function layoutBlocks(song) {
   const blocks = [];
   let firstGrid = true;
   song.parts.forEach((part, partIndex) => {
+    const label = partLabel(song.parts, part);
     if (part.repeatOf) {
-      for (let t = 0; t < part.times; t++) blocks.push({ type: 'name', name: part.name });
+      const prev = blocks[blocks.length - 1];
+      if (prev && prev.type === 'name' && prev.srcId === part.repeatOf) prev.times += part.times;
+      else blocks.push({ type: 'name', srcId: part.repeatOf, label, times: part.times });
       return;
     }
     for (let b = 0; b < part.bars; b += BARS_PER_ROW) {
       const bars = [];
       for (let k = b; k < Math.min(part.bars, b + BARS_PER_ROW); k++) bars.push(k);
       blocks.push({
-        type: 'grid', part, partIndex, bars,
+        type: 'grid', part, label, partIndex, bars,
         firstRow: b === 0, lastRow: b + BARS_PER_ROW >= part.bars, firstGrid,
       });
       firstGrid = false;

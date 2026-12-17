@@ -5,13 +5,20 @@ import {
   cellsPerBar, countLabels, isBeatLabel, beamGroupSize, layoutBlocks,
 } from './model.js';
 import { TS_DIGITS } from './glyphs.js';
+import { verdanaWidth } from './verdana.js';
 
 export const PAGE_W = 197;   // 21 cm min 2 × 0,65 cm marge
-const L = 12;                // linkerkolom (deelnaam, maatsoort, ‖:)
+const PT = 0.3528;           // 1 pt in mm
+const NAME_FS = 8 * PT;      // deelnaam en "2 x": 8 pt
+// Linkerkolom: "Pre-chorus" in 8 pt Verdana (iOS heeft geen Tahoma) + 0,5 mm.
+const NAME_MAX = verdanaWidth('Pre-chorus', NAME_FS);
+const L = NAME_MAX + 0.5;
 const S = 5.57;              // hoogte van een rij; 8e-vakje vierkant
+// Herhalingstekens (vanaf de rand van het grid): puntjes, dunne en dikke streep.
+// Krapper dan in het oude voorbeeld, zodat :‖ bij 4 maten binnen 197 mm valt.
+const REP = { dot: 1.55, thin: 2.2, thick: 2.75 };
 const TOP_EXTRA = 7.3;       // ruimte voor pijltjes en noten boven de eerste maat
 const GAP = 3.5;             // ruimte tussen blokken
-const PT = 0.3528;           // 1 pt in mm
 const THIN = 0.25 * PT;      // ¼ pt
 const BAR = 1 * PT;          // 1 pt
 const GREY = '#e6e6e6';
@@ -62,35 +69,42 @@ export function fillCellSvg(cell, x, y, res) {
   return out;
 }
 
-// Kop: titel en BPM, artiest en Capo, Feel.
-function renderHead(song) {
+// Kop: titel en BPM, artiest en Capo, vakjes straight / shuffle / swing.
+function renderHead(song, tpl = false) {
   const fs = 10 * PT, lh = 6.35;
   const y1 = 4.6, y2 = y1 + lh, y3 = y2 + lh;
   const xLab = PAGE_W - 30, xVal = PAGE_W - 16;
   const dots = '.'.repeat(52);
   let b = '';
   b += song.title ? text(0, y1, song.title, fs, { bold: true }) : text(0, y1, dots, fs);
-  b += text(xLab, y1, 'BPM:', fs, { bold: true }) + text(xVal, y1, String(song.bpm), fs);
+  b += text(xLab, y1, 'BPM:', fs, { bold: true }) + text(xVal, y1, tpl ? '........' : String(song.bpm), fs);
   b += song.artist ? text(0, y2, song.artist, fs) : text(0, y2, dots, fs);
   b += text(xLab, y2, 'Capo:', fs, { bold: true }) + text(xVal, y2, song.capo || '...', fs);
-  b += text(0, y3, 'Feel:', fs, { bold: true });
   const box = (x, on) => `<rect x="${f(x)}" y="${f(y3 - 2.45)}" width="2.5" height="2.5" fill="none" stroke="#000" stroke-width="0.2"/>` +
     (on ? `<path d="M${f(x + 0.5)} ${f(y3 - 1.2)} L${f(x + 1.1)} ${f(y3 - 0.45)} L${f(x + 2.1)} ${f(y3 - 2.1)}" stroke="#000" stroke-width="0.35" fill="none"/>` : '');
-  b += box(10.2, song.feel === 'straight') + text(13.6, y3, 'straight', fs);
-  b += box(31.0, song.feel === 'shuffle') + text(34.4, y3, 'shuffle / swing', fs);
+  b += box(0, song.feel === 'straight') + text(3.4, y3, 'straight', fs);
+  b += box(20.8, song.feel === 'shuffle') + text(24.2, y3, 'shuffle / swing', fs);
   return svg(y3 + 2.1, b, 'blk-head');
 }
 
-// Alleen de naam op een lijntje (herhaling van een eerder deel).
-function renderName(name) {
-  const y0 = GAP;
-  const b = label(name, y0 + S);
-  return svg(y0 + S + 0.3, b, 'blk-name');
+// 'Repeat of': alleen de naam op een lijntje, bij meer keer "2 x" rechts naast de naam.
+function renderName(blk) {
+  const y = GAP + S;
+  let b = label(blk.label, y);
+  if (blk.times > 1) {
+    const x = Math.min(verdanaWidth(blk.label, NAME_FS), NAME_MAX) + 1.2;
+    b += text(x, y - 0.95, `${blk.times} x`, NAME_FS);
+  }
+  return svg(y + 0.3, b, 'blk-name');
 }
 
-// Deelnaam op een lijntje (lijn op hoogte y).
+// Deelnaam op een lijntje (lijn op hoogte y). Te brede namen krimpen horizontaal
+// (geschat met de breedtetabel van Verdana).
 function label(name, y) {
-  return text(0, y - 0.95, name, 8 * PT) + line(0, y, L - 0.17, y, 0.5 * PT);
+  const fit = verdanaWidth(name, NAME_FS) > NAME_MAX
+    ? ` textLength="${f(NAME_MAX)}" lengthAdjust="spacingAndGlyphs"` : '';
+  return `<text x="0" y="${f(y - 0.95)}" font-size="${f(NAME_FS)}"${fit}>${esc(name)}</text>` +
+    line(0, y, L - 0.17, y, 0.5 * PT);
 }
 
 // Gebalkte noten boven één maat zoals in het voorbeeld: stok recht onder het
@@ -134,7 +148,7 @@ function renderGrid(song, blk) {
   const x0 = L, xE = L + N * w;
   const extra = blk.firstGrid ? TOP_EXTRA : 0;
   const yC = GAP + extra, yT = yC + S, yF = yT + S, yB = yF + S;
-  const rep = part.times > 1;
+  const rep = part.times > 1 || Boolean(part.xText);
   const xOf = i => x0 + i * w;
 
   let bg = '', grid = '', fg = '', hits = '';
@@ -176,25 +190,33 @@ function renderGrid(song, blk) {
   }
 
   // deelnaam links naast de akkoordrij, op een lijntje
-  if (blk.firstRow) fg += label(part.name, yT);
+  if (blk.firstRow) fg += label(blk.label, yT);
 
   // maatsoort bij het eerste grid
   if (blk.firstGrid) {
     const [num, den] = ts.split('/');
-    const cx = x0 - (rep && blk.firstRow ? 6.4 : 5.55), h = 3.65;
+    const cx = x0 - 5.55, h = 3.65;
     fg += tsDigit(num, cx, yT + 1.35, h) + tsDigit(den, cx, yB - 1.35 - h, h);
   }
 
   // herhalingstekens: ‖: links van de eerste regel, :‖ rechts van de laatste (gespiegeld)
   const yBot = yB - 0.6;
   if (rep && blk.firstRow) {
-    fg += line(x0 - 3.32, yT, x0 - 3.32, yBot, 0.38) + line(x0 - 2.71, yT, x0 - 2.71, yBot, 0.17);
-    fg += dot(x0 - 2.03, yF - 1.42) + dot(x0 - 2.03, yF + 1.42);
+    fg += line(x0 - REP.thick, yT, x0 - REP.thick, yBot, 0.38) + line(x0 - REP.thin, yT, x0 - REP.thin, yBot, 0.17);
+    fg += dot(x0 - REP.dot, yF - 1.42) + dot(x0 - REP.dot, yF + 1.42);
   }
   if (rep && blk.lastRow) {
-    fg += dot(xE + 2.03, yF - 1.42) + dot(xE + 2.03, yF + 1.42);
-    fg += line(xE + 2.71, yT, xE + 2.71, yBot, 0.17) + line(xE + 3.32, yT, xE + 3.32, yBot, 0.38);
-    fg += text(xE + 2.65, yT - 0.97, `${part.times} x`, 8 * PT, { anchor: 'middle' });
+    fg += dot(xE + REP.dot, yF - 1.42) + dot(xE + REP.dot, yF + 1.42);
+    fg += line(xE + REP.thin, yT, xE + REP.thin, yBot, 0.17) + line(xE + REP.thick, yT, xE + REP.thick, yBot, 0.38);
+    // aantal boven het teken; past het niet binnen de pagina, dan naar links
+    // Past het niet binnen 197 mm, dan rechts uitlijnen op de paginarand en zo nodig
+    // kleiner (tot 6 pt), zodat het hooguit 1 mm boven het laatste vakje uitsteekt.
+    const t = part.xText || `${part.times} x`;
+    let fs = NAME_FS;
+    const room = PAGE_W - xE + 1.0;
+    if (verdanaWidth(t, fs) > room) fs = Math.max(6 * PT, fs * room / verdanaWidth(t, fs));
+    const right = Math.min(xE + (REP.dot + REP.thick) / 2 + verdanaWidth(t, fs) / 2, PAGE_W);
+    fg += text(right, yT - 0.97, t, fs, { anchor: 'end' });
   }
 
   return svg(yB + 0.3,
@@ -204,11 +226,28 @@ function renderGrid(song, blk) {
 const dot = (x, y) => `<circle cx="${f(x)}" cy="${f(y)}" r="0.235"/>`;
 
 // Hele blad.
-export function renderSheet(song) {
-  const blocks = layoutBlocks(song);
-  const parts = [`<div class="blk-wrap">${renderHead(song)}</div>`];
+// blankHead: kop met puntjes in plaats van BPM (voor het voorbeeld).
+export function renderSheet(song, { blankHead = false } = {}) {
+  return blocksHtml(song, layoutBlocks(song), blankHead);
+}
+
+function blocksHtml(song, blocks, tpl) {
+  const out = [`<div class="blk-wrap">${renderHead(song, tpl)}</div>`];
   for (const b of blocks) {
-    parts.push(`<div class="blk-wrap">${b.type === 'grid' ? renderGrid(song, b) : renderName(b.name)}</div>`);
+    out.push(`<div class="blk-wrap">${b.type === 'grid' ? renderGrid(song, b) : renderName(b)}</div>`);
   }
-  return parts.join('');
+  return out.join('');
+}
+
+// Lege template om te printen: 8 grids van 4 maten. Grid 1-4: Intro, Verse, Chorus,
+// Bridge; 5-8 een leeg lijntje. Grid 2-8 met ‖: :‖ en "... x".
+export function renderTemplate(ts, res) {
+  const song = { ts, res, title: '', artist: '', bpm: '', capo: '', feel: '', cells: {}, chords: {} };
+  const names = ['Intro', 'Verse', 'Chorus', 'Bridge', '', '', '', ''];
+  const blocks = names.map((name, n) => ({
+    type: 'grid', label: name, partIndex: n, bars: [0, 1, 2, 3],
+    part: { id: 't' + n, name, times: 1, xText: n > 0 ? '... x' : '' },
+    firstRow: true, lastRow: true, firstGrid: n === 0,
+  }));
+  return blocksHtml(song, blocks, true);
 }

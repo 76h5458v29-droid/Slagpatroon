@@ -24,13 +24,15 @@ De app en het blad zijn in het Engels.
    - **Part**: kies Intro, Verse, Pre-chorus, Chorus, Bridge of *Custom…* voor een eigen naam.
    - **Bars**: lengte van het part. Meer dan 4 bars loopt door op de volgende regel.
    - **Repeats**: hoe vaak het part achter elkaar gespeeld wordt. Bij 2 of meer komen er herhalingstekens om het hele part, met het aantal (bijv. "3 x") boven het rechter teken.
-   - **Add part**: kies een vaste naam of eigen naam voor een nieuw part met een eigen grid. Onder **Repeat of** kies je een part dat al in het nummer staat: dat krijgt geen grid, alleen de naam op een lijntje (↻ in de lijst; Bars ligt vast).
-   - Met ↑ en ↓ verplaats je een part, met ✕ verwijder je het.
-4. Met **Zoom** maak je het blad groter. Op de iPhone kun je het blad dan horizontaal verschuiven.
+   - **Add part**: kies een vaste naam of eigen naam (max. 14 tekens) voor een nieuw part met een eigen grid. Onder **Repeat of** kies je een part dat al in het nummer staat: dat krijgt geen grid, alleen de naam op een lijntje (↻ in de lijst; Bars ligt vast). Bij Repeats 2 of meer, of bij losse herhalingen direct na elkaar, komt er één regel met het totaal, bijv. "Chorus 2 x".
+   - Meerdere verschillende parts met dezelfde naam worden genummerd: Verse 1, Verse 2 (in de lijst én op het blad).
+   - Met ↑ en ↓ verplaats je een part, met ✕ verwijder je het. Een herhaling kan niet boven zijn origineel komen.
+4. Lege templates en het voorbeeld om te printen: `template.html?ts=4-4&res=8` (ook `3-4`, `6-8`, `res=16`; met `&example=1` het voorbeeld), bijv. https://76h5458v29-droid.github.io/Slagpatroon/template.html?ts=4-4&res=8
+5. Met **Zoom** maak je het blad groter. Op de iPhone kun je het blad dan horizontaal verschuiven.
 
 Alles wat je invult, wordt automatisch in de browser op dit apparaat bewaard.
 
-De opmaak volgt `Instructies-slagpatroon-songvorm/INSTRUCTIES.md` en de voorbeelden in die map. Bij twijfel zijn de voorbeelden leidend.
+De opmaak volgt `Instructies-slagpatroon-songvorm/INSTRUCTIES.md` en de voorbeelden in die map. Bij twijfel zijn de voorbeelden leidend. De pdf's en png's in die map worden met `template.html` gemaakt, zodat ze gelijk zijn aan de app.
 
 ## Publiceren (eenmalig instellen)
 

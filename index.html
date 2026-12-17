@@ -10,7 +10,7 @@
 <body>
   <header class="topbar no-print">
     <span class="app-name">Slagpatroon</span>
-    <span class="version">step 1c</span>
+    <span class="version">step 1d</span>
   </header>
 
   <main>
@@ -64,15 +64,15 @@
       <div class="parts-head" aria-hidden="true"><span>Part</span><span>Bars</span><span>Repeats</span><span></span></div>
       <div id="parts" class="parts"></div>
       <button id="add-part" type="button">Add part</button>
-      <p class="hint">Repeats = how many times the part is played in a row (2 or more gives repeat signs).
-        ↻ = repeat of an earlier part: only its name is printed, no grid.</p>
+      <p class="hint">Repeats = how many times the part is played in a row (2 or more gives repeat signs and "2 x").
+        ↻ = repeat of an earlier part: only its name is printed, no grid. A repeat always stays below its original.</p>
     </details>
 
     <dialog id="add-dialog" class="no-print">
       <h3>Add part</h3>
       <div id="add-choices" class="choices"></div>
       <form id="add-custom-form" class="custom">
-        <input id="add-custom" type="text" placeholder="Custom name" autocomplete="off">
+        <input id="add-custom" type="text" placeholder="Custom name" maxlength="14" autocomplete="off">
         <button type="submit">Add</button>
       </form>
       <div id="add-repeat-wrap">

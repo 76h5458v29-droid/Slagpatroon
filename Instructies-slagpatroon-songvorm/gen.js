@@ -58,7 +58,7 @@ function make({tsOnce=false,noFeel=false,tempo=null,seq=null,title=null,wide=fal
   if(extras){
     const RT=[{type:TabStopType.RIGHT,position:TWfull}]; const LT=[{type:TabStopType.LEFT,position:TWfull-1300},{type:TabStopType.LEFT,position:TWfull-520}];
     kids.push(line([run(title||"....................................................",{bold:!!title}),run("\t"),run("BPM:",{bold:true}),run("\t"+(tempo||"........"))],{tabs:LT,line:360,after:noFeel?120:0}));
-    if(!noFeel) kids.push(line([run("Feel: ",{bold:true}),run("□ recht     □ shuffle / swing"),run("\t"),run("Capo:",{bold:true}),run("\t...")],{tabs:LT,line:360,after:120}));
+    if(!noFeel) kids.push(line([run("□ straight     □ shuffle / swing"),run("\t"),run("Capo:",{bold:true}),run("\t...")],{tabs:LT,line:360,after:120}));
   }
   if(form){ let k=0; form.forEach((it,n)=>{
     kids.push(line([],{line:n?Math.max(gap/3,60):120}));

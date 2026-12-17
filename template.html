@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Slagpatroon template</title>
+  <link rel="stylesheet" href="css/app.css">
+</head>
+<body class="tpl">
+  <!-- Lege template of voorbeeld om te printen.
+       template.html?ts=4-4&res=8            lege template (ts: 4-4, 3-4, 6-8; res: 8, 16)
+       template.html?ts=4-4&res=8&example=1  ingevuld voorbeeld uit INSTRUCTIES.md -->
+  <main><section id="sheet-wrap"><div id="sheet" class="sheet"></div></section></main>
+  <script type="module">
+    import { renderTemplate, renderSheet } from './js/render.js';
+    import { normalizeSong } from './js/model.js';
+    const q = new URLSearchParams(location.search);
+    const ts = (q.get('ts') || '4-4').replace('-', '/');
+    const res = Number(q.get('res')) === 16 ? 16 : 8;
+    const tsTag = ts.replace('/', '-'), resTag = res === 8 ? '8e' : '16e';
+    let html;
+    if (q.get('example')) {
+      const song = normalizeSong({
+        title: '', artist: '', ts, res, bpm: 100, feel: '', capo: '',
+        parts: [
+          { id: 'i', name: 'Intro', bars: 2, times: 1 },
+          { id: 'v', name: 'Verse', bars: 4, times: 2 },
+          { id: 'c', name: 'Chorus', bars: 4, times: 1 },
+          { id: 'v2', repeatOf: 'v' },
+          { id: 'c2', repeatOf: 'c' },
+          { id: 'b', name: 'Bridge', bars: 4, times: 1 },
+          { id: 'c3', repeatOf: 'c', times: 2 },
+        ],
+      });
+      html = renderSheet(song, { blankHead: true });
+      document.title = `Slagpatroon ${tsTag} ${resTag} voorbeeld`;
+    } else {
+      html = renderTemplate(ts, res);
+      document.title = `Slagpatroon ${tsTag} ${resTag}`;
+    }
+    document.getElementById('sheet').innerHTML = html;
+  </script>
+</body>
+</html>
