@@ -27,13 +27,14 @@ De app en het blad zijn in het Engels.
    - **Part**: kies Intro, Verse, Pre-chorus, Chorus, Bridge of *Custom…* voor een eigen naam.
    - **Bars**: lengte van het part. Meer dan 4 bars loopt door op de volgende regel.
    - **Repeats**: hoe vaak het part achter elkaar gespeeld wordt. Bij 2 of meer komen er herhalingstekens om het hele part, met het aantal (vet, zonder spatie, bijv. "3x") boven het rechter teken.
-   - **Add part**: kies een vaste naam of eigen naam (max. 20 tekens) voor een nieuw part met een eigen grid. Onder **Repeat of** kies je een part dat al in het nummer staat: dat krijgt geen grid, alleen de naam op een lijntje (↻ in de lijst; Bars ligt vast). Bij Repeats 2 of meer, of bij losse herhalingen direct na elkaar, komt er één regel met het totaal, bijv. "Chorus 2x". Voor een verse is er één knop **Verse**: een herhaling van het vorige verse.
+   - **Add part**: kies een vaste naam of eigen naam (max. 20 tekens) voor een nieuw part met een eigen grid. Onder **Repeat of** kies je een part dat al in het nummer staat: dat krijgt geen grid, alleen de naam op een lijntje (↻ in de lijst; Bars ligt vast). Bij Repeats 2 of meer, of bij losse herhalingen direct na elkaar, komt er één regel met het totaal, bijv. "Chorus 2x". Er is een knop per grid (Verse 1, Verse 4, Chorus 1, Chorus 2 ...): bij meerdere grids met dezelfde naam kies je zelf welke herhaald wordt. In de lijst kun je dat later wijzigen.
    - Nummering gaat automatisch (in de lijst én op het blad). Elk verse krijgt een volgnummer, ook een herhaling: Verse 1, Verse 2, Verse 3. Pre-chorus, Chorus, Bridge en andere namen krijgen pas een nummer als er een tweede variant (nieuw grid) komt: Chorus 1, Chorus 2. Een herhaling krijgt het nummer van de variant die herhaald wordt.
-   - Een verse-herhaling die 2x gespeeld wordt telt als twee verses ("Verse 2 **2x**" = Verse 2 en 3). Dat geldt ook voor een verse met grid en Repeats 2: Verse 1 en 2, het volgende verse is Verse 3. Achter de naam staat welke versie herhaald wordt: "Verse 6 (= Verse 4)". Standaard is dat het vorige verse met grid; in de lijst kies je een andere met "= Verse N".
+   - Een verse dat 2x of 3x gespeeld wordt krijgt alle nummers: "Verse 1 + 2", "Verse 1 + 2 + 3"; het volgende verse gaat verder. Een verse zonder grid verwijst naar het herhaalde grid: "Verse 4 (= Verse 1)", "Verse 4 + 5 (= Verse 1)". Bij Pre-chorus, Chorus en Bridge staat het aantal achter de naam: "Chorus 1 **2x**".
    - Met ↑ en ↓ verplaats je een part, met ✕ verwijder je het. Een herhaling kan niet boven zijn origineel komen.
 4. Lege templates en het voorbeeld om te printen: `template.html?ts=4-4&res=8` (ook `3-4`, `6-8`, `res=16`; met `&example=1` het voorbeeld), bijv. https://76h5458v29-droid.github.io/Slagpatroon/template.html?ts=4-4&res=8
 5. Het blad staat als A4-pagina's onder elkaar. Een nieuwe pagina begint pas als de vorige vol is; een grid-regel wordt nooit gesplitst en een deelnaam blijft bij zijn eerste regel. Het paginanummer staat alleen op het scherm, niet in de afdruk.
-6. Met **Zoom** maak je het blad groter. Op de iPhone kun je het blad dan horizontaal verschuiven.
+6. Met **Make PDF / Print** maak je direct een pdf of print je het blad, ook met lege grids (opnemen is niet nodig). Op de iPhone: in het printvenster Delen → Bewaar in Bestanden.
+7. Met **Zoom** maak je het blad groter. Op de iPhone kun je het blad dan horizontaal verschuiven.
 
 Alles wat je invult, wordt automatisch in de browser op dit apparaat bewaard.
 

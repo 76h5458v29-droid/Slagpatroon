@@ -138,34 +138,47 @@ export const PART_NAMES = ['Intro', 'Verse', 'Pre-chorus', 'Chorus', 'Bridge'];
 export const CUSTOM_NAME_MAX = 20;
 
 // Naam zoals getoond.
-// - Verse: elk verse krijgt een volgnummer in de volgorde van het nummer (Verse 1,
-//   Verse 2, ...), ook een herhaling (zonder grid). Een herhaling die N keer gespeeld
-//   wordt telt als N verses: 'Verse 2 2x' is Verse 2 en 3, het volgende is Verse 4.
-//   Dat geldt ook voor een verse met grid en Repeats N (‖: :‖): Verse 1 2x = Verse 1 en 2.
+// - Verse: elk verse krijgt volgnummers in de volgorde van het nummer, ook een
+//   herhaling (zonder grid). Wie N keer gespeeld wordt (Repeats N), krijgt alle N
+//   nummers: 'Verse 1 + 2', 'Verse 4 + 5 + 6'. Het volgende verse gaat verder.
 // - Andere namen: alleen nummeren als er meer varianten (originelen met grid) met
 //   dezelfde naam zijn (Chorus 1, Chorus 2). Een herhaling krijgt de naam en het
 //   nummer van de variant die herhaald wordt.
 const srcOf = (parts, p) => (p.repeatOf ? parts.find(q => q.id === p.repeatOf) || p : p);
+
+// Eerste versenummer van een verse (grid of herhaling).
+export function verseFirst(parts, p) {
+  let n = 1;
+  for (const q of parts) {
+    if (q === p) break;
+    if (isVerse(srcOf(parts, q).name)) n += q.times;
+  }
+  return n;
+}
+
 export function partLabel(parts, p) {
   const src = srcOf(parts, p);
   if (isVerse(src.name)) {
-    let n = 1;
-    for (const q of parts) {
-      if (!isVerse(srcOf(parts, q).name)) continue;
-      if (q === p) break;
-      n += q.times;
-    }
-    return `${src.name} ${n}`;
+    const n = verseFirst(parts, p);
+    return `${src.name} ${Array.from({ length: p.times }, (_, k) => n + k).join(' + ')}`;
   }
+  return variantLabel(parts, src);
+}
+
+// Korte naam van een grid (variant), zoals in de verwijzing en de keuzelijst:
+// 'Verse 1' (eerste nummer), 'Chorus 2', of 'Chorus' als er één variant is.
+export function variantLabel(parts, src) {
+  if (isVerse(src.name)) return `${src.name} ${verseFirst(parts, src)}`;
   const same = parts.filter(q => !q.repeatOf && sameName(q.name, src.name));
   return same.length > 1 ? `${src.name} ${same.indexOf(src) + 1}` : src.name;
 }
 
-// Verwijzing achter de naam van een verse-herhaling: '= Verse 3' (anders leeg).
+// Verwijzing achter de naam van een verse-herhaling: '= Verse 1' (eerste nummer
+// van het herhaalde grid), anders leeg.
 export function repeatRef(parts, p) {
   if (!p.repeatOf) return '';
   const src = srcOf(parts, p);
-  return isVerse(src.name) ? `= ${partLabel(parts, src)}` : '';
+  return isVerse(src.name) ? `= ${variantLabel(parts, src)}` : '';
 }
 
 // Versies die een herhaling (index i) kan herhalen: originelen met dezelfde naam erboven.
@@ -196,7 +209,7 @@ function clampInt(v, min, max, def) {
 
 // Blokken op het blad, in de volgorde van het nummer.
 // grid: { type:'grid', part, label, partIndex, bars:[barInPart...], firstRow, lastRow, firstGrid }
-// name: { type:'name', srcId, label, times, ref }  (ref: '= Verse 1' bij een verse)  ('Repeat of': alleen de naam, met "2 x" bij meer keer;
+// name: { type:'name', srcId, label, times, ref }  (ref: '= Verse 1' bij een verse)  ('Repeat of': alleen de naam, met "2x" bij meer keer, behalve bij een verse;
 //        losse herhalingen van hetzelfde part direct na elkaar worden samengevoegd)
 export function layoutBlocks(song) {
   const blocks = [];
@@ -208,7 +221,8 @@ export function layoutBlocks(song) {
       const prev = blocks[blocks.length - 1];
       // verses niet samenvoegen: elk verse heeft een eigen nummer
       if (prev && prev.type === 'name' && prev.srcId === part.repeatOf && !isVerse(part.name)) prev.times += part.times;
-      else blocks.push({ type: 'name', srcId: part.repeatOf, label, times: part.times, ref });
+      // verse: de nummers staan al in de naam ('Verse 4 + 5'), dus geen '2x'
+      else blocks.push({ type: 'name', srcId: part.repeatOf, label, times: isVerse(part.name) ? 1 : part.times, ref });
       return;
     }
     for (let b = 0; b < part.bars; b += BARS_PER_ROW) {

@@ -1,6 +1,6 @@
 # PLAN – Slagpatroon-app
 
-Stand: 17 december 2026. Stap 1 is af en goedgekeurd. Stap 2 (paginering) en de wijzigingen nummering van delen / 2x / verwijzing (§2b) zijn gebouwd en getest; wachten op test en akkoord van de gebruiker. Stap 3 is nog niet begonnen.
+Stand: 17 december 2026. Stap 1 is af en goedgekeurd. Stap 2 (paginering) en de wijzigingen nummering van delen / 2x / verwijzing en de knop Make PDF / Print (§2b) zijn gebouwd en getest; wachten op test en akkoord van de gebruiker. Stap 3 is nog niet begonnen (de pdf-knop is al gedaan).
 
 Dit document is bedoeld om in een nieuwe sessie zonder voorkennis direct verder te kunnen.
 
@@ -82,7 +82,7 @@ Het blad is A4 staand: 197 mm bruikbare breedte en marges van 10 / 6,5 / 7 / 6,5
 - **Herhalingstekens:** ‖: en :‖ zijn elkaars spiegelbeeld (dikke streep 0,38 mm, dunne 0,17 mm, 2 puntjes). Afstanden vanaf de gridrand: puntjes 2,03, dun 2,71, dik 3,32 mm.
   - "Nx" (vet) staat boven :‖. Breedte vet geschat als Verdana × 1,1 (`BOLD_W`). Past het niet binnen 197 mm, dan lijnt het rechts uit op de paginarand en wordt het zo nodig kleiner, tot 6 pt.
 - **Ingevulde vakjes (lege rij):** ↓ ↑, x (gedempt), > (accent) en een oranje stippelrand voor onzeker. Die weergave is al gebouwd, maar wordt nog nergens gevuld.
-- **Afdrukken:** de print-CSS zet `@page` A4 staand. Paginering: zie §2a. Er is nog geen knop "Pdf maken" (stap 3).
+- **Afdrukken:** de print-CSS zet `@page` A4 staand. Paginering: zie §2a. Knop **Make PDF / Print** (§2b).
 
 ## 2a. Wat in stap 2 is gedaan (paginering)
 
@@ -94,17 +94,18 @@ Het blad is A4 staand: 197 mm bruikbare breedte en marges van 10 / 6,5 / 7 / 6,5
 - **Afdruk:** `.page` 197 mm breed zonder vaste hoogte; `break-after: page` op elke pagina behalve `.page-last`. Niet afhankelijk van `break-inside: avoid` (blijft als extra).
 - **Template:** `template.html` gebruikt dezelfde pagina-opmaak (vel 210 mm, geen schaduw en geen paginanummer). Template en voorbeeld blijven 1 pagina; de bestanden in `Instructies-slagpatroon-songvorm/` zijn niet opnieuw gemaakt, want de opmaak binnen de pagina is ongewijzigd.
 - **Getest (Playwright, pdfinfo, png's):** lang nummer 4/4 in 8e en 16e → 2 pagina's, part over twee pagina's verdeeld, geen blok over de grens; randgeval 3/4 16e met 279,4 mm inhoud → 1 pagina, met één maat extra → 2; templates 4/4 8e/16e, 6/8 16e en voorbeelden → 1 pagina; 390 px: niets afgekapt.
-- Versielabel: `step 2` (na §2b: `step 2d`).
+- Versielabel: `step 2` (na §2b: `step 2e`).
 
 ## 2b. Nummering van delen en 2x (na stap 2, op verzoek van de gebruiker)
 
-- **Herhalingsaantal:** altijd zonder spatie en vet, "2x", bij :‖ en achter de naam.
-- **Verse:** elk verse krijgt een volgnummer in de volgorde van het nummer, ook een herhaling (zonder grid). Een herhaling met Repeats N telt als N verses ("Verse 2 2x" = Verse 2 en 3; volgende is Verse 4). Ook een verse mét grid en Repeats N telt als N verses (Verse 1 2x = Verse 1 en 2; volgende is Verse 3). Bevestigd door de gebruiker: een dubbel verse is zo herkenbaar als twee verses. Een nieuw verse-grid krijgt het volgende nummer.
-- **Welke versie:** bij een verse-herhaling kiest de gebruiker de versie (`repeatOf`, dropdown "= Verse N" in de lijst); standaard het vorige verse met grid (knop "Verse" in Add part). Achter de naam altijd de verwijzing: "Verse 6 (= Verse 4)", "Verse 2 2x (= Verse 1)" met 2x vet. Andere namen krijgen geen verwijzing.
+- **Herhalingsaantal:** altijd zonder spatie en vet, "2x". Bij :‖ altijd; achter de naam alleen bij niet-verses ("Chorus 1 2x").
+- **Verse:** elk verse krijgt volgnummers in de volgorde van het nummer, ook een herhaling (zonder grid). Repeats N (met of zonder grid) = N verses, allemaal in de naam: "Verse 1 + 2", "Verse 4 + 5 + 6"; het volgende verse gaat verder. Achter een verse-naam geen "2x" (het + zegt het al); bij :‖ van het grid wel.
+- **Welke versie:** Add part → Repeat of heeft een knop per grid ("Verse 1", "Verse 4", "Chorus 1", "Chorus 2"; bij één variant gewoon "Chorus"). Bij meerdere grids met dezelfde naam kiest de gebruiker dus verplicht; nooit automatisch de vorige. Later wijzigen kan in de lijst (dropdown "= Verse N" / "= Chorus N"). Een verse-herhaling heeft altijd de verwijzing met het eerste nummer van het grid: "Verse 4 (= Verse 1)", "Verse 4 + 5 (= Verse 1)". Andere namen krijgen geen verwijzing.
+- **Pdf zonder opnemen:** knop **Make PDF / Print** in de werkbalk boven het blad roept `window.print()` aan; lege grids zijn direct te printen. Tijdens het printen wordt de documenttitel "Slagpatroon - Titel - Artiest" (bestandsnaam van de pdf). Op de iPhone: printvenster → Delen → Bewaar in Bestanden.
 - **Lijst:** grid-parts met een nummer tonen dat nummer grijs onder de dropdown.
 - **Andere namen (Pre-chorus, Chorus, Bridge, Intro, eigen namen):** pas nummeren als er meer varianten (originelen met grid) met dezelfde naam zijn; een herhaling krijgt het nummer van zijn variant.
-- **Code:** `partLabel`, `isVerse`, `repeatRef` ("= Verse N") en `repeatSources` (kandidaten) in `model.js`; `layoutBlocks` voegt verses niet samen en geeft `ref` mee; `renderName` zet naam, vet `Nx` en verwijzing in één `<text>` met `<tspan>`. In `app.js`: `srcPicker`.
-- Templates en voorbeelden in `Instructies-slagpatroon-songvorm/` opnieuw gemaakt (Verdana). Voorbeeld: Intro, Verse 1 2x, Chorus, Verse 3 (= Verse 1), Chorus, Bridge, Chorus 2x. Nieuw: `template.html?...&example=2` → `Slagpatroon-4-4-8e-voorbeeld-2.pdf/.png` met het voorbeeld van de gebruiker (alle regels).
+- **Code:** `partLabel`, `variantLabel` (korte naam: "Verse 1", "Chorus 2"), `verseFirst`, `isVerse`, `repeatRef` ("= Verse N") en `repeatSources` (kandidaten) in `model.js`; `layoutBlocks` voegt verses niet samen en geeft `ref` mee; `renderName` zet naam, vet `Nx` en verwijzing in één `<text>` met `<tspan>`. In `app.js`: `srcPicker`.
+- Templates en voorbeelden in `Instructies-slagpatroon-songvorm/` opnieuw gemaakt (Verdana). Voorbeeld: Intro, Verse 1 + 2 (grid, 2x), Chorus, Verse 3 (= Verse 1), Chorus, Bridge, Chorus 2x. Nieuw: `template.html?...&example=2` → `Slagpatroon-4-4-8e-voorbeeld-2.pdf/.png` met het voorbeeld van de gebruiker (alle regels).
 
 ### Templates en voorbeeld
 
@@ -118,7 +119,7 @@ Het blad is A4 staand: 197 mm bruikbare breedte en marges van 10 / 6,5 / 7 / 6,5
 
 | Bestand | Inhoud |
 | --- | --- |
-| `index.html` | App: Settings, Song form, pop-up Add part, zoom, blad (`#sheet`). Versielabel in de topbalk (nu `step 2d`). |
+| `index.html` | App: Settings, Song form, pop-up Add part, zoom, blad (`#sheet`). Versielabel in de topbalk (nu `step 2e`). |
 | `template.html` | Printbare lege template of voorbeeld (zie §2). |
 | `css/app.css` | Opmaak app, smalle schermen, print-CSS (`@page`), template-pagina (`body.tpl`). |
 | `js/app.js` | UI-logica: Settings, Song form, Add part, opslag, zoom, tekenen van het blad. |
@@ -187,7 +188,7 @@ Zie §2a. Na akkoord van de gebruiker: stap 3.
 - **Lang indrukken (ca. 500 ms):** zet of haalt een accent (>). Een accent kan alleen bij een gevuld vakje.
 - **Akkoordvakje aantikken (`rect.hit-chord`):** opent een invoerveld voor de akkoordnaam (10 pt vet in het vakje van de tel waarop het akkoord begint). Leeg maken verwijdert het akkoord.
 - **Knop Undo (Ongedaan maken):** geschiedenis van meerdere stappen voor vakjes, akkoorden en accenten, eventueel ook voor wijzigingen in Song form.
-- **Knop "Pdf maken" (Engels label, bijv. "Make PDF"):** roept `window.print()` aan. A4 staand met de paginering uit stap 2. Op de iPhone gaat dat via Delen → Afdrukken → pdf.
+- **Knop Make PDF / Print:** al gebouwd (§2b). Controleren dat ingevulde vakjes en akkoorden goed in de pdf komen.
 - **Aandachtspunt:** de vakjes zijn op de iPhone klein; 16e is 2,8 mm breed. Zorg dat aantikken bij zoom 200–300% goed werkt en dat scrollen niet als tik telt.
 - Bewaar alles in het bestaande datamodel (`cells`, `chords`).
 

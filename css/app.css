@@ -95,6 +95,7 @@ button:active { background: #e6e6e6; }
 
 .toolbar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 8px; font-size: 14px; }
 .toolbar select { padding: 4px 6px; }
+#make-pdf { margin-left: auto; }
 
 #sheet-wrap {
   background: #d9d9d9; border: 1px solid var(--line); border-radius: 8px;

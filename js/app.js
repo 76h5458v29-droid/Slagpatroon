@@ -1,5 +1,5 @@
 // Hoofdscript: instellingen, song form, opslag en weergave. UI-teksten in het Engels.
-import { defaultSong, normalizeSong, newId, PART_NAMES, CUSTOM_NAME_MAX, partLabel as labelOf, canMove, isVerse, repeatSources } from './model.js';
+import { defaultSong, normalizeSong, newId, PART_NAMES, CUSTOM_NAME_MAX, partLabel as labelOf, variantLabel, canMove, repeatSources } from './model.js';
 import { renderSheet } from './render.js';
 
 const STORE_KEY = 'slagpatroon.song.v1';
@@ -117,12 +117,11 @@ function drawParts() {
 function srcPicker(i) {
   const p = song.parts[i];
   const opts = repeatSources(song.parts, i);
-  const verse = isVerse(p.name);
   if (opts.length > 1) {
     return `<select data-k="src" aria-label="Repeat of">${opts.map(q =>
-      `<option value="${q.id}"${q.id === p.repeatOf ? ' selected' : ''}>= ${esc(partLabel(q))}</option>`).join('')}</select>`;
+      `<option value="${q.id}"${q.id === p.repeatOf ? ' selected' : ''}>= ${esc(variantLabel(song.parts, q))}</option>`).join('')}</select>`;
   }
-  return verse && opts[0] ? `<div class="repeat-src">= ${esc(partLabel(opts[0]))}</div>` : '';
+  return opts[0] ? `<div class="repeat-src">= ${esc(variantLabel(song.parts, opts[0]))}</div>` : '';
 }
 
 function setPart(i, changes) {
@@ -169,12 +168,11 @@ $('add-custom-form').addEventListener('submit', e => {
 $('add-cancel').addEventListener('click', () => dlg.close());
 $('add-part').addEventListener('click', () => {
   $('add-custom').value = '';
-  // Verses: één knop 'Verse' (herhaling van het vorige verse, krijgt het volgende nummer).
+  // Elk grid een eigen knop: bij meer grids met dezelfde naam kies je zelf welke
+  // herhaald wordt (Verse 1, Verse 4; Chorus 1, Chorus 2). Nooit automatisch.
   const originals = song.parts.filter(p => !p.repeatOf);
-  const verses = originals.filter(p => isVerse(p.name));
-  const choices = originals.filter(p => !isVerse(p.name) || p === verses[verses.length - 1]);
-  $('add-repeats').innerHTML = choices.map(p =>
-    `<button type="button" data-id="${p.id}"><span aria-hidden="true">↻</span> ${esc(isVerse(p.name) ? p.name : partLabel(p))}</button>`).join('');
+  $('add-repeats').innerHTML = originals.map(p =>
+    `<button type="button" data-id="${p.id}"><span aria-hidden="true">↻</span> ${esc(variantLabel(song.parts, p))}</button>`).join('');
   $('add-repeat-wrap').hidden = originals.length === 0;
   if (dlg.showModal) dlg.showModal(); else dlg.setAttribute('open', '');
 });
@@ -188,6 +186,18 @@ function addPart(p) {
 function drawSheet() {
   $('sheet').innerHTML = renderSheet(song);
 }
+
+// Pdf of printen, direct met lege grids (opnemen is niet nodig). Op de iPhone kies
+// je in het printvenster Delen → Bewaar in Bestanden voor een pdf. De titel wordt
+// tijdelijk de bestandsnaam.
+$('make-pdf').addEventListener('click', () => window.print());
+let oldTitle = '';
+window.addEventListener('beforeprint', () => {
+  oldTitle = document.title;
+  const name = [song.title, song.artist].map(s => s.trim()).filter(Boolean).join(' - ');
+  document.title = name ? `Slagpatroon - ${name}` : 'Slagpatroon';
+});
+window.addEventListener('afterprint', () => { if (oldTitle) document.title = oldTitle; });
 
 function setZoom(z) {
   $('sheet').style.setProperty('--zoom', z);
