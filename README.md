@@ -6,13 +6,16 @@ Werkt in Safari op iPhone en in Chrome op de computer.
 
 ## Stand van de bouw
 
-- [x] Stap 1: instellingen, songvorm en lege grids (A4 staand, volgens `Instructies-slagpatroon-songvorm`)
-- [ ] Stap 2: vakjes corrigeren, akkoorden, ongedaan maken, pdf
-- [ ] Stap 3: metronoom en opnemen
-- [ ] Stap 4: slagen herkennen en testopnames
-- [ ] Stap 5: accent en gedempte slag
-- [ ] Stap 6: richting (experimenteel) en herhalingen samenvoegen
-- [ ] Stap 7: afronding
+Zie `PLAN.md` voor details, keuzes en de resterende stappen.
+
+- [x] Stap 1: instellingen, song form en blad (A4 staand, volgens `Instructies-slagpatroon-songvorm`)
+- [ ] Stap 2: paginering (nieuwe A4-pagina alleen als de vorige vol is; grids nooit gesplitst)
+- [ ] Stap 3: corrigeren, akkoorden, ongedaan maken, pdf
+- [ ] Stap 4: metronoom en opnemen
+- [ ] Stap 5: slagen herkennen en automatische tests
+- [ ] Stap 6: accent en gedempte slag
+- [ ] Stap 7: richting (experimenteel) en herhalingen samenvoegen
+- [ ] Stap 8: afronding
 
 ## Gebruik
 

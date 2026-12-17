@@ -1,0 +1,224 @@
+# PLAN – Slagpatroon-app
+
+Stand: 17 december 2026. Stap 1 is af en door de gebruiker getest en goedgekeurd. Stap 2 is nog niet begonnen.
+
+Dit document is bedoeld om in een nieuwe sessie zonder voorkennis direct verder te kunnen.
+
+## 1. Doel van de app
+
+Een statische webapp die via de microfoon hoort welk slagpatroon iemand op gitaar speelt en dat invult in een grid (slagpatroon-blad, A4 staand). Er is geen server en geen login. Audio wordt nergens opgeslagen of verstuurd.
+
+- **Doelapparaten:** Safari op iPhone en Chrome op een computer.
+- **Live:** https://76h5458v29-droid.github.io/Slagpatroon/
+- **Repository:** `76h5458v29-droid/Slagpatroon` (openbaar).
+
+### Werkafspraken met de gebruiker
+
+- **Taal van app en blad:** Engels.
+- **Taal van communicatie en documentatie (README, PLAN, INSTRUCTIES):** Nederlands. Spreek de gebruiker aan met "je".
+- **Stijl:** kort, zakelijk, weinig vragen.
+- **Werkwijze:** bouwen in kleine stappen; na elke stap test de gebruiker. Begin pas aan de volgende stap na akkoord.
+- **Branches:** ontwikkelen op `claude/elegant-hamilton-q9df9o`. Daarna dezelfde commit ook naar `main` pushen; de gebruiker heeft dat toegestaan:
+
+  ```bash
+  git push origin claude/elegant-hamilton-q9df9o:main
+  ```
+
+- **Publiceren:** GitHub Pages via GitHub Actions (`.github/workflows/pages.yml`) bij elke push naar `main`. In de repo staat Settings → Pages → Source op "GitHub Actions". De workflow kopieert alleen `index.html`, `template.html`, `css/` en `js/` naar de site.
+- **Leidend voor de opmaak:** `Instructies-slagpatroon-songvorm/INSTRUCTIES.md` plus de voorbeelden in die map. Wijzigt de opmaak, werk dan INSTRUCTIES.md bij en maak de templates en voorbeelden opnieuw (zie §6).
+- **Lettertype:** Tahoma, met Verdana en sans-serif als reserve. iOS heeft geen Tahoma, dus breedtes worden in Verdana geschat.
+- **Ontwikkelaanpak:** geen build-stap en geen externe libraries. ES-modules in de browser.
+
+## 2. Wat in stap 1 is gedaan
+
+### Invoer (Settings)
+
+- **Velden:** Title, Artist, Time signature (4/4, 3/4, 6/8), Resolution (8th / 16th notes), Tempo (BPM, standaard 100), Feel (– / straight / shuffle / swing) en Capo.
+- **Wissen bij wisselen:** wisselen van maatsoort of resolutie wist de ingevulde vakjes en akkoorden, na een bevestiging.
+- **Opslag:** alles wordt automatisch bewaard in `localStorage`. Sleutels: `slagpatroon.song.v1` en `slagpatroon.zoom`.
+- **Zoom:** 100–300%. Op een smal scherm is 200% de standaard; het blad scrollt dan horizontaal.
+
+### Song form
+
+- **Kolommen:** Part, Bars, Repeats en de knoppen ↑ ↓ ✕.
+- **Part:** dropdown met Intro, Verse, Pre-chorus, Chorus, Bridge en "Custom…". Custom… opent een invulveld van maximaal 20 tekens.
+- **Repeats:** hoe vaak het part achter elkaar gespeeld wordt. Bij 2 of meer: ‖: links van de eerste regel, :‖ rechts van de laatste regel en "N x" boven het rechter teken.
+- **Add part:** een pop-up met de vaste namen, een eigen naam, en onder het kopje **Repeat of** de parts die al in het nummer staan.
+  - Een "Repeat of" (↻ in de lijst) krijgt geen grid. Bars ligt vast (gelijk aan het origineel).
+- **Volgorde:** een "Repeat of" kan nooit boven zijn origineel komen; ↑ en ↓ zijn dan uitgeschakeld.
+- **Verwijderen:** wie een origineel verwijdert, verwijdert ook de herhalingen ervan, na een bevestiging.
+- **Nummering:** meerdere originelen met dezelfde naam heten Verse 1, Verse 2, in de lijst én op het blad.
+- **Smalle schermen (≤ 520 px):** elk part op één regel. Bars en Repeats zijn 46 px, de knoppen 30 px. Lettergrootte in velden 16 px, anders zoomt iOS in.
+
+### Blad (weergave en afdruk)
+
+Het blad is A4 staand: 197 mm bruikbare breedte en marges van 10 / 6,5 / 7 / 6,5 mm. Elk blok (kop, grid-regel, naamregel) is een eigen SVG in mm.
+
+- **Kop, drie regels:**
+  - titel (vet) of puntjes, met rechts **BPM:**;
+  - artiest of puntjes, met rechts **Capo:**;
+  - de vakjes ☐ straight ☐ shuffle / swing, zonder label "Feel:".
+- **Grid per part, max. 4 maten per regel:** langere parts lopen door op volgende regels. Van boven naar beneden: akkoordrij, tellenrij en lege rij, direct op elkaar.
+- **Vakjes:** 8e 5,57 × 5,57 mm; 16e 2,785 × 5,57 mm.
+  - Lijnen zijn ¼ pt, met een maatstreep van 1 pt vóór elke tel 1.
+  - Vakjes op de tel zijn lichtgrijs (#E6E6E6) en het telcijfer is vet.
+- **Telling:**
+  - 4/4: `1 & 2 & …` of `1 e & e …`;
+  - 3/4: tot en met 3;
+  - 6/8: `1 & a 2 & a` of `1 e & e a e 2 e & e a e`.
+- **Pijltjes ↓↑ (om en om) en gebalkte noten:** alleen boven de eerste maat van het eerste grid. Ze zijn opgemeten in de oorspronkelijke voorbeeld-pdf's en nagetekend.
+- **Maatsoort:** alleen bij het eerste grid, in vette schreef-cijfers. Dat zijn contouren uit DejaVu Serif Bold in `js/glyphs.js`, zodat ze op elk apparaat gelijk zijn.
+- **Deelnaam (keuze, door de gebruiker goedgekeurd):**
+  - De naam (8 pt) staat op een lijntje (0,5 pt) in de linkerkolom L = 12 mm.
+  - Het lijntje ligt op de hoogte van de bovenkant van de akkoordrij en sluit aan op de bovenste lijn van het grid, alsof die naar links doorloopt.
+  - De naam staat dus boven de akkoordrij. Een lange naam loopt naar rechts door boven de akkoordvakjes.
+  - Uitzondering: bij het eerste grid (met pijltjes en noten) krimpt de naam zo nodig horizontaal tot hij in L past. Dat gebeurt met `textLength` + `lengthAdjust="spacingAndGlyphs"`, met de breedte geschat via `js/verdana.js`.
+- **Ruimte tussen de grids (keuze):** 5 mm. Dat is groter dan de 3,5 mm uit de oorspronkelijke instructies, omdat de deelnaam in die ruimte staat.
+- **"Repeat of" op het blad:**
+  - De naamregel ziet eruit als de bovenkant van een grid: naam op het lijntje, daaronder één rij ruimte.
+  - Bij meer keer staat "N x" achter de naam.
+  - Losse herhalingen van hetzelfde part direct na elkaar worden samengevoegd tot één regel met het totaal, bijv. "Chorus 2 x".
+- **Herhalingstekens:** ‖: en :‖ zijn elkaars spiegelbeeld (dikke streep 0,38 mm, dunne 0,17 mm, 2 puntjes). Afstanden vanaf de gridrand: puntjes 2,03, dun 2,71, dik 3,32 mm.
+  - "N x" staat boven :‖. Past het niet binnen 197 mm, dan lijnt het rechts uit op de paginarand en wordt het zo nodig kleiner, tot 6 pt.
+- **Ingevulde vakjes (lege rij):** ↓ ↑, x (gedempt), > (accent) en een oranje stippelrand voor onzeker. Die weergave is al gebouwd, maar wordt nog nergens gevuld.
+- **Afdrukken:** de print-CSS zet `@page` A4 staand en `break-inside: avoid` per blok. Er is nog geen knop "Pdf maken" en geen bewuste paginering; zie stap 2.
+
+### Templates en voorbeeld
+
+- **`template.html`** maakt met de app zelf een lege template of het voorbeeld:
+  - `template.html?ts=4-4&res=8`: lege template, 8 grids van 4 maten. Grid 1–4 heten Intro, Verse, Chorus en Bridge; 5–8 hebben een leeg lijntje. Grid 1 heeft de maatsoort; grid 2–8 hebben ‖: :‖ en "... x". Ook `3-4`, `6-8` en `res=16` werken.
+  - `template.html?ts=4-4&res=8&example=1`: het voorbeeldnummer uit INSTRUCTIES.md.
+- **Bestanden in `Instructies-slagpatroon-songvorm/`:** de pdf's en png's zijn hiermee gemaakt (Verdana, 150 dpi), zodat ze gelijk zijn aan de app.
+- **`gen.js`:** de oude docx-generator. Hij is bijgewerkt maar niet meer de bron en draait hier niet: de hulpscripts notes.py en marks.py ontbreken.
+
+## 3. Bestanden (alle aangemaakt of gewijzigd in stap 1)
+
+| Bestand | Inhoud |
+| --- | --- |
+| `index.html` | App: Settings, Song form, pop-up Add part, zoom, blad (`#sheet`). Versielabel in de topbalk (nu `step 1e`). |
+| `template.html` | Printbare lege template of voorbeeld (zie §2). |
+| `css/app.css` | Opmaak app, smalle schermen, print-CSS (`@page`), template-pagina (`body.tpl`). |
+| `js/app.js` | UI-logica: Settings, Song form, Add part, opslag, zoom, tekenen van het blad. |
+| `js/model.js` | Datamodel en pure functies (ook bruikbaar in Node). `normalizeSong`, `cellsPerBar`, `countLabels`, `beamGroupSize`, `habitDir`, `partLabel`, `canMove`/`orderValid`, `layoutBlocks` (blokken voor het blad), `playOrder` (speelvolgorde voor de opname), `PART_NAMES`, `CUSTOM_NAME_MAX = 20`, `BARS_PER_ROW = 4`. |
+| `js/render.js` | Tekent het blad als SVG in mm: `renderSheet(song, {blankHead})`, `renderTemplate(ts, res)`, `fillCellSvg`. Constanten bovenaan: `PAGE_W = 197`, `L = 12`, `S = 5.57`, `GAP = 5.0`, `TOP_EXTRA = 7.3`, `REP`. |
+| `js/glyphs.js` | Contouren van de maatsoortcijfers 2, 3, 4, 6 en 8. |
+| `js/verdana.js` | Breedtetabel Verdana (tekens 32–255) en `verdanaWidth(text, sizeMm)`. |
+| `.github/workflows/pages.yml` | Publicatie naar GitHub Pages. |
+| `README.md` | Gebruik, publiceren en bijwerken (Nederlands). |
+| `Instructies-slagpatroon-songvorm/INSTRUCTIES.md` | Opmaakregels (leidend), bijgewerkt in stap 1. |
+| `Instructies-slagpatroon-songvorm/*.pdf, *.png` | Lege templates (4/4 8e en 16e) en voorbeeld (8e en 16e), gemaakt met `template.html`. |
+| `Instructies-slagpatroon-songvorm/gen.js` | Oude generator; alleen ter referentie. |
+| `PLAN.md` | Dit document. |
+
+### Datamodel (`localStorage` `slagpatroon.song.v1`)
+
+```js
+{
+  title, artist, ts: '4/4'|'3/4'|'6/8', res: 8|16, bpm, feel: ''|'straight'|'shuffle', capo,
+  parts: [{ id, name, bars, times, repeatOf: null | idVanOrigineel }],
+  cells:  { [partId]: [{ d: null|'down'|'up'|'mute', a: bool /*accent*/, u: bool /*onzeker*/ }, …] }, // per vakje
+  chords: { [partId]: ['', 'Am', …] } // per vakje
+}
+```
+
+- Cellen en akkoorden bestaan alleen voor originele parts. Een "Repeat of" gebruikt die van zijn origineel.
+- `normalizeSong` herstelt lengtes en vult naam en maten van herhalingen in vanuit het origineel.
+
+## 4. Testen en controleren (hoe het in stap 1 ging)
+
+1. Start een lokale server in de repo-map:
+
+   ```bash
+   python3 -m http.server 8123
+   ```
+
+2. Gebruik Playwright (voorgeïnstalleerd; `require('playwright')` met `NODE_PATH=$(npm root -g)`):
+   - zet een testnummer in `localStorage`;
+   - maak `page.pdf({ preferCSSPageSize: true })`;
+   - maak screenshots op 390 px breed (iPhone) en op een computerbreedte.
+3. Zet de pdf om naar png met `pdftoppm` en bekijk die.
+4. Controleer op 390 px dat `scrollWidth` gelijk is aan `clientWidth` (niets afgekapt).
+5. Templates en voorbeelden opnieuw maken: render `template.html` met Playwright naar pdf en daarna met `pdftoppm -r 150` naar png. Installeer eerst Verdana lokaal, anders komt er een andere letter in de bestanden:
+   - haal `verdan32.exe` op van sourceforge corefonts;
+   - pak die uit met `cabextract`;
+   - zet de bestanden in `~/.fonts` en voer `fc-cache` uit.
+6. Na een push naar `main`: controleer dat de Pages-run gelukt is.
+
+   ```bash
+   gh api "repos/76h5458v29-droid/Slagpatroon/actions/runs?per_page=1"
+   ```
+
+   De site zelf is vanuit de sandbox niet bereikbaar (proxy).
+
+## 5. Resterende stappen
+
+Werk per stap. Na elke stap: README en versielabel bijwerken, pushen naar de branch en `main`, en de gebruiker laten testen. Wacht op akkoord voor de volgende stap.
+
+### Stap 2 – Paginering
+
+**Doel:** het blad in nette A4-pagina's verdelen, op het scherm en in de afdruk.
+
+- Een nieuwe A4-pagina begint alleen als de huidige pagina vol is. Geen lege halve pagina's en geen geforceerde pagina per part.
+- Een grid wordt nooit over twee pagina's gesplitst. Een grid-blok (akkoordrij + tellenrij + lege rij, met pijltjes en noten bij het eerste grid) staat altijd heel op één pagina. Een naamregel blijft bij elkaar.
+- Uitgangspunt is een vaste maat, zonder verkleinen om op één pagina te passen. Bruikbare hoogte A4: 297 − 10 − 7 = 280 mm. Kop alleen op pagina 1.
+- **Aanpak:** bereken de hoogte van elk blok in mm. De SVG-viewBox-hoogtes staan in `render.js` (kop, grid-regel met of zonder `TOP_EXTRA`, naamregel). Verdeel de blokken zelf over pagina's en render per pagina een container van 197 × 280 mm, met `break-after: page` in de print-CSS. Vertrouw niet alleen op `break-inside: avoid`: Safari op iOS respecteert dat niet altijd.
+- **Op het scherm:** pagina's zichtbaar als A4-vellen onder elkaar, met een dunne rand of schaduw. Daarbij hoort een paginanummer of scheiding, alleen op het scherm en niet in de afdruk, want een voettekst is bewust niet gewenst.
+- **Open punt om met de gebruiker af te stemmen als het speelt:** moet een part van meer dan 4 maten (meerdere regels) bij elkaar blijven, of mogen de regels van één part over twee pagina's verdeeld worden? Voorstel: de regels mogen verdeeld worden, maar een regel zelf nooit.
+- **Testen:**
+  - een lang nummer (meer dan 1 pagina) in 8e en 16e;
+  - controleren dat er geen blok over een paginagrens loopt (Playwright-pdf, `pdfinfo` voor het aantal pagina's, png's bekijken);
+  - template en voorbeeld blijven één pagina.
+
+### Stap 3 – Corrigeren, akkoorden, ongedaan maken, pdf
+
+- **Vakje in de lege rij aantikken:** wisselt ↓ → ↑ → x → leeg. Klikvlakken staan al in de SVG: `rect.hit-fill[data-part][data-i]`.
+- **Lang indrukken (ca. 500 ms):** zet of haalt een accent (>). Een accent kan alleen bij een gevuld vakje.
+- **Akkoordvakje aantikken (`rect.hit-chord`):** opent een invoerveld voor de akkoordnaam (10 pt vet in het vakje van de tel waarop het akkoord begint). Leeg maken verwijdert het akkoord.
+- **Knop Undo (Ongedaan maken):** geschiedenis van meerdere stappen voor vakjes, akkoorden en accenten, eventueel ook voor wijzigingen in Song form.
+- **Knop "Pdf maken" (Engels label, bijv. "Make PDF"):** roept `window.print()` aan. A4 staand met de paginering uit stap 2. Op de iPhone gaat dat via Delen → Afdrukken → pdf.
+- **Aandachtspunt:** de vakjes zijn op de iPhone klein; 16e is 2,8 mm breed. Zorg dat aantikken bij zoom 200–300% goed werkt en dat scrollen niet als tik telt.
+- Bewaar alles in het bestaande datamodel (`cells`, `chords`).
+
+### Stap 4 – Metronoom en opnemen
+
+- Gebruik `getUserMedia` met `echoCancellation`, `noiseSuppression` en `autoGainControl` op false. Opname via AudioWorklet in dezelfde AudioContext als de klik, voor sample-nauwkeurige timing.
+- **Na Start:** 1 maat voortellen met een klik, daarna meeklikken op het tempo.
+- **Tijdens het spelen:** toon het lopende part, de maat en de tel. Gebruik `playOrder()` uit `model.js`; die houdt rekening met Repeats en Repeat of.
+- **Advies in de app:** gebruik een (bekabelde) koptelefoon, zodat de klik niet in de opname komt. Filter de klik ook zo goed mogelijk weg (bekende kliktijden, kort en hoog toonhoogtebereik).
+- **Kalibratie van de vertraging** van koptelefoon en microfoon: 2 maten op de klik aanslaan. Bluetooth vertraagt 150–250 ms.
+- Audio wordt nergens opgeslagen of verstuurd; na de analyse wordt die weggegooid.
+
+### Stap 5 – Slagen herkennen en automatische tests
+
+- **Onset detection:** spectral flux (STFT, stapgrootte ca. 2,7 ms) met een adaptieve drempel en piekdetectie. Zet elke aanslag op het dichtstbijzijnde vakje (8e of 16e). Ligt een aanslag ver tussen twee vakjes, dan is het vakje onzeker (`u: true`).
+- **Testopnames met gegenereerd geluid:** bekende patronen op een vast tempo (gitaarslag uit 6 snaren, gedempte slagen, accenten, ruis, wat klik-lekkage).
+  - Patronen: 4/4 8e en 16e, 3/4 en 6/8, op 80, 100 en 140 BPM.
+  - Laat de app ze herkennen en toon de score per categorie ("x van y vakjes goed").
+- Maak een Node-testscript en een testpagina in de app. Draai de tests ook in GitHub Actions vóór het publiceren.
+- Houd de herkenning in pure functies, zodat dezelfde code in de browser en in Node draait.
+
+### Stap 6 – Accent en gedempte slag
+
+- **Accent:** een slag die duidelijk harder is dan de slagen eromheen. Begin met ongeveer +4 dB ten opzichte van het gemiddelde van de buren en stel dat af met de tests.
+- **Gedempt (x):** een korte, percussieve aanslag met weinig toon en snelle uitsterving. Kenmerken: verhouding tussen de energie na ca. 40 ms en de aanzet, en hoe ruisachtig het spectrum is.
+- Breid de tests uit.
+
+### Stap 7 – Richting (experimenteel) en herhalingen samenvoegen
+
+- **Richting uit het geluid:** bij een neerslag klinken de lage snaren net eerder dan de hoge, bij een opslag andersom. Vergelijk het inzetmoment in een lage band (80–300 Hz) met dat in een hoge band (1,5–5 kHz).
+- **Bij twijfel:** gebruik de gewoonte (`habitDir`: om en om per vakje, neer op het eerste vakje van de maat, zoals de pijltjes in de template) en markeer het vakje als onzeker.
+- **Herhalingen samenvoegen:** de gebruiker speelt alle herhalingen. Per vakje telt de meerderheid over de herhalingen (Repeats en Repeat of); vakjes die per herhaling verschillen worden onzeker.
+
+### Stap 8 – Afronding
+
+- Maak de README af: hoe je de app gebruikt en hoe je hem bijwerkt.
+- Verwerk de laatste feedback van de gebruiker.
+- Ruim op en controleer op iPhone (Safari) en Chrome.
+
+## 6. Als de opmaak verandert
+
+1. Pas `js/render.js` (en zo nodig `js/model.js`) aan.
+2. Werk `Instructies-slagpatroon-songvorm/INSTRUCTIES.md` bij.
+3. Maak de templates en voorbeelden opnieuw met `template.html` (zie §4, met Verdana geïnstalleerd).
+4. Pas de kopregel of het lijntje in `gen.js` mee aan, alleen ter referentie.
+5. Test op 390 px en op A4. Werk de README en het versielabel in `index.html` bij.
