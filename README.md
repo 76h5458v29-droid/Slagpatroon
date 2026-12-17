@@ -26,9 +26,9 @@ De app en het blad zijn in het Engels.
 3. Zet bij **Song form** de parts in de volgorde van het nummer:
    - **Part**: kies Intro, Verse, Pre-chorus, Chorus, Bridge of *Custom…* voor een eigen naam.
    - **Bars**: lengte van het part. Meer dan 4 bars loopt door op de volgende regel.
-   - **Repeats**: hoe vaak het part achter elkaar gespeeld wordt. Bij 2 of meer komen er herhalingstekens om het hele part, met het aantal (bijv. "3 x") boven het rechter teken.
-   - **Add part**: kies een vaste naam of eigen naam (max. 20 tekens) voor een nieuw part met een eigen grid. Onder **Repeat of** kies je een part dat al in het nummer staat: dat krijgt geen grid, alleen de naam op een lijntje (↻ in de lijst; Bars ligt vast). Bij Repeats 2 of meer, of bij losse herhalingen direct na elkaar, komt er één regel met het totaal, bijv. "Chorus 2 x".
-   - Meerdere verschillende parts met dezelfde naam worden genummerd: Verse 1, Verse 2 (in de lijst én op het blad).
+   - **Repeats**: hoe vaak het part achter elkaar gespeeld wordt. Bij 2 of meer komen er herhalingstekens om het hele part, met het aantal (vet, zonder spatie, bijv. "3x") boven het rechter teken.
+   - **Add part**: kies een vaste naam of eigen naam (max. 20 tekens) voor een nieuw part met een eigen grid. Onder **Repeat of** kies je een part dat al in het nummer staat: dat krijgt geen grid, alleen de naam op een lijntje (↻ in de lijst; Bars ligt vast). Bij Repeats 2 of meer, of bij losse herhalingen direct na elkaar, komt er één regel met het totaal, bijv. "Chorus 2x". Voor een verse is er één knop **Verse**: een herhaling van het vorige verse.
+   - Nummering gaat automatisch (in de lijst én op het blad). Elk verse krijgt een volgnummer, ook een herhaling: Verse 1, Verse 2, Verse 3. Pre-chorus, Chorus, Bridge en andere namen krijgen pas een nummer als er een tweede variant (nieuw grid) komt: Chorus 1, Chorus 2. Een herhaling krijgt het nummer van de variant die herhaald wordt.
    - Met ↑ en ↓ verplaats je een part, met ✕ verwijder je het. Een herhaling kan niet boven zijn origineel komen.
 4. Lege templates en het voorbeeld om te printen: `template.html?ts=4-4&res=8` (ook `3-4`, `6-8`, `res=16`; met `&example=1` het voorbeeld), bijv. https://76h5458v29-droid.github.io/Slagpatroon/template.html?ts=4-4&res=8
 5. Het blad staat als A4-pagina's onder elkaar. Een nieuwe pagina begint pas als de vorige vol is; een grid-regel wordt nooit gesplitst en een deelnaam blijft bij zijn eerste regel. Het paginanummer staat alleen op het scherm, niet in de afdruk.

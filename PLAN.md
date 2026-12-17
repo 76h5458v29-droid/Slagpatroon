@@ -1,6 +1,6 @@
 # PLAN – Slagpatroon-app
 
-Stand: 17 december 2026. Stap 1 is af en goedgekeurd. Stap 2 (paginering) is gebouwd en getest; wacht op test en akkoord van de gebruiker. Stap 3 is nog niet begonnen.
+Stand: 17 december 2026. Stap 1 is af en goedgekeurd. Stap 2 (paginering) en de wijziging nummering van delen / 2x (§2b) zijn gebouwd en getest; wachten op test en akkoord van de gebruiker. Stap 3 is nog niet begonnen.
 
 Dit document is bedoeld om in een nieuwe sessie zonder voorkennis direct verder te kunnen.
 
@@ -42,12 +42,13 @@ Een statische webapp die via de microfoon hoort welk slagpatroon iemand op gitaa
 
 - **Kolommen:** Part, Bars, Repeats en de knoppen ↑ ↓ ✕.
 - **Part:** dropdown met Intro, Verse, Pre-chorus, Chorus, Bridge en "Custom…". Custom… opent een invulveld van maximaal 20 tekens.
-- **Repeats:** hoe vaak het part achter elkaar gespeeld wordt. Bij 2 of meer: ‖: links van de eerste regel, :‖ rechts van de laatste regel en "N x" boven het rechter teken.
+- **Repeats:** hoe vaak het part achter elkaar gespeeld wordt. Bij 2 of meer: ‖: links van de eerste regel, :‖ rechts van de laatste regel en "Nx" (vet) boven het rechter teken.
 - **Add part:** een pop-up met de vaste namen, een eigen naam, en onder het kopje **Repeat of** de parts die al in het nummer staan.
   - Een "Repeat of" (↻ in de lijst) krijgt geen grid. Bars ligt vast (gelijk aan het origineel).
-- **Volgorde:** een "Repeat of" kan nooit boven zijn origineel komen; ↑ en ↓ zijn dan uitgeschakeld.
+  - Voor verses staat er één knop "Verse": een herhaling van het vorige verse.
+- **Volgorde:** een "Repeat of" kan nooit boven zijn origineel komen (een verse-herhaling: nooit boven het eerste verse met grid); ↑ en ↓ zijn dan uitgeschakeld.
 - **Verwijderen:** wie een origineel verwijdert, verwijdert ook de herhalingen ervan, na een bevestiging.
-- **Nummering:** meerdere originelen met dezelfde naam heten Verse 1, Verse 2, in de lijst én op het blad.
+- **Nummering:** zie §2b.
 - **Smalle schermen (≤ 520 px):** elk part op één regel. Bars en Repeats zijn 46 px, de knoppen 30 px. Lettergrootte in velden 16 px, anders zoomt iOS in.
 
 ### Blad (weergave en afdruk)
@@ -76,10 +77,10 @@ Het blad is A4 staand: 197 mm bruikbare breedte en marges van 10 / 6,5 / 7 / 6,5
 - **Ruimte tussen de grids (keuze):** 5 mm. Dat is groter dan de 3,5 mm uit de oorspronkelijke instructies, omdat de deelnaam in die ruimte staat.
 - **"Repeat of" op het blad:**
   - De naamregel ziet eruit als de bovenkant van een grid: naam op het lijntje, daaronder één rij ruimte.
-  - Bij meer keer staat "N x" achter de naam.
-  - Losse herhalingen van hetzelfde part direct na elkaar worden samengevoegd tot één regel met het totaal, bijv. "Chorus 2 x".
+  - Bij meer keer staat "Nx" (vet) achter de naam.
+  - Losse herhalingen van hetzelfde part direct na elkaar worden samengevoegd tot één regel met het totaal, bijv. "Chorus 2x". Verses worden niet samengevoegd.
 - **Herhalingstekens:** ‖: en :‖ zijn elkaars spiegelbeeld (dikke streep 0,38 mm, dunne 0,17 mm, 2 puntjes). Afstanden vanaf de gridrand: puntjes 2,03, dun 2,71, dik 3,32 mm.
-  - "N x" staat boven :‖. Past het niet binnen 197 mm, dan lijnt het rechts uit op de paginarand en wordt het zo nodig kleiner, tot 6 pt.
+  - "Nx" (vet) staat boven :‖. Breedte vet geschat als Verdana × 1,1 (`BOLD_W`). Past het niet binnen 197 mm, dan lijnt het rechts uit op de paginarand en wordt het zo nodig kleiner, tot 6 pt.
 - **Ingevulde vakjes (lege rij):** ↓ ↑, x (gedempt), > (accent) en een oranje stippelrand voor onzeker. Die weergave is al gebouwd, maar wordt nog nergens gevuld.
 - **Afdrukken:** de print-CSS zet `@page` A4 staand. Paginering: zie §2a. Er is nog geen knop "Pdf maken" (stap 3).
 
@@ -93,12 +94,20 @@ Het blad is A4 staand: 197 mm bruikbare breedte en marges van 10 / 6,5 / 7 / 6,5
 - **Afdruk:** `.page` 197 mm breed zonder vaste hoogte; `break-after: page` op elke pagina behalve `.page-last`. Niet afhankelijk van `break-inside: avoid` (blijft als extra).
 - **Template:** `template.html` gebruikt dezelfde pagina-opmaak (vel 210 mm, geen schaduw en geen paginanummer). Template en voorbeeld blijven 1 pagina; de bestanden in `Instructies-slagpatroon-songvorm/` zijn niet opnieuw gemaakt, want de opmaak binnen de pagina is ongewijzigd.
 - **Getest (Playwright, pdfinfo, png's):** lang nummer 4/4 in 8e en 16e → 2 pagina's, part over twee pagina's verdeeld, geen blok over de grens; randgeval 3/4 16e met 279,4 mm inhoud → 1 pagina, met één maat extra → 2; templates 4/4 8e/16e, 6/8 16e en voorbeelden → 1 pagina; 390 px: niets afgekapt.
-- Versielabel: `step 2`.
+- Versielabel: `step 2` (na §2b: `step 2b`).
+
+## 2b. Nummering van delen en 2x (na stap 2, op verzoek van de gebruiker)
+
+- **Herhalingsaantal:** altijd zonder spatie en vet, "2x", bij :‖ en achter de naam.
+- **Verse:** elk verse krijgt een volgnummer in de volgorde van het nummer, ook een herhaling (zonder grid). Een verse-herhaling is altijd een herhaling van het vorige verse met grid: `normalizeSong` koppelt `repeatOf` daaraan, ook na verplaatsen. Een nieuw verse-grid krijgt het volgende nummer.
+- **Andere namen (Pre-chorus, Chorus, Bridge, Intro, eigen namen):** pas nummeren als er meer varianten (originelen met grid) met dezelfde naam zijn; een herhaling krijgt het nummer van zijn variant.
+- **Code:** `partLabel` en `isVerse` in `model.js`; `orderValid` (verse-herhaling hoeft alleen een verse-grid boven zich te hebben); `layoutBlocks` voegt verses niet samen; in `app.js` toont de lijst bij een herhaling zijn eigen label en heeft Add part één knop "Verse".
+- Templates en voorbeelden in `Instructies-slagpatroon-songvorm/` opnieuw gemaakt (Verdana). Voorbeeld: Intro, Verse 1 2x, Chorus, Verse 2, Chorus, Bridge, Chorus 2x.
 
 ### Templates en voorbeeld
 
 - **`template.html`** maakt met de app zelf een lege template of het voorbeeld:
-  - `template.html?ts=4-4&res=8`: lege template, 8 grids van 4 maten. Grid 1–4 heten Intro, Verse, Chorus en Bridge; 5–8 hebben een leeg lijntje. Grid 1 heeft de maatsoort; grid 2–8 hebben ‖: :‖ en "... x". Ook `3-4`, `6-8` en `res=16` werken.
+  - `template.html?ts=4-4&res=8`: lege template, 8 grids van 4 maten. Grid 1–4 heten Intro, Verse, Chorus en Bridge; 5–8 hebben een leeg lijntje. Grid 1 heeft de maatsoort; grid 2–8 hebben ‖: :‖ en "...x" (vet). Het voorgedrukte "Verse" blijft zonder nummer (in te vullen). Ook `3-4`, `6-8` en `res=16` werken.
   - `template.html?ts=4-4&res=8&example=1`: het voorbeeldnummer uit INSTRUCTIES.md.
 - **Bestanden in `Instructies-slagpatroon-songvorm/`:** de pdf's en png's zijn hiermee gemaakt (Verdana, 150 dpi), zodat ze gelijk zijn aan de app.
 - **`gen.js`:** de oude docx-generator. Hij is bijgewerkt maar niet meer de bron en draait hier niet: de hulpscripts notes.py en marks.py ontbreken.
@@ -107,7 +116,7 @@ Het blad is A4 staand: 197 mm bruikbare breedte en marges van 10 / 6,5 / 7 / 6,5
 
 | Bestand | Inhoud |
 | --- | --- |
-| `index.html` | App: Settings, Song form, pop-up Add part, zoom, blad (`#sheet`). Versielabel in de topbalk (nu `step 2`). |
+| `index.html` | App: Settings, Song form, pop-up Add part, zoom, blad (`#sheet`). Versielabel in de topbalk (nu `step 2b`). |
 | `template.html` | Printbare lege template of voorbeeld (zie §2). |
 | `css/app.css` | Opmaak app, smalle schermen, print-CSS (`@page`), template-pagina (`body.tpl`). |
 | `js/app.js` | UI-logica: Settings, Song form, Add part, opslag, zoom, tekenen van het blad. |

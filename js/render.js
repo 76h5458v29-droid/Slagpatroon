@@ -22,6 +22,7 @@ const GAP = 5.0;             // ruimte tussen blokken (de deelnaam staat erin)
 const THIN = 0.25 * PT;      // ¼ pt
 const BAR = 1 * PT;          // 1 pt
 const GREY = '#e6e6e6';
+const BOLD_W = 1.1;          // breedte vet t.o.v. regular (schatting)
 const FONT = 'Tahoma, Verdana, sans-serif';
 
 export const cellW = res => (res === 8 ? S : S / 2);
@@ -101,7 +102,7 @@ function renderName(blk) {
   const y = GAP;
   let b = label(blk.label, y, false);
   if (blk.times > 1) {
-    b += text(verdanaWidth(blk.label, NAME_FS) + 1.2, y - 0.95, `${blk.times} x`, NAME_FS);
+    b += text(verdanaWidth(blk.label, NAME_FS) + 1.2, y - 0.95, `${blk.times}x`, NAME_FS, { bold: true });
   }
   return svg(NAME_H, b, 'blk-name');
 }
@@ -222,12 +223,14 @@ function renderGrid(song, blk) {
     // aantal boven het teken; past het niet binnen de pagina, dan naar links
     // Past het niet binnen 197 mm, dan rechts uitlijnen op de paginarand en zo nodig
     // kleiner (tot 6 pt), zodat het hooguit 1 mm boven het laatste vakje uitsteekt.
-    const t = part.xText || `${part.times} x`;
+    // vet en zonder spatie: "2x"; vet is ca. 10% breder dan de Verdana-tabel
+    const t = part.xText || `${part.times}x`;
+    const wOf = size => verdanaWidth(t, size) * BOLD_W;
     let fs = NAME_FS;
     const room = PAGE_W - xE + 1.0;
-    if (verdanaWidth(t, fs) > room) fs = Math.max(6 * PT, fs * room / verdanaWidth(t, fs));
-    const right = Math.min(xE + (REP.dot + REP.thick) / 2 + verdanaWidth(t, fs) / 2, PAGE_W);
-    fg += text(right, yT - 0.97, t, fs, { anchor: 'end' });
+    if (wOf(fs) > room) fs = Math.max(6 * PT, fs * room / wOf(fs));
+    const right = Math.min(xE + (REP.dot + REP.thick) / 2 + wOf(fs) / 2, PAGE_W);
+    fg += text(right, yT - 0.97, t, fs, { anchor: 'end', bold: true });
   }
 
   return svg(gridH(blk.firstGrid),
@@ -264,7 +267,7 @@ export function renderTemplate(ts, res) {
   const names = ['Intro', 'Verse', 'Chorus', 'Bridge', '', '', '', ''];
   const blocks = names.map((name, n) => ({
     type: 'grid', label: name, partIndex: n, bars: [0, 1, 2, 3],
-    part: { id: 't' + n, name, times: 1, xText: n > 0 ? '... x' : '' },
+    part: { id: 't' + n, name, times: 1, xText: n > 0 ? '...x' : '' },
     firstRow: true, lastRow: true, firstGrid: n === 0,
   }));
   return blocksHtml(song, blocks, true);

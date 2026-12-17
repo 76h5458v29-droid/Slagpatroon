@@ -1,4 +1,4 @@
-# Instructies: slagpatroon-songvorm (versie 17 dec 2026, bijgewerkt: kop zonder Feel-label, herhalingen op één regel, deelnaam boven de akkoordrij, paginering)
+# Instructies: slagpatroon-songvorm (versie 17 dec 2026, bijgewerkt: kop zonder Feel-label, herhalingen op één regel, deelnaam boven de akkoordrij, paginering, nummering van delen en 2x)
 
 Deze versie vervangt alle eerdere instructies over de songvorm (de oude liggende "Songvorm" met 4 grids en de staande versie met puntjesregels boven elk grid). Bekijk eerst de voorbeelden in deze map; die zijn leidend als tekst en beeld ooit verschillen.
 
@@ -65,12 +65,16 @@ Er staat géén puntjesregel meer boven een grid.
 ### Links en rechts van het grid
 
 - **Deelnaam:** 8 pt, op een lijntje (0,5 pt) in de linkerkolom. Dat lijntje loopt op de hoogte van de bovenkant van de akkoordrij en sluit aan op de bovenste lijn van het grid, alsof die naar links doorloopt. De naam staat op het lijntje, dus boven de akkoordrij; een lange naam loopt naar rechts door boven de akkoordvakjes. Linkerkolom ca. 1,2 cm breed. Uitzondering: bij het eerste grid (pijltjes en noten boven maat 1) mag de naam niet over de noten lopen; daar krimpt hij zo nodig horizontaal tot hij in de linkerkolom past. Eigen namen hooguit 20 tekens.
-- Meerdere verschillende delen met dezelfde naam worden genummerd: Verse 1, Verse 2.
+- **Nummering van delen** (de app nummert automatisch):
+  - Een deel zonder grid is een herhaling: alleen de naam staat er, op een lijntje.
+  - **Verse:** elk verse krijgt een volgnummer in de volgorde van het nummer (Verse 1, Verse 2, Verse 3 ...), ook een herhaling. Een verse zonder grid is een herhaling van het vorige verse met grid. Een verse met een nieuw grid krijgt gewoon het volgende nummer.
+  - **Pre-chorus, Chorus, Bridge** (en Intro en eigen namen): zolang er één variant (grid) is, geen nummer; een herhaling heet dan gewoon "Chorus". Komt er een afwijkende variant (nieuw grid), dan pas nummeren: de eerste variant wordt "Chorus 1", de nieuwe "Chorus 2", enzovoort. Een herhaling krijgt het nummer van de variant die herhaald wordt.
+- **Herhalingsaantal:** altijd zonder spatie en vet: **2x** (niet "2 x"). Dat geldt bij het herhalingsteken en achter de naam van een deel, bijv. "Verse 2 **2x**".
 - **Maatsoort** (bijv. 4/4, groot en vet): alleen bij het eerste grid, links naast tellenrij en lege rij.
 - **Herhalingstekens**, alleen bij een deel dat herhaald wordt:
   - ‖: links naast tellenrij en lege rij van de eerste regel van het deel;
   - :‖ rechts van de laatste regel van het deel, het gespiegelde ‖: en even dicht tegen het grid (dikke + dunne streep + 2 puntjes);
-  - het aantal (bijv. `2 x`, 8 pt) boven het rechter herhalingsteken. Past het bij 4 maten niet binnen de breedte, dan schuift het naar links en wordt het zo nodig iets kleiner.
+  - het aantal (bijv. **2x**, 8 pt, vet) boven het rechter herhalingsteken. Past het bij 4 maten niet binnen de breedte, dan schuift het naar links en wordt het zo nodig iets kleiner.
 - Grids die niet herhaald worden: geen herhalingstekens en geen `x`.
 
 ## Pijltjes en getekende noten
@@ -88,7 +92,7 @@ Er staat géén puntjesregel meer boven een grid.
 
 - 8 grids van 4 maten.
 - Deelnamen voorgedrukt: Intro, Verse, Chorus, Bridge. Grid 5 tot en met 8 krijgen een leeg lijntje om de naam in te vullen.
-- Grid 2 tot en met 8 hebben ‖: en :‖ met `... x` om in te vullen; grid 1 heeft de maatsoort en geen herhalingstekens.
+- Grid 2 tot en met 8 hebben ‖: en :‖ met **...x** om in te vullen; grid 1 heeft de maatsoort en geen herhalingstekens.
 - Ruimte tussen de grids: ca. 0,5 cm (de deelnaam staat in die ruimte).
 
 ## Ingevuld nummer (de app, of Claude zet een foto om)
@@ -99,19 +103,19 @@ Zie `Slagpatroon-4-4-8e-voorbeeld`.
 - Een deel dat voor het eerst voorkomt krijgt een grid. Het grid heeft zoveel maten als het deel lang is (bijv. intro 2 maten) en staat links uitgelijnd.
 - Een deel dat al eerder voorkwam en hetzelfde is (bijv. de tweede Verse of Chorus) krijgt geen grid. Alleen de naam staat op een lijntje, met dezelfde tussenruimte als de grids, zodat het geheel even rustig oogt.
 - Zo'n naamregel ziet eruit als de bovenkant van een grid: naam op het lijntje, daaronder één rij ruimte.
-- Wordt zo'n herhaald deel meer keer achter elkaar gespeeld, dan staat er één naamregel met het aantal (8 pt) achter de naam, bijv. "Chorus 2 x". Ook losse herhalingen van hetzelfde deel direct na elkaar worden samengevoegd tot één regel met het totaal.
-- Herhalingstekens en het aantal alleen bij een deel dat herhaald wordt (in het voorbeeld alleen de Verse, `2 x`).
+- Wordt zo'n herhaald deel meer keer achter elkaar gespeeld, dan staat er één naamregel met het aantal (8 pt, vet) achter de naam, bijv. "Chorus **2x**". Ook losse herhalingen van hetzelfde deel direct na elkaar worden samengevoegd tot één regel met het totaal. Uitzondering: verses worden niet samengevoegd, want elk verse heeft een eigen nummer.
+- Herhalingstekens en het aantal alleen bij een deel dat herhaald wordt (in het voorbeeld alleen Verse 1, **2x**).
 - Geen lege grids aan het eind.
 
 Volgorde in het voorbeeld:
 
 1. **Intro:** grid van 2 maten, met maatsoort, pijltjes en noten boven maat 1.
-2. **Verse:** grid van 4 maten met ‖: :‖ en `2 x`.
+2. **Verse 1:** grid van 4 maten met ‖: :‖ en **2x**.
 3. **Chorus:** grid van 4 maten.
-4. **Verse:** alleen de naam.
-5. **Chorus:** alleen de naam.
+4. **Verse 2:** alleen de naam (herhaling van Verse 1).
+5. **Chorus:** alleen de naam (één variant, dus geen nummer).
 6. **Bridge:** grid van 4 maten.
-7. **Chorus 2 x:** één naamregel met het aantal.
+7. **Chorus 2x:** één naamregel met het aantal.
 
 ## Bewust niet
 

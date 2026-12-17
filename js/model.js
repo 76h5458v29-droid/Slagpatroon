@@ -104,6 +104,15 @@ export function normalizeSong(song) {
       if (!raw[j].repeat && sameName(raw[j].name, p.name)) { s.parts[i].repeatOf = s.parts[j].id; break; }
     }
   });
+  // Een verse zonder grid is een herhaling van het vórige verse (met grid).
+  s.parts.forEach((p, i) => {
+    if (!p.repeatOf) return;
+    const src = s.parts.find(q => q.id === p.repeatOf && !q.repeatOf);
+    if (!src || !isVerse(src.name)) return;
+    for (let j = i - 1; j >= 0; j--) {
+      if (!s.parts[j].repeatOf && isVerse(s.parts[j].name)) { p.repeatOf = s.parts[j].id; break; }
+    }
+  });
   // 'Repeat of': naam en maten komen van het originele part.
   for (const p of s.parts) {
     if (!p.repeatOf) continue;
@@ -126,6 +135,7 @@ export function normalizeSong(song) {
 }
 
 function sameName(a, b) { return a.trim().toLowerCase() === b.trim().toLowerCase(); }
+export const isVerse = name => sameName(String(name), 'Verse');
 
 // Part waarvan de vakjes gebruikt worden (bij 'Repeat of': het origineel).
 export function cellOwner(parts, i) {
@@ -136,18 +146,33 @@ export function cellOwner(parts, i) {
 export const PART_NAMES = ['Intro', 'Verse', 'Pre-chorus', 'Chorus', 'Bridge'];
 export const CUSTOM_NAME_MAX = 20;
 
-// Naam zoals getoond: meerdere originele parts met dezelfde naam worden genummerd
-// (Verse 1, Verse 2). Een 'Repeat of' krijgt de naam van zijn origineel.
+// Naam zoals getoond.
+// - Verse: elk verse krijgt een volgnummer in de volgorde van het nummer (Verse 1,
+//   Verse 2, ...), ook een herhaling (zonder grid).
+// - Andere namen: alleen nummeren als er meer varianten (originelen met grid) met
+//   dezelfde naam zijn (Chorus 1, Chorus 2). Een herhaling krijgt de naam en het
+//   nummer van de variant die herhaald wordt.
+const srcOf = (parts, p) => (p.repeatOf ? parts.find(q => q.id === p.repeatOf) || p : p);
 export function partLabel(parts, p) {
-  const src = p.repeatOf ? parts.find(q => q.id === p.repeatOf) || p : p;
-  const key = src.name.trim().toLowerCase();
-  const same = parts.filter(q => !q.repeatOf && q.name.trim().toLowerCase() === key);
+  const src = srcOf(parts, p);
+  if (isVerse(src.name)) {
+    const verses = parts.filter(q => isVerse(srcOf(parts, q).name));
+    return `${src.name} ${verses.indexOf(p) + 1}`;
+  }
+  const same = parts.filter(q => !q.repeatOf && sameName(q.name, src.name));
   return same.length > 1 ? `${src.name} ${same.indexOf(src) + 1}` : src.name;
 }
 
 // Volgorde geldig? Elke 'Repeat of' moet onder zijn origineel staan.
+// Een herhaling van een verse hoeft alleen een verse met grid boven zich te hebben
+// (normalizeSong koppelt hem aan het vorige verse).
 export function orderValid(parts) {
-  return parts.every((p, i) => !p.repeatOf || parts.findIndex(q => q.id === p.repeatOf) < i);
+  return parts.every((p, i) => {
+    if (!p.repeatOf) return true;
+    const src = parts.find(q => q.id === p.repeatOf);
+    if (src && isVerse(src.name)) return parts.slice(0, i).some(q => !q.repeatOf && isVerse(q.name));
+    return parts.findIndex(q => q.id === p.repeatOf) < i;
+  });
 }
 
 // Mag part i een plaats omhoog (dir -1) of omlaag (dir 1)?
@@ -176,7 +201,8 @@ export function layoutBlocks(song) {
     const label = partLabel(song.parts, part);
     if (part.repeatOf) {
       const prev = blocks[blocks.length - 1];
-      if (prev && prev.type === 'name' && prev.srcId === part.repeatOf) prev.times += part.times;
+      // verses niet samenvoegen: elk verse heeft een eigen nummer
+      if (prev && prev.type === 'name' && prev.srcId === part.repeatOf && !isVerse(part.name)) prev.times += part.times;
       else blocks.push({ type: 'name', srcId: part.repeatOf, label, times: part.times });
       return;
     }

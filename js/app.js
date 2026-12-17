@@ -1,5 +1,5 @@
 // Hoofdscript: instellingen, song form, opslag en weergave. UI-teksten in het Engels.
-import { defaultSong, normalizeSong, newId, PART_NAMES, CUSTOM_NAME_MAX, partLabel as labelOf, canMove } from './model.js';
+import { defaultSong, normalizeSong, newId, PART_NAMES, CUSTOM_NAME_MAX, partLabel as labelOf, canMove, isVerse } from './model.js';
 import { renderSheet } from './render.js';
 
 const STORE_KEY = 'slagpatroon.song.v1';
@@ -67,7 +67,7 @@ function drawParts() {
     const src = p.repeatOf ? song.parts.find(q => q.id === p.repeatOf) : null;
     const known = PART_NAMES.includes(p.name);
     const nameCell = src
-      ? `<div class="repeat-name"><span class="rep-icon" aria-hidden="true">↻</span> ${esc(partLabel(src))}</div>`
+      ? `<div class="repeat-name"><span class="rep-icon" aria-hidden="true">↻</span> ${esc(partLabel(p))}</div>`
       : `<select data-k="pick" aria-label="Part">
            ${PART_NAMES.map(n => `<option value="${n}"${n === p.name ? ' selected' : ''}>${n}</option>`).join('')}
            <option value="${CUSTOM}"${known ? '' : ' selected'}>Custom…</option>
@@ -152,9 +152,12 @@ $('add-custom-form').addEventListener('submit', e => {
 $('add-cancel').addEventListener('click', () => dlg.close());
 $('add-part').addEventListener('click', () => {
   $('add-custom').value = '';
+  // Verses: één knop 'Verse' (herhaling van het vorige verse, krijgt het volgende nummer).
   const originals = song.parts.filter(p => !p.repeatOf);
-  $('add-repeats').innerHTML = originals.map(p =>
-    `<button type="button" data-id="${p.id}"><span aria-hidden="true">↻</span> ${esc(partLabel(p))}</button>`).join('');
+  const verses = originals.filter(p => isVerse(p.name));
+  const choices = originals.filter(p => !isVerse(p.name) || p === verses[verses.length - 1]);
+  $('add-repeats').innerHTML = choices.map(p =>
+    `<button type="button" data-id="${p.id}"><span aria-hidden="true">↻</span> ${esc(isVerse(p.name) ? p.name : partLabel(p))}</button>`).join('');
   $('add-repeat-wrap').hidden = originals.length === 0;
   if (dlg.showModal) dlg.showModal(); else dlg.setAttribute('open', '');
 });
