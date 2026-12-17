@@ -395,7 +395,7 @@ const accBtns = attr => ACCIDENTALS.map(a => `<button type="button" class="acc" 
 $('chord-roots').innerHTML = letterBtns('data-root');
 $('chord-acc').innerHTML = accBtns('data-acc');
 $('chord-exts').innerHTML = CHORD_TYPES.map(t => `<button type="button" data-ext="${t}">${t || 'maj'}</button>`).join('');
-$('chord-basses').innerHTML = '<button type="button" data-bass="">none</button>' + letterBtns('data-bass');
+$('chord-basses').innerHTML = letterBtns('data-bass');   // geen basnoot is standaard
 $('chord-bass-acc').innerHTML = accBtns('data-bassacc');
 
 const pickString = p => chordString({ root: p.root ? p.root + p.acc : '', ext: p.ext, bass: p.bass ? p.bass + p.bassAcc : '' });
@@ -439,7 +439,7 @@ chordDlg.addEventListener('click', e => {
   if ('root' in d) pick.root = d.root;
   else if ('acc' in d) pick.acc = pick.acc === d.acc ? '' : d.acc;          // nog eens tikken = uit
   else if ('ext' in d) { pick.ext = d.ext; $('chord-ext-input').value = ''; }
-  else if ('bass' in d) { pick.bass = d.bass; if (!d.bass) pick.bassAcc = ''; }
+  else if ('bass' in d) { pick.bass = pick.bass === d.bass ? '' : d.bass; if (!pick.bass) pick.bassAcc = ''; }   // nog eens tikken = geen basnoot
   else if ('bassacc' in d) pick.bassAcc = pick.bassAcc === d.bassacc ? '' : d.bassacc;
   else return;
   drawPick();

@@ -88,7 +88,7 @@ Er staat géén puntjesregel meer boven een grid.
 
 - Opbouw: grondtoon + toevoeging + optionele bastoon (slash-akkoord), bijv. C, Cm, Cadd9, C/E, F♯m7♭5/A.
 - Grondtoon en bastoon: een toonletter C D E F G A B, eventueel met ♯ of ♭ (niet # en b).
-- Toevoegingen: geen (majeur), m, 7, maj7, m7, 6, m6, 9, add9, sus2, sus4, 7sus4, dim, dim7, aug, m7♭5, 5, 11, 13, of een eigen toevoeging.
+- Toevoegingen (knoppen): maj (majeur, geen teken achter de grondtoon), m, 7, maj7, m7, sus2, sus4, dim, aug, add9; andere (bijv. 6, 9, 7sus4, m7♭5) zelf typen.
 - Lettertype: Roboto Condensed Bold (Google Fonts), krappe letterafstand (−0,03 em), zodat akkoorden compact in het vakje passen. ♯ en ♭ komen uit Noto Music (Google Fonts), dat die tekens echt bevat (gecontroleerd).
 - Lettergrootte: grondtoon (met m bij mineur) 8,5 pt, zo gekozen dat 3 tekens (C♯m, G♯m) en Fmaj7 altijd in één 8e-vakje (0,56 cm) passen.
 - Plaats: gecentreerd in het vakje. Is het akkoord breder dan het vakje (geen ruimte meer links), dan begint het links in het vakje en wijkt het naar rechts uit.
@@ -99,7 +99,7 @@ Er staat géén puntjesregel meer boven een grid.
 - In de app: tik op een akkoordvakje; er opent een knoppenpaneel (geen dropdown), in stappen van boven naar beneden:
   1. Grondtoon: C D E F G A B. Daaronder, onder het kopje Accidentals, twee knoppen ♯ en ♭ (even groot als de toonknoppen); kies je er geen, dan blijft het de grondtoon zonder teken (nog eens tikken zet ♯/♭ uit).
   2. Soort: maj, m, 7, maj7, m7, sus2, sus4, dim, aug, add9, of zelf typen in het veld eronder (bijv. 6, 9, 7sus4, m7♭5).
-  3. Eventueel een basnoot: none of C D E F G A B, met daaronder weer Accidentals ♯ en ♭ (onder C en D).
+  3. Eventueel een basnoot: C D E F G A B (standaard geen; nog eens tikken zet hem uit), met daaronder weer Accidentals ♯ en ♭.
   4. Delete (wissen), Cancel of OK.
 
 ## Tekens in de onderste rij

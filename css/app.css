@@ -131,7 +131,6 @@ button:active { background: #e6e6e6; }
 .choices.notes button.acc .sharp { transform: translateY(-0.3em); }
 .choices.notes button.acc .flat { transform: translateY(-0.17em); }
 .choices.notes.row7 { grid-template-columns: repeat(7, 1fr); }
-.choices.notes.row8 { grid-template-columns: 1.7fr repeat(7, 1fr); }
 .dlg-btns { display: flex; gap: 8px; margin-top: 12px; }
 .dlg-btns button { flex: 1; }
 
@@ -188,4 +187,3 @@ body.tpl .sheet { width: 210mm; min-width: 0; padding: 0; }
 body.tpl .page { box-shadow: none; }
 body.tpl .page-no { display: none; }
 @media print { body.tpl .sheet { width: 197mm; } }
-.choices.accs.row8 button:first-child { grid-column: 2; }  /* ♯ onder C, ♭ onder D */
