@@ -37,24 +37,44 @@ main { padding: 12px; max-width: 1100px; margin: 0 auto; }
 .field label { display: block; font-size: 13px; color: #555; margin-bottom: 3px; }
 .field input, .field select { width: 100%; padding: 7px 8px; border: 1px solid #bbb; border-radius: 6px; background: #fff; }
 
-table.parts { width: 100%; border-collapse: collapse; }
-table.parts th { text-align: left; font-size: 13px; color: #555; font-weight: normal; padding: 2px 4px; }
-table.parts td { padding: 3px 4px; }
-table.parts input { width: 100%; padding: 6px; border: 1px solid #bbb; border-radius: 6px; }
-table.parts td.num { width: 70px; }
-table.parts td.chk { width: 1%; text-align: center; }
-table.parts td.chk input { width: 22px; height: 22px; }
-table.parts tr.is-repeat input[type=text] { font-style: italic; }
-table.parts input:disabled { background: #eee; color: #888; }
+.row .field { min-width: 0; }
+.field select { -webkit-appearance: none; appearance: none; padding-right: 26px;
+  background-image: linear-gradient(45deg, transparent 50%, #555 50%), linear-gradient(135deg, #555 50%, transparent 50%);
+  background-position: calc(100% - 14px) 52%, calc(100% - 9px) 52%; background-size: 5px 5px; background-repeat: no-repeat; }
+
+/* song form: per part een rij; op smalle schermen knoppen op een tweede regel */
+.parts-head, .part-row {
+  display: grid; grid-template-columns: minmax(0, 1fr) 64px 72px 120px; gap: 6px; align-items: start;
+}
+.parts-head { font-size: 13px; color: #555; padding: 0 2px 3px; }
+.part-row { padding: 5px 0; border-top: 1px solid #eee; }
+.part-row input, .part-row select {
+  width: 100%; padding: 7px 8px; border: 1px solid #bbb; border-radius: 6px; background-color: #fff; min-width: 0;
+}
+.part-row select { -webkit-appearance: none; appearance: none; padding-right: 26px;
+  background-image: linear-gradient(45deg, transparent 50%, #555 50%), linear-gradient(135deg, #555 50%, transparent 50%);
+  background-position: calc(100% - 14px) 52%, calc(100% - 9px) 52%; background-size: 5px 5px; background-repeat: no-repeat; }
+.part-row input[data-k=name] { margin-top: 5px; }
+.part-row input:disabled { background: #eee; color: #666; }
+.repeat-name { padding: 8px 2px; font-style: italic; overflow-wrap: anywhere; }
+.rep-icon { font-style: normal; font-weight: bold; color: var(--accent); }
+.c-btns { display: flex; gap: 4px; justify-content: flex-end; }
+.c-btns button { width: 36px; padding: 6px 0; }
+@media (max-width: 520px) {
+  .parts-head, .part-row { grid-template-columns: minmax(0, 1fr) 60px 72px; }
+  .parts-head span:last-child { display: none; }
+  .c-btns { grid-column: 1 / -1; }
+}
+
 dialog { border: 1px solid #999; border-radius: 10px; padding: 16px; width: min(92vw, 380px); font-family: var(--font); }
 dialog::backdrop { background: rgba(0,0,0,.35); }
 dialog h3 { margin: 0 0 10px; font-size: 17px; }
+dialog h4 { margin: 16px 0 8px; font-size: 14px; color: #444; }
 .choices { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.choices button { overflow-wrap: anywhere; }
 .custom { display: flex; gap: 8px; margin-top: 12px; }
 .custom input { flex: 1; min-width: 0; padding: 7px 8px; border: 1px solid #bbb; border-radius: 6px; }
-.cancel { margin-top: 12px; width: 100%; }
-table.parts td.btns { white-space: nowrap; width: 1%; }
-table.parts td.btns button { min-width: 34px; padding: 6px 0; }
+.cancel { margin-top: 14px; width: 100%; }
 
 button {
   padding: 8px 12px; border: 1px solid #999; border-radius: 6px; background: #fafafa; cursor: pointer;

@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="nl">
+<html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -10,21 +10,25 @@
 <body>
   <header class="topbar no-print">
     <span class="app-name">Slagpatroon</span>
-    <span class="version">stap 1b</span>
+    <span class="version">step 1c</span>
   </header>
 
   <main>
     <details id="settings" class="panel no-print" open>
-      <summary>Instellingen</summary>
+      <summary>Settings</summary>
 
       <div class="field">
-        <label for="title">Titel</label>
-        <input id="title" type="text" placeholder="Titel van het nummer" autocomplete="off">
+        <label for="title">Title</label>
+        <input id="title" type="text" placeholder="Song title" autocomplete="off">
+      </div>
+      <div class="field">
+        <label for="artist">Artist</label>
+        <input id="artist" type="text" placeholder="Artist" autocomplete="off">
       </div>
 
       <div class="row">
         <div class="field">
-          <label for="ts">Maatsoort</label>
+          <label for="ts">Time signature</label>
           <select id="ts">
             <option value="4/4">4/4</option>
             <option value="3/4">3/4</option>
@@ -32,50 +36,50 @@
           </select>
         </div>
         <div class="field">
-          <label for="res">Resolutie</label>
+          <label for="res">Resolution</label>
           <select id="res">
-            <option value="8">8e noten</option>
-            <option value="16">16e noten</option>
+            <option value="8">8th notes</option>
+            <option value="16">16th notes</option>
           </select>
         </div>
         <div class="field">
           <label for="bpm">Tempo (BPM)</label>
           <input id="bpm" type="number" inputmode="numeric" min="30" max="300" step="1">
         </div>
-      </div>
-      <div class="row">
         <div class="field">
           <label for="feel">Feel</label>
           <select id="feel">
-            <option value="">niet ingevuld</option>
-            <option value="recht">recht</option>
+            <option value="">–</option>
+            <option value="straight">straight</option>
             <option value="shuffle">shuffle / swing</option>
           </select>
         </div>
         <div class="field">
           <label for="capo">Capo</label>
-          <input id="capo" type="text" inputmode="numeric" placeholder="geen" autocomplete="off">
+          <input id="capo" type="text" inputmode="numeric" placeholder="–" autocomplete="off">
         </div>
       </div>
 
-      <h3>Songvorm</h3>
-      <table class="parts">
-        <thead><tr><th>Deel</th><th>Maten</th><th>Keer</th><th>Herhaling</th><th></th></tr></thead>
-        <tbody id="parts"></tbody>
-      </table>
-      <button id="add-part" type="button">Deel toevoegen</button>
-      <p class="hint">Keer = hoe vaak het deel achter elkaar gespeeld wordt; bij 2 of meer krijgt het deel herhalingstekens.
-        Herhaling = gelijk aan een eerder deel met dezelfde naam; dat deel krijgt geen eigen grid.</p>
+      <h3>Song form</h3>
+      <div class="parts-head" aria-hidden="true"><span>Part</span><span>Bars</span><span>Repeats</span><span></span></div>
+      <div id="parts" class="parts"></div>
+      <button id="add-part" type="button">Add part</button>
+      <p class="hint">Repeats = how many times the part is played in a row (2 or more gives repeat signs).
+        ↻ = repeat of an earlier part: only its name is printed, no grid.</p>
     </details>
 
     <dialog id="add-dialog" class="no-print">
-      <h3>Deel toevoegen</h3>
+      <h3>Add part</h3>
       <div id="add-choices" class="choices"></div>
       <form id="add-custom-form" class="custom">
-        <input id="add-custom" type="text" placeholder="Eigen naam" autocomplete="off">
-        <button type="submit">Toevoegen</button>
+        <input id="add-custom" type="text" placeholder="Custom name" autocomplete="off">
+        <button type="submit">Add</button>
       </form>
-      <button type="button" id="add-cancel" class="cancel">Annuleren</button>
+      <div id="add-repeat-wrap">
+        <h4>Repeat of</h4>
+        <div id="add-repeats" class="choices"></div>
+      </div>
+      <button type="button" id="add-cancel" class="cancel">Cancel</button>
     </dialog>
 
     <div class="toolbar no-print">

@@ -61,6 +61,7 @@ export function emptyCell() { return { d: null, a: false, u: false }; }
 export function defaultSong() {
   return normalizeSong({
     title: '',
+    artist: '',
     feel: '',
     capo: '',
     ts: '4/4',
@@ -84,24 +85,36 @@ export function normalizeSong(song) {
   s.res = RESOLUTIONS.includes(Number(s.res)) ? Number(s.res) : 8;
   s.bpm = clampInt(s.bpm, 30, 300, 100);
   s.title = String(s.title || '');
-  s.feel = ['recht', 'shuffle'].includes(s.feel) ? s.feel : '';
+  s.artist = String(s.artist || '');
+  if (s.feel === 'recht') s.feel = 'straight';
+  s.feel = ['straight', 'shuffle'].includes(s.feel) ? s.feel : '';
   s.capo = String(s.capo || '');
-  s.parts = (s.parts || []).map(p => ({
+  const raw = s.parts || [];
+  s.parts = raw.map(p => ({
     id: p.id || newId(),
     name: String(p.name ?? ''),
     bars: clampInt(p.bars, 1, 64, 4),
     times: clampInt(p.times, 1, 16, 1),
-    repeat: Boolean(p.repeat),
+    repeatOf: p.repeatOf || null,
   }));
-  // Herhaling: alleen geldig als er eerder een deel met dezelfde naam (zonder herhaling) is.
-  s.parts.forEach((p, i) => {
-    const src = p.repeat ? findSource(s.parts, i) : null;
-    if (!src) p.repeat = false; else p.bars = src.bars;
+  // Oud formaat (vinkje 'repeat'): koppelen aan het eerdere deel met dezelfde naam.
+  raw.forEach((p, i) => {
+    if (!p.repeat || p.repeatOf) return;
+    for (let j = 0; j < i; j++) {
+      if (!raw[j].repeat && sameName(raw[j].name, p.name)) { s.parts[i].repeatOf = s.parts[j].id; break; }
+    }
   });
+  // 'Repeat of': naam en maten komen van het originele part.
+  for (const p of s.parts) {
+    if (!p.repeatOf) continue;
+    const src = s.parts.find(q => q.id === p.repeatOf && !q.repeatOf);
+    if (!src) { p.repeatOf = null; continue; }
+    p.name = src.name; p.bars = src.bars;
+  }
   const cpb = cellsPerBar(s.ts, s.res);
   const cells = {}; const chords = {};
   for (const p of s.parts) {
-    if (p.repeat) continue;
+    if (p.repeatOf) continue;
     const n = p.bars * cpb;
     const oldC = (s.cells || {})[p.id] || [];
     const oldK = (s.chords || {})[p.id] || [];
@@ -114,17 +127,10 @@ export function normalizeSong(song) {
 
 function sameName(a, b) { return a.trim().toLowerCase() === b.trim().toLowerCase(); }
 
-// Eerder deel (zonder herhaling) met dezelfde naam, of null.
-export function findSource(parts, i) {
-  const name = parts[i].name;
-  if (!name.trim()) return null;
-  for (let j = 0; j < i; j++) if (!parts[j].repeat && sameName(parts[j].name, name)) return parts[j];
-  return null;
-}
-
-// Deel waarvan de vakjes gebruikt worden (bij een herhaling: het origineel).
+// Part waarvan de vakjes gebruikt worden (bij 'Repeat of': het origineel).
 export function cellOwner(parts, i) {
-  return parts[i].repeat ? findSource(parts, i) : parts[i];
+  const p = parts[i];
+  return p.repeatOf ? parts.find(q => q.id === p.repeatOf) : p;
 }
 
 export const PART_NAMES = ['Intro', 'Verse', 'Pre-chorus', 'Chorus', 'Bridge'];
@@ -142,7 +148,7 @@ export function layoutBlocks(song) {
   const blocks = [];
   let firstGrid = true;
   song.parts.forEach((part, partIndex) => {
-    if (part.repeat) {
+    if (part.repeatOf) {
       for (let t = 0; t < part.times; t++) blocks.push({ type: 'name', name: part.name });
       return;
     }
