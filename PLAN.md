@@ -1,6 +1,6 @@
 # PLAN – Slagpatroon-app
 
-Stand: 17 december 2026. Stap 1 is af en goedgekeurd. Stap 2 (paginering) en de wijzigingen nummering van delen / 2x / verwijzing en de knop Make PDF / Print (§2b) zijn gebouwd en getest; wachten op test en akkoord van de gebruiker. Stap 3 is nog niet begonnen (de pdf-knop is al gedaan).
+Stand: 17 december 2026. Stap 1 en 2 (met de aanvullingen in §2b) zijn af. Stap 3 (corrigeren, akkoorden, Undo) is gebouwd en getest; wacht op test en akkoord van de gebruiker. Stap 4 is nog niet begonnen.
 
 Dit document is bedoeld om in een nieuwe sessie zonder voorkennis direct verder te kunnen.
 
@@ -108,6 +108,18 @@ Het blad is A4 staand: 197 mm bruikbare breedte en marges van 10 / 6,5 / 7 / 6,5
 - **Code:** `partLabel`, `variantLabel` (korte naam: "Verse 1", "Chorus 2"), `verseFirst`, `isVerse`, `repeatRef` ("= Verse N") en `repeatSources` (kandidaten) in `model.js`; `layoutBlocks` voegt verses niet samen en geeft `ref` mee; `renderName` zet naam, vet `Nx` en verwijzing in één `<text>` met `<tspan>`. In `app.js`: `srcPicker`.
 - Templates en voorbeelden in `Instructies-slagpatroon-songvorm/` opnieuw gemaakt (Verdana). Voorbeeld: Intro, Verse 1 + 2 (grid, 2x), Chorus, Verse 3 (= Verse 1), Chorus, Bridge, Chorus 2x. Nieuw: `template.html?...&example=2` → `Slagpatroon-4-4-8e-voorbeeld-2.pdf/.png` met het voorbeeld van de gebruiker (alle regels).
 
+## 2c. Wat in stap 3 is gedaan (corrigeren, akkoorden, Undo)
+
+- **Vakje in de lege rij aantikken:** ↓ → ↑ → x → leeg. Leeg maken haalt ook het accent weg. Elke handmatige wijziging zet `u` (onzeker) op false.
+- **Lang indrukken (500 ms):** accent (>) aan/uit, alleen bij een gevuld vakje. Met de muis ook rechtsklik (alleen als de laatste aanwijzer een muis was, zodat Android-lang-indrukken niet dubbel telt).
+- **Scrollen telt niet als tik:** meer dan 10 px bewegen of `pointercancel` annuleert; de tik telt alleen als de vinger op hetzelfde vakje loslaat. Op `.sheet`: geen tekstselectie, geen iOS-menu, geen tik-markering, `touch-action: manipulation` (geen dubbeltik-zoom; scrollen en knijpen blijven werken).
+- **Akkoord:** tik op de akkoordrij → pop-up Chord (max. 10 tekens; OK, Clear, Cancel; Enter = OK). Leeg of Clear verwijdert het akkoord. 10 pt vet in het vakje waar het akkoord begint (was al zo getekend).
+- **Undo:** knop in de werkbalk (ook Ctrl/Cmd+Z buiten invoervelden). Geldt voor alles wat via `update()` gaat: vakjes, accenten, akkoorden én Settings en Song form. Typen in één veld binnen 1,5 s is één stap (`update(changes, key)`). Max. 200 stappen, alleen in het geheugen (weg na herladen).
+- **Zoom:** 400% toegevoegd, voor 16e-vakjes op de iPhone (bij 200% ca. 10 px breed, bij 400% ca. 20 px).
+- **Pdf:** gecontroleerd dat ↓ ↑ x, accenten en akkoorden goed in de pdf komen; klikvlakken worden niet afgedrukt.
+- **Code:** alles in `js/app.js` (sectie "vakjes en akkoorden aantikken" en "undo"); pop-up `#chord-dialog` in `index.html`.
+- **Getest (Playwright, iPhone 13-emulatie met echte touch-events):** 4 tikken = terug naar leeg; lang indrukken = accent; veeg = geen wijziging; akkoord invullen en wissen; Undo stap voor stap; pdf bekeken. Versielabel `step 3`.
+
 ### Templates en voorbeeld
 
 - **`template.html`** maakt met de app zelf een lege template of het voorbeeld:
@@ -120,7 +132,7 @@ Het blad is A4 staand: 197 mm bruikbare breedte en marges van 10 / 6,5 / 7 / 6,5
 
 | Bestand | Inhoud |
 | --- | --- |
-| `index.html` | App: Settings, Song form, pop-up Add part, zoom, blad (`#sheet`). Versielabel in de topbalk (nu `step 2h`). |
+| `index.html` | App: Settings, Song form, pop-up Add part, zoom, blad (`#sheet`). Versielabel in de topbalk (nu `step 3`). |
 | `template.html` | Printbare lege template of voorbeeld (zie §2). |
 | `css/app.css` | Opmaak app, smalle schermen, print-CSS (`@page`), template-pagina (`body.tpl`). |
 | `js/app.js` | UI-logica: Settings, Song form, Add part, opslag, zoom, tekenen van het blad. |
@@ -183,15 +195,9 @@ Werk per stap. Na elke stap: README en versielabel bijwerken, pushen naar de bra
 
 Zie §2a. Na akkoord van de gebruiker: stap 3.
 
-### Stap 3 – Corrigeren, akkoorden, ongedaan maken, pdf
+### Stap 3 – Corrigeren, akkoorden, ongedaan maken, pdf (gebouwd, wacht op akkoord)
 
-- **Vakje in de lege rij aantikken:** wisselt ↓ → ↑ → x → leeg. Klikvlakken staan al in de SVG: `rect.hit-fill[data-part][data-i]`.
-- **Lang indrukken (ca. 500 ms):** zet of haalt een accent (>). Een accent kan alleen bij een gevuld vakje.
-- **Akkoordvakje aantikken (`rect.hit-chord`):** opent een invoerveld voor de akkoordnaam (10 pt vet in het vakje van de tel waarop het akkoord begint). Leeg maken verwijdert het akkoord.
-- **Knop Undo (Ongedaan maken):** geschiedenis van meerdere stappen voor vakjes, akkoorden en accenten, eventueel ook voor wijzigingen in Song form.
-- **Knop Make PDF / Print:** al gebouwd (§2b). Controleren dat ingevulde vakjes en akkoorden goed in de pdf komen.
-- **Aandachtspunt:** de vakjes zijn op de iPhone klein; 16e is 2,8 mm breed. Zorg dat aantikken bij zoom 200–300% goed werkt en dat scrollen niet als tik telt.
-- Bewaar alles in het bestaande datamodel (`cells`, `chords`).
+Zie §2c.
 
 ### Stap 4 – Metronoom en opnemen
 

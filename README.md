@@ -10,7 +10,7 @@ Zie `PLAN.md` voor details, keuzes en de resterende stappen.
 
 - [x] Stap 1: instellingen, song form en blad (A4 staand, volgens `Instructies-slagpatroon-songvorm`)
 - [x] Stap 2: paginering (nieuwe A4-pagina alleen als de vorige vol is; grids nooit gesplitst, regels van een part mogen over twee pagina's)
-- [ ] Stap 3: corrigeren, akkoorden, ongedaan maken, pdf
+- [x] Stap 3: corrigeren, akkoorden, ongedaan maken, pdf
 - [ ] Stap 4: metronoom en opnemen
 - [ ] Stap 5: slagen herkennen en automatische tests
 - [ ] Stap 6: accent en gedempte slag
@@ -33,8 +33,14 @@ De app en het blad zijn in het Engels.
    - Met ↑ en ↓ verplaats je een part, met ✕ verwijder je het. Een herhaling kan niet boven zijn origineel komen.
 4. Lege templates en het voorbeeld om te printen: `template.html?ts=4-4&res=8` (ook `3-4`, `6-8`, `res=16`; met `&example=1` het voorbeeld), bijv. https://76h5458v29-droid.github.io/Slagpatroon/template.html?ts=4-4&res=8
 5. Het blad staat als A4-pagina's onder elkaar. Een nieuwe pagina begint pas als de vorige vol is; een grid-regel wordt nooit gesplitst en een deelnaam blijft bij zijn eerste regel. Het paginanummer staat alleen op het scherm, niet in de afdruk.
-6. Met **Make PDF / Print** maak je direct een pdf of print je het blad, ook met lege grids (opnemen is niet nodig). Op de iPhone: in het printvenster Delen → Bewaar in Bestanden.
-7. Met **Zoom** maak je het blad groter. Op de iPhone kun je het blad dan horizontaal verschuiven.
+6. Invullen en corrigeren op het blad:
+   - tik op een vakje in de onderste rij: ↓ → ↑ → x → leeg;
+   - houd een gevuld vakje ingedrukt (of rechtsklik met de muis) voor een accent (>);
+   - tik op een vakje in de bovenste rij om een akkoord in te vullen; leeg maken of **Clear** verwijdert het;
+   - **Undo** maakt de laatste wijzigingen ongedaan (ook in Settings en Song form), stap voor stap;
+   - scrollen telt niet als tik. Gebruik bij 16e op de iPhone zoom 300% of 400%.
+7. Met **Make PDF / Print** maak je direct een pdf of print je het blad, ook met lege grids (opnemen is niet nodig). Op de iPhone: in het printvenster Delen → Bewaar in Bestanden.
+8. Met **Zoom** maak je het blad groter. Op de iPhone kun je het blad dan horizontaal verschuiven.
 
 Alles wat je invult, wordt automatisch in de browser op dit apparaat bewaard.
 

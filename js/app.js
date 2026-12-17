@@ -25,11 +25,42 @@ function hasContent(s) {
     Object.values(s.chords).some(arr => arr.some(Boolean));
 }
 
-function update(changes) {
+// Elke wijziging gaat via update(). Vooraf wordt de oude stand bewaard voor Undo.
+// key: opeenvolgende wijzigingen met dezelfde key binnen 1,5 s (typen in een veld)
+// worden samen één Undo-stap.
+function update(changes, key = null) {
+  remember(key);
   song = normalizeSong({ ...song, ...changes });
   save();
   drawSheet();
 }
+
+// ---------- undo ----------
+const UNDO_MAX = 200;
+const history = [];
+let lastKey = null, lastT = 0;
+function remember(key) {
+  const now = Date.now();
+  if (key && key === lastKey && now - lastT < 1500) { lastT = now; return; }
+  history.push(JSON.stringify(song));
+  if (history.length > UNDO_MAX) history.shift();
+  lastKey = key; lastT = now;
+  $('undo').disabled = false;
+}
+function undo() {
+  if (!history.length) return;
+  song = normalizeSong(JSON.parse(history.pop()));
+  lastKey = null;
+  $('undo').disabled = history.length === 0;
+  save();
+  fillSettings();
+  drawSheet();
+}
+$('undo').addEventListener('click', undo);
+document.addEventListener('keydown', e => {
+  const inField = /^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName);
+  if ((e.metaKey || e.ctrlKey) && !e.shiftKey && e.key.toLowerCase() === 'z' && !inField) { e.preventDefault(); undo(); }
+});
 
 // ---------- settings ----------
 function fillSettings() {
@@ -38,7 +69,7 @@ function fillSettings() {
   drawParts();
 }
 
-for (const k of ['title', 'artist', 'capo']) $(k).addEventListener('input', e => update({ [k]: e.target.value }));
+for (const k of ['title', 'artist', 'capo']) $(k).addEventListener('input', e => update({ [k]: e.target.value }, k));
 $('feel').addEventListener('change', e => update({ feel: e.target.value }));
 $('bpm').addEventListener('change', e => { update({ bpm: e.target.value }); $('bpm').value = song.bpm; });
 
@@ -95,7 +126,7 @@ function drawParts() {
         if (pick.value === CUSTOM) { nameIn.hidden = false; nameIn.value = ''; nameIn.focus(); setPart(i, { name: '' }); }
         else { nameIn.hidden = true; setPart(i, { name: pick.value }); drawParts(); }
       });
-      nameIn.addEventListener('input', e => setPart(i, { name: e.target.value }));
+      nameIn.addEventListener('input', e => setPart(i, { name: e.target.value }, 'name' + p.id));
       nameIn.addEventListener('change', () => drawParts());
     }
     for (const k of ['bars', 'times']) {
@@ -124,8 +155,8 @@ function srcPicker(i) {
   return opts[0] ? `<div class="repeat-src">= ${esc(variantLabel(song.parts, opts[0]))}</div>` : '';
 }
 
-function setPart(i, changes) {
-  update({ parts: song.parts.map((p, j) => j === i ? { ...p, ...changes } : p) });
+function setPart(i, changes, key = null) {
+  update({ parts: song.parts.map((p, j) => j === i ? { ...p, ...changes } : p) }, key);
 }
 function movePart(i, dir) {
   // Een 'Repeat of' blijft onder zijn origineel.
@@ -185,6 +216,97 @@ function addPart(p) {
 function drawSheet() {
   $('sheet').innerHTML = renderSheet(song);
 }
+
+// ---------- vakjes en akkoorden aantikken ----------
+// Tik op een vakje in de lege rij: ↓ → ↑ → x → leeg. Lang indrukken (500 ms): accent
+// aan/uit (alleen bij een gevuld vakje; met de muis ook rechtsklik). Tik op een vakje
+// in de akkoordrij: akkoord invullen. Bewegen (scrollen) telt niet als tik.
+const NEXT = { null: 'down', down: 'up', up: 'mute', mute: null };
+const LONG_MS = 500, MOVE_PX = 10;
+let press = null;
+
+function setCell(pid, i, fn) {
+  const arr = song.cells[pid];
+  if (!arr || !arr[i]) return;
+  update({ cells: { ...song.cells, [pid]: arr.map((c, j) => (j === i ? fn(c) : c)) } });
+}
+function cycleCell(pid, i) {
+  setCell(pid, i, c => {
+    const d = NEXT[c.d];
+    return { ...c, d, a: d ? c.a : false, u: false };
+  });
+}
+function toggleAccent(pid, i) {
+  const c = (song.cells[pid] || [])[i];
+  if (!c || !c.d) return;
+  setCell(pid, i, x => ({ ...x, a: !x.a, u: false }));
+  if (navigator.vibrate) navigator.vibrate(15);
+}
+
+const sheet = $('sheet');
+sheet.addEventListener('pointerdown', e => {
+  const el = e.target.closest('.hit');
+  if (!el || (e.pointerType === 'mouse' && e.button !== 0)) return;
+  const pid = el.dataset.part, i = Number(el.dataset.i);
+  const fill = el.classList.contains('hit-fill');
+  press = { pid, i, fill, x: e.clientX, y: e.clientY, type: e.pointerType, long: false, timer: null };
+  if (fill) {
+    press.timer = setTimeout(() => {
+      if (!press) return;
+      press.long = true;
+      toggleAccent(press.pid, press.i);
+    }, LONG_MS);
+  }
+});
+sheet.addEventListener('pointermove', e => {
+  if (press && Math.hypot(e.clientX - press.x, e.clientY - press.y) > MOVE_PX) cancelPress();
+});
+sheet.addEventListener('pointercancel', cancelPress);
+sheet.addEventListener('pointerup', e => {
+  if (!press) return;
+  const p = press;
+  cancelPress();
+  if (p.long) return;
+  const el = e.target.closest('.hit');
+  // alleen als de vinger nog op hetzelfde vakje is
+  if (!el || el.dataset.part !== p.pid || Number(el.dataset.i) !== p.i) return;
+  if (p.fill) cycleCell(p.pid, p.i);
+  else openChord(p.pid, p.i);
+});
+function cancelPress() {
+  if (press && press.timer) clearTimeout(press.timer);
+  press = null;
+}
+sheet.addEventListener('contextmenu', e => {
+  const el = e.target.closest('.hit');
+  if (!el) return;
+  e.preventDefault();
+  if (lastPointerMouse && el.classList.contains('hit-fill')) toggleAccent(el.dataset.part, Number(el.dataset.i));
+});
+let lastPointerMouse = false;
+sheet.addEventListener('pointerdown', e => { lastPointerMouse = e.pointerType === 'mouse'; }, true);
+
+// akkoord
+const chordDlg = $('chord-dialog');
+let chordAt = null;
+function openChord(pid, i) {
+  chordAt = { pid, i };
+  $('chord-input').value = (song.chords[pid] || [])[i] || '';
+  if (chordDlg.showModal) chordDlg.showModal(); else chordDlg.setAttribute('open', '');
+  $('chord-input').focus();
+  $('chord-input').select();
+}
+function setChord(v) {
+  if (!chordAt) return;
+  const { pid, i } = chordAt;
+  const arr = song.chords[pid];
+  if (arr && (arr[i] || '') !== v) update({ chords: { ...song.chords, [pid]: arr.map((c, j) => (j === i ? v : c)) } });
+  chordAt = null;
+  chordDlg.close();
+}
+$('chord-form').addEventListener('submit', e => { e.preventDefault(); setChord($('chord-input').value.trim()); });
+$('chord-clear').addEventListener('click', () => setChord(''));
+$('chord-cancel').addEventListener('click', () => { chordAt = null; chordDlg.close(); });
 
 // Pdf of printen, direct met lege grids (opnemen is niet nodig). Op de iPhone kies
 // je in het printvenster Delen → Bewaar in Bestanden voor een pdf. De titel wordt
