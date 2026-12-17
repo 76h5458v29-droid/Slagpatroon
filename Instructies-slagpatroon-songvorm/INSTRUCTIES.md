@@ -31,7 +31,7 @@ Online: https://claude.ai/artifact/GfvFNe7vRn1gBZAYEzvAZZ (pagina Slagpatroon-te
 - Kop, drie regels:
   - links een puntjesregel voor de titel (ingevuld: titel vet); rechts **BPM:** met puntjes;
   - links een puntjesregel voor de artiest (ingevuld: artiest); rechts **Capo:** met puntjes;
-  - links alleen de twee aanvinkvakjes ☐ straight ☐ shuffle / swing, links uitgelijnd (géén label "Feel:").
+  - alleen de twee aanvinkvakjes ☐ straight ☐ shuffle / swing, rechts uitgelijnd op de rechter paginarand (géén label "Feel:").
   - De labels BPM en Capo staan onder elkaar uitgelijnd, de puntjes ook.
 
 ## Paginering (meer dan één pagina)

@@ -59,7 +59,7 @@ Het blad is A4 staand: 197 mm bruikbare breedte en marges van 10 / 6,5 / 7 / 6,5
 - **Kop, drie regels:**
   - titel (vet) of puntjes, met rechts **BPM:**;
   - artiest of puntjes, met rechts **Capo:**;
-  - de vakjes ☐ straight ☐ shuffle / swing, zonder label "Feel:".
+  - de vakjes ☐ straight ☐ shuffle / swing, rechts uitgelijnd op de paginarand, zonder label "Feel:".
 - **Grid per part, max. 4 maten per regel:** langere parts lopen door op volgende regels. Van boven naar beneden: akkoordrij, tellenrij en lege rij, direct op elkaar.
 - **Vakjes:** 8e 5,57 × 5,57 mm; 16e 2,785 × 5,57 mm.
   - Lijnen zijn ¼ pt, met een maatstreep van 1 pt vóór elke tel 1.
@@ -95,7 +95,7 @@ Het blad is A4 staand: 197 mm bruikbare breedte en marges van 10 / 6,5 / 7 / 6,5
 - **Afdruk:** `.page` 197 mm breed zonder vaste hoogte; `break-after: page` op elke pagina behalve `.page-last`. Niet afhankelijk van `break-inside: avoid` (blijft als extra).
 - **Template:** `template.html` gebruikt dezelfde pagina-opmaak (vel 210 mm, geen schaduw en geen paginanummer). Template en voorbeeld blijven 1 pagina; de bestanden in `Instructies-slagpatroon-songvorm/` zijn niet opnieuw gemaakt, want de opmaak binnen de pagina is ongewijzigd.
 - **Getest (Playwright, pdfinfo, png's):** lang nummer 4/4 in 8e en 16e → 2 pagina's, part over twee pagina's verdeeld, geen blok over de grens; randgeval 3/4 16e met 279,4 mm inhoud → 1 pagina, met één maat extra → 2; templates 4/4 8e/16e, 6/8 16e en voorbeelden → 1 pagina; 390 px: niets afgekapt.
-- Versielabel: `step 2` (na §2b: `step 2g`).
+- Versielabel: `step 2` (na §2b: `step 2h`).
 
 ## 2b. Nummering van delen en 2x (na stap 2, op verzoek van de gebruiker)
 
@@ -120,7 +120,7 @@ Het blad is A4 staand: 197 mm bruikbare breedte en marges van 10 / 6,5 / 7 / 6,5
 
 | Bestand | Inhoud |
 | --- | --- |
-| `index.html` | App: Settings, Song form, pop-up Add part, zoom, blad (`#sheet`). Versielabel in de topbalk (nu `step 2g`). |
+| `index.html` | App: Settings, Song form, pop-up Add part, zoom, blad (`#sheet`). Versielabel in de topbalk (nu `step 2h`). |
 | `template.html` | Printbare lege template of voorbeeld (zie §2). |
 | `css/app.css` | Opmaak app, smalle schermen, print-CSS (`@page`), template-pagina (`body.tpl`). |
 | `js/app.js` | UI-logica: Settings, Song form, Add part, opslag, zoom, tekenen van het blad. |

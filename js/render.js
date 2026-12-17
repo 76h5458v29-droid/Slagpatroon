@@ -90,8 +90,10 @@ function renderHead(song, tpl = false) {
   b += text(xLab, y2, 'Capo:', fs, { bold: true }) + text(xVal, y2, song.capo || '...', fs);
   const box = (x, on) => `<rect x="${f(x)}" y="${f(y3 - 2.45)}" width="2.5" height="2.5" fill="none" stroke="#000" stroke-width="0.2"/>` +
     (on ? `<path d="M${f(x + 0.5)} ${f(y3 - 1.2)} L${f(x + 1.1)} ${f(y3 - 0.45)} L${f(x + 2.1)} ${f(y3 - 2.1)}" stroke="#000" stroke-width="0.35" fill="none"/>` : '');
-  b += box(0, song.feel === 'straight') + text(3.4, y3, 'straight', fs);
-  b += box(20.8, song.feel === 'shuffle') + text(24.2, y3, 'shuffle / swing', fs);
+  // rechts uitgelijnd op de paginarand (breedte geschat met Verdana), zelfde onderlinge afstanden
+  const x0 = PAGE_W - (24.2 + verdanaWidth('shuffle / swing', fs));
+  b += box(x0, song.feel === 'straight') + text(x0 + 3.4, y3, 'straight', fs);
+  b += box(x0 + 20.8, song.feel === 'shuffle') + text(x0 + 24.2, y3, 'shuffle / swing', fs);
   return svg(HEAD_H, b, 'blk-head');
 }
 
