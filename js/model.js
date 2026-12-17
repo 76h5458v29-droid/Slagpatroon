@@ -56,7 +56,13 @@ export function newId() {
   return 'p' + Date.now().toString(36) + idCounter.toString(36);
 }
 
-export function emptyCell() { return { d: null, a: false, u: false }; }
+// Vakje in de onderste rij.
+// d: hoofdteken: null (leeg) | 'down' | 'up' | 'mute' (x) | 'root' (R, alleen grondtoon/
+//    basnoot) | 'rest' (rustteken, bewust stil)
+// a: accent (>), s: staccato (·), pm: palm mute (eigen rij onder het grid), u: onzeker
+export const FILL_CYCLE = [null, 'down', 'up', 'mute', 'root', 'rest'];
+export const isStroke = d => d === 'down' || d === 'up' || d === 'mute' || d === 'root';
+export function emptyCell() { return { d: null, a: false, s: false, pm: false, u: false }; }
 
 export function defaultSong() {
   return normalizeSong({

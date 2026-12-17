@@ -1,5 +1,5 @@
 // Hoofdscript: instellingen, song form, opslag en weergave. UI-teksten in het Engels.
-import { defaultSong, normalizeSong, newId, PART_NAMES, CUSTOM_NAME_MAX, partLabel as labelOf, variantLabel, canMove, repeatSources, NOTES, CHORD_TYPES, CHORD_EXT_MAX, chordString } from './model.js?v=dev';
+import { defaultSong, normalizeSong, newId, PART_NAMES, CUSTOM_NAME_MAX, partLabel as labelOf, variantLabel, canMove, repeatSources, NOTES, CHORD_TYPES, CHORD_EXT_MAX, chordString, parseChord, FILL_CYCLE, isStroke } from './model.js?v=dev';
 import { renderSheet } from './render.js?v=dev';
 
 const STORE_KEY = 'slagpatroon.song.v1';
@@ -218,10 +218,9 @@ function drawSheet() {
 }
 
 // ---------- vakjes en akkoorden aantikken ----------
-// Tik op een vakje in de lege rij: ↓ → ↑ → x → leeg. Lang indrukken (500 ms): accent
-// aan/uit (alleen bij een gevuld vakje; met de muis ook rechtsklik). Tik op een vakje
-// in de akkoordrij: akkoord invullen. Bewegen (scrollen) telt niet als tik.
-const NEXT = { null: 'down', down: 'up', up: 'mute', mute: null };
+// Onderste rij, kort tikken: ↓ → ↑ → x → R → rustteken → leeg. Lang indrukken (500 ms,
+// of rechtsklik): paneel met accent, staccato en palm mute. PM-rij: tik = PM aan/uit.
+// Akkoordrij: tik = akkoordpaneel. Bewegen (scrollen) telt niet als tik.
 const LONG_MS = 500, MOVE_PX = 10;
 let press = null;
 
@@ -232,29 +231,26 @@ function setCell(pid, i, fn) {
 }
 function cycleCell(pid, i) {
   setCell(pid, i, c => {
-    const d = NEXT[c.d];
-    return { ...c, d, a: d ? c.a : false, u: false };
+    const d = FILL_CYCLE[(FILL_CYCLE.indexOf(c.d) + 1) % FILL_CYCLE.length];
+    // accent en staccato horen bij een slag; bij rust of leeg vervallen ze
+    return { ...c, d, a: isStroke(d) && c.a, s: isStroke(d) && c.s, u: false };
   });
 }
-function toggleAccent(pid, i) {
-  const c = (song.cells[pid] || [])[i];
-  if (!c || !c.d) return;
-  setCell(pid, i, x => ({ ...x, a: !x.a, u: false }));
-  if (navigator.vibrate) navigator.vibrate(15);
-}
+const cellOf = (pid, i) => (song.cells[pid] || [])[i];
 
 const sheet = $('sheet');
 sheet.addEventListener('pointerdown', e => {
+  lastPointerMouse = e.pointerType === 'mouse';
   const el = e.target.closest('.hit');
   if (!el || (e.pointerType === 'mouse' && e.button !== 0)) return;
-  const pid = el.dataset.part, i = Number(el.dataset.i);
-  const fill = el.classList.contains('hit-fill');
-  press = { pid, i, fill, x: e.clientX, y: e.clientY, type: e.pointerType, long: false, timer: null };
-  if (fill) {
+  const kind = el.classList.contains('hit-fill') ? 'fill' : el.classList.contains('hit-pm') ? 'pm' : 'chord';
+  press = { pid: el.dataset.part, i: Number(el.dataset.i), kind, x: e.clientX, y: e.clientY, long: false, timer: null };
+  if (kind === 'fill') {
     press.timer = setTimeout(() => {
       if (!press) return;
       press.long = true;
-      toggleAccent(press.pid, press.i);
+      if (navigator.vibrate) navigator.vibrate(15);
+      openMarks(press.pid, press.i);
     }, LONG_MS);
   }
 });
@@ -268,11 +264,11 @@ sheet.addEventListener('pointerup', e => {
   cancelPress();
   if (p.long) return;
   const el = e.target.closest('.hit');
-  // alleen als de vinger nog op hetzelfde vakje is
   if (!el || el.dataset.part !== p.pid || Number(el.dataset.i) !== p.i) return;
-  if (p.fill) cycleCell(p.pid, p.i);
+  if (p.kind === 'fill') cycleCell(p.pid, p.i);
+  else if (p.kind === 'pm') setCell(p.pid, p.i, c => ({ ...c, pm: !c.pm }));
   // akkoord: pas openen bij het click-event van dezelfde tik, anders valt die klik
-  // meteen op een knop in het venster (dat er dan al overheen ligt)
+  // meteen op een knop in het paneel (dat er dan al overheen ligt)
   else chordTap = { pid: p.pid, i: p.i };
 });
 let chordTap = null;
@@ -286,42 +282,83 @@ function cancelPress() {
   if (press && press.timer) clearTimeout(press.timer);
   press = null;
 }
+let lastPointerMouse = false;
 sheet.addEventListener('contextmenu', e => {
   const el = e.target.closest('.hit');
   if (!el) return;
   e.preventDefault();
-  if (lastPointerMouse && el.classList.contains('hit-fill')) toggleAccent(el.dataset.part, Number(el.dataset.i));
+  if (lastPointerMouse && el.classList.contains('hit-fill')) openMarks(el.dataset.part, Number(el.dataset.i));
 });
-let lastPointerMouse = false;
-sheet.addEventListener('pointerdown', e => { lastPointerMouse = e.pointerType === 'mouse'; }, true);
 
-// akkoord kiezen in stappen: grondtoon -> toevoeging -> bastoon (optioneel)
+// Panelen: een klik telt pas na een pointerdown ín het paneel. Zo valt het loslaten
+// van een lange druk (of de tik die het paneel opende) nooit op een knop.
+function armOnPress(dlg) {
+  dlg.addEventListener('pointerdown', () => { dlg.armed = true; });
+  dlg.addEventListener('click', e => { if (!dlg.armed) { e.preventDefault(); e.stopPropagation(); } }, true);
+}
+function openDlg(dlg) {
+  dlg.armed = false;
+  if (dlg.showModal) dlg.showModal(); else dlg.setAttribute('open', '');
+}
+
+// ---- paneel accent / staccato / palm mute ----
+const marksDlg = $('marks-dialog');
+armOnPress(marksDlg);
+let marksAt = null;
+function drawMarks() {
+  const c = cellOf(marksAt.pid, marksAt.i);
+  if (!c) return;
+  const stroke = isStroke(c.d);
+  for (const [k, id] of [['a', 'mk-accent'], ['s', 'mk-stac'], ['pm', 'mk-pm']]) {
+    $(id).setAttribute('aria-pressed', String(Boolean(c[k])));
+    $(id).classList.toggle('on', Boolean(c[k]));
+  }
+  $('mk-accent').disabled = !stroke;
+  $('mk-stac').disabled = !stroke;
+  $('marks-note').hidden = stroke;
+}
+function openMarks(pid, i) {
+  marksAt = { pid, i };
+  drawMarks();
+  openDlg(marksDlg);
+}
+for (const [k, id] of [['a', 'mk-accent'], ['s', 'mk-stac'], ['pm', 'mk-pm']]) {
+  $(id).addEventListener('click', () => {
+    if (!marksAt) return;
+    setCell(marksAt.pid, marksAt.i, c => ({ ...c, [k]: !c[k], u: false }));
+    drawMarks();
+  });
+}
+$('mk-done').addEventListener('click', () => { marksAt = null; marksDlg.close(); });
+
+// ---- akkoordpaneel: grondtoon, toevoeging, bastoon, eigen toevoeging, wissen ----
 const chordDlg = $('chord-dialog');
+armOnPress(chordDlg);
 let chordAt = null;      // { pid, i }
 let pick = null;         // { root, ext, bass }
-const STEPS = ['root', 'ext', 'bass'];
-let step = 'root';
 
-const noteBtns = (attr, extra = '') => extra + NOTES.map(n => `<button type="button" ${attr}="${n}">${n}</button>`).join('');
+const noteBtns = attr => NOTES.map(n => `<button type="button" ${attr}="${n}">${n}</button>`).join('');
 $('chord-roots').innerHTML = noteBtns('data-root');
 $('chord-exts').innerHTML = CHORD_TYPES.map(t => `<button type="button" data-ext="${t}">${t || 'major'}</button>`).join('');
-$('chord-basses').innerHTML = noteBtns('data-bass', '<button type="button" data-bass="" class="wide">No bass note</button>');
+$('chord-basses').innerHTML = '<button type="button" data-bass="">none</button>' + noteBtns('data-bass');
 
-function showStep(s) {
-  step = s;
-  for (const k of STEPS) $('chord-step-' + k).hidden = k !== s;
-  $('chord-back').hidden = s === 'root';
-  $('chord-preview').textContent = pick && pick.root ? chordString(pick) : '';
+function drawPick() {
+  const custom = !CHORD_TYPES.includes(pick.ext);
+  for (const b of chordDlg.querySelectorAll('[data-root]')) b.classList.toggle('on', b.dataset.root === pick.root);
+  for (const b of chordDlg.querySelectorAll('[data-ext]')) b.classList.toggle('on', !custom && b.dataset.ext === pick.ext);
+  for (const b of chordDlg.querySelectorAll('[data-bass]')) b.classList.toggle('on', b.dataset.bass === pick.bass);
+  $('chord-preview').textContent = pick.root ? chordString(pick) : '';
+  $('chord-ok').disabled = !pick.root;
 }
 function openChord(pid, i) {
   chordAt = { pid, i };
   const cur = (song.chords[pid] || [])[i] || '';
-  pick = { root: '', ext: '', bass: '' };
-  $('chord-ext-input').value = '';
-  $('chord-clear').hidden = !cur;
-  showStep('root');
-  $('chord-preview').textContent = cur;
-  if (chordDlg.showModal) chordDlg.showModal(); else chordDlg.setAttribute('open', '');
+  pick = cur ? parseChord(cur) : { root: '', ext: '', bass: '' };
+  if (!NOTES.includes(pick.root)) pick = { root: '', ext: '', bass: '' };
+  $('chord-ext-input').value = CHORD_TYPES.includes(pick.ext) ? '' : pick.ext;
+  $('chord-clear').disabled = !cur;
+  drawPick();
+  openDlg(chordDlg);
 }
 function setChord(v) {
   if (!chordAt) return;
@@ -332,30 +369,21 @@ function setChord(v) {
 }
 function closeChord() { chordAt = null; chordDlg.close(); }
 
-$('chord-roots').addEventListener('click', e => {
-  const b = e.target.closest('[data-root]');
-  if (!b) return;
-  pick.root = b.dataset.root;
-  showStep('ext');
+chordDlg.addEventListener('click', e => {
+  const b = e.target.closest('button');
+  if (!b || !pick) return;
+  if ('root' in b.dataset) pick.root = b.dataset.root;
+  else if ('ext' in b.dataset) { pick.ext = b.dataset.ext; $('chord-ext-input').value = ''; }
+  else if ('bass' in b.dataset) pick.bass = b.dataset.bass;
+  else return;
+  drawPick();
 });
-$('chord-exts').addEventListener('click', e => {
-  const b = e.target.closest('[data-ext]');
-  if (!b) return;
-  pick.ext = b.dataset.ext;
-  showStep('bass');
+$('chord-ext-input').addEventListener('input', e => {
+  const v = e.target.value.trim().replace(/#/g, '♯').slice(0, CHORD_EXT_MAX);
+  pick.ext = v;
+  drawPick();
 });
-$('chord-ext-form').addEventListener('submit', e => {
-  e.preventDefault();
-  pick.ext = $('chord-ext-input').value.trim().replace(/#/g, '♯').slice(0, CHORD_EXT_MAX);
-  showStep('bass');
-});
-$('chord-basses').addEventListener('click', e => {
-  const b = e.target.closest('[data-bass]');
-  if (!b) return;
-  pick.bass = b.dataset.bass;
-  setChord(chordString(pick));
-});
-$('chord-back').addEventListener('click', () => showStep(STEPS[Math.max(0, STEPS.indexOf(step) - 1)]));
+$('chord-ok').addEventListener('click', () => { if (pick.root) setChord(chordString(pick)); });
 $('chord-clear').addEventListener('click', () => setChord(''));
 $('chord-cancel').addEventListener('click', closeChord);
 

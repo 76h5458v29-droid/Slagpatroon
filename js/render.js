@@ -25,6 +25,7 @@ const GAP = 5.0;             // ruimte tussen blokken (de deelnaam staat erin)
 const THIN = 0.25 * PT;      // ¼ pt
 const BAR = 1 * PT;          // 1 pt
 const GREY = '#e6e6e6';
+const PM_FS = 5.5 * PT;       // 'PM' in de palm-mute-rij
 const BOLD_W = 1.1;          // breedte vet t.o.v. regular (schatting)
 const FONT = 'Tahoma, Verdana, sans-serif';
 
@@ -52,7 +53,8 @@ function arrow(cx, top, bottom, dir, sw = 0.21, hw = 0.74, hh = 0.88) {
   return `<path d="M${f(cx)} ${f(top)} L${f(cx)} ${f(bottom)} M${f(cx - hw)} ${f(base)} L${f(cx)} ${f(tip)} L${f(cx + hw)} ${f(base)}" stroke="#000" stroke-width="${sw}" fill="none" stroke-linejoin="miter" stroke-miterlimit="10"/>`;
 }
 
-// Inhoud van een ingevuld vakje in de lege rij: ↓ ↑ x, > voor accent, stippelrand als onzeker.
+// Inhoud van een vakje in de onderste rij: ↓ ↑ x R of rustteken; > (accent) erboven,
+// · (staccato) eronder; oranje stippelrand als onzeker.
 export function fillCellSvg(cell, x, y, res) {
   const w = cellW(res), cx = x + w / 2;
   const narrow = res === 16;
@@ -60,23 +62,48 @@ export function fillCellSvg(cell, x, y, res) {
   if (cell.u) {
     out += `<rect class="uncertain" x="${f(x + 0.35)}" y="${f(y + 0.35)}" width="${f(w - 0.7)}" height="${f(S - 0.7)}" fill="none" stroke="#e08a00" stroke-width="0.25" stroke-dasharray="0.6 0.45"/>`;
   }
-  const top = y + 2.0, bot = y + S - 0.6;
-  if (cell.a && cell.d) {
+  const stroke = cell.d && cell.d !== 'rest';
+  const stac = stroke && cell.s;
+  const top = y + 2.0, bot = y + S - (stac ? 1.3 : 0.6);
+  if (cell.a && stroke) {
     const aw = narrow ? 1.2 : 1.5, ah = 0.9, ay = y + 1.05;
     out += `<path d="M${f(cx - aw / 2)} ${f(ay - ah / 2)} L${f(cx + aw / 2)} ${f(ay)} L${f(cx - aw / 2)} ${f(ay + ah / 2)}" stroke="#000" stroke-width="0.22" fill="none"/>`;
   }
+  if (stac) out += `<circle cx="${f(cx)}" cy="${f(y + S - 0.68)}" r="0.27"/>`;
   if (cell.d === 'down' || cell.d === 'up') out += arrow(cx, top, bot, cell.d, 0.21, narrow ? 0.6 : 0.74, 0.88);
   if (cell.d === 'mute') {
-    const h = narrow ? 0.9 : 1.2, cy = (top + bot) / 2;
+    const h = Math.min(narrow ? 0.9 : 1.2, (bot - top) / 2), cy = (top + bot) / 2;
     out += `<path d="M${f(cx - h)} ${f(cy - h)} L${f(cx + h)} ${f(cy + h)} M${f(cx + h)} ${f(cy - h)} L${f(cx - h)} ${f(cy + h)}" stroke="#000" stroke-width="0.32" fill="none"/>`;
   }
+  if (cell.d === 'root') {
+    const fs = (narrow ? 6 : 7.5) * PT;
+    out += `<text x="${f(cx)}" y="${f(bot - 0.1)}" font-size="${f(fs)}" font-weight="bold" text-anchor="middle">R</text>`;
+  }
+  if (cell.d === 'rest') out += restSvg(cx, y + 1.3, y + S - 0.7, res);
+  return out;
+}
+
+// Rustteken: 8e-rust (één vlag) of 16e-rust (twee vlaggen), schuine steel.
+function restSvg(cx, top, bot, res) {
+  const sx = cx + 0.5, ex = cx - 0.35;          // steel van rechtsboven naar linksonder
+  const at = t => [sx + (ex - sx) * t, top + (bot - top) * t];
+  let out = `<line x1="${f(sx)}" y1="${f(top)}" x2="${f(ex)}" y2="${f(bot)}" stroke="#000" stroke-width="0.2"/>`;
+  const flag = t => {
+    const [fx, fy] = at(t);
+    const dx = fx - 1.05, dy = fy + 0.15;
+    return `<circle cx="${f(dx)}" cy="${f(dy)}" r="0.36"/>` +
+      `<path d="M${f(dx)} ${f(dy + 0.3)} Q${f(fx - 0.45)} ${f(fy + 0.55)} ${f(fx)} ${f(fy)}" stroke="#000" stroke-width="0.2" fill="none"/>`;
+  };
+  out += flag(0);
+  if (res === 16) out += flag(0.38);
   return out;
 }
 
 // Hoogtes van de blokken in mm (gelijk aan de viewBox-hoogtes hieronder).
 const HEAD_LH = 6.35, HEAD_Y1 = 4.6;
 const HEAD_H = HEAD_Y1 + 2 * HEAD_LH + 2.1;
-const gridH = firstGrid => GAP + (firstGrid ? TOP_EXTRA : 0) + 3 * S + 0.3;
+const PMH = 3.5;             // rij palm mute onder het grid
+const gridH = firstGrid => GAP + (firstGrid ? TOP_EXTRA : 0) + 3 * S + PMH + 0.3;
 const NAME_H = GAP + S;
 export const blockHeight = blk => (blk.type === 'grid' ? gridH(blk.firstGrid) : NAME_H);
 
@@ -163,7 +190,7 @@ function renderGrid(song, blk) {
   const N = blk.bars.length * cpb;
   const x0 = L, xE = L + N * w;
   const extra = blk.firstGrid ? TOP_EXTRA : 0;
-  const yC = GAP + extra, yT = yC + S, yF = yT + S, yB = yF + S;
+  const yC = GAP + extra, yT = yC + S, yF = yT + S, yB = yF + S, yP = yB + PMH;
   const rep = part.times > 1 || Boolean(part.xText);
   const xOf = i => x0 + i * w;
 
@@ -175,10 +202,10 @@ function renderGrid(song, blk) {
     bg += `<rect x="${f(xOf(i))}" y="${f(yT)}" width="${f(w)}" height="${f(2 * S)}" fill="${GREY}"/>`;
   }
   // rijlijnen
-  for (const y of [yC, yT, yF, yB]) grid += line(x0, y, xE, y, THIN);
+  for (const y of [yC, yT, yF, yB, yP]) grid += line(x0, y, xE, y, THIN);
   // vakjeslijnen, dik vóór elke 1
   for (let i = 0; i <= N; i++) {
-    grid += line(xOf(i), yC, xOf(i), yB, (i % cpb === 0 && i < N) ? BAR : THIN);
+    grid += line(xOf(i), yC, xOf(i), yP, (i % cpb === 0 && i < N) ? BAR : THIN);
   }
 
   blk.bars.forEach((barInPart, bi) => {
@@ -191,6 +218,7 @@ function renderGrid(song, blk) {
       if (cell) fg += fillCellSvg(cell, x, yF, res);
       hits += `<rect class="hit hit-chord" data-part="${part.id}" data-i="${idx}" x="${f(x)}" y="${f(yC)}" width="${f(w)}" height="${f(S)}"/>`;
       hits += `<rect class="hit hit-fill" data-part="${part.id}" data-i="${idx}" x="${f(x)}" y="${f(yF)}" width="${f(w)}" height="${f(S)}"/>`;
+      hits += `<rect class="hit hit-pm" data-part="${part.id}" data-i="${idx}" x="${f(x)}" y="${f(yB)}" width="${f(w)}" height="${f(PMH)}"/>`;
     }
   });
 
@@ -207,6 +235,20 @@ function renderGrid(song, blk) {
     const xEnd = k + 1 < chordAt.length ? xOf(chordAt[k + 1].i) : xE;
     fg += chordSvg(c, xOf(i) + CHORD_PAD, yC, xEnd - xOf(i) - CHORD_PAD - 0.2);
   });
+
+  // palm mute: 'PM' bij het eerste vakje van een reeks, stippellijn tot het laatste, '|' aan het eind
+  const pmOn = i => { const bi = Math.floor(i / cpb); const c = (song.cells[part.id] || [])[blk.bars[bi] * cpb + (i % cpb)]; return Boolean(c && c.pm); };
+  for (let i = 0; i < N; i++) {
+    if (!pmOn(i) || (i > 0 && pmOn(i - 1))) continue;
+    let j = i; while (j + 1 < N && pmOn(j + 1)) j++;
+    const yt = yB + PMH / 2 + 0.75, xs = xOf(i) + 0.35, xe = xOf(j + 1) - 0.35;
+    fg += text(xs, yt, 'PM', PM_FS, { bold: true });
+    const xl = xs + verdanaWidth('PM', PM_FS) * 1.09 + 0.5;
+    if (j > i && xe - xl > 0.6) {
+      fg += `<line x1="${f(xl)}" y1="${f(yB + PMH / 2)}" x2="${f(xe)}" y2="${f(yB + PMH / 2)}" stroke="#000" stroke-width="0.2" stroke-dasharray="0.6 0.5"/>`;
+      fg += line(xe, yB + 0.8, xe, yB + PMH - 0.8, 0.25);
+    }
+  }
 
   // pijltjes en noten boven de allereerste maat
   if (blk.firstGrid) {

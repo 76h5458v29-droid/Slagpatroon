@@ -10,7 +10,7 @@
 <body>
   <header class="topbar no-print">
     <span class="app-name">Slagpatroon</span>
-    <span class="version">step 3b</span>
+    <span class="version">step 3c</span>
   </header>
 
   <main>
@@ -82,29 +82,31 @@
       <button type="button" id="add-cancel" class="cancel">Cancel</button>
     </dialog>
 
-    <dialog id="chord-dialog" class="no-print">
+    <dialog id="chord-dialog" class="no-print panel-dlg">
       <h3>Chord <span id="chord-preview" class="chord-preview"></span></h3>
-      <div id="chord-step-root">
-        <h4>1. Root</h4>
-        <div id="chord-roots" class="choices notes"></div>
-      </div>
-      <div id="chord-step-ext" hidden>
-        <h4>2. Type</h4>
-        <div id="chord-exts" class="choices notes"></div>
-        <form id="chord-ext-form" class="custom">
-          <input id="chord-ext-input" type="text" maxlength="10" placeholder="Other, e.g. 7♯9" autocomplete="off" autocapitalize="off" spellcheck="false">
-          <button type="submit">Next</button>
-        </form>
-      </div>
-      <div id="chord-step-bass" hidden>
-        <h4>3. Bass note (optional)</h4>
-        <div id="chord-basses" class="choices notes"></div>
-      </div>
+      <h4>Root</h4>
+      <div id="chord-roots" class="choices notes"></div>
+      <h4>Type</h4>
+      <div id="chord-exts" class="choices notes"></div>
+      <input id="chord-ext-input" class="ext-input" type="text" maxlength="10" placeholder="Other type, e.g. 7♯9" autocomplete="off" autocapitalize="off" spellcheck="false">
+      <h4>Bass note (optional)</h4>
+      <div id="chord-basses" class="choices notes"></div>
       <div class="dlg-btns">
-        <button type="button" id="chord-back">Back</button>
-        <button type="button" id="chord-clear">Delete chord</button>
+        <button type="button" id="chord-clear">Delete</button>
         <button type="button" id="chord-cancel">Cancel</button>
+        <button type="button" id="chord-ok" class="primary">OK</button>
       </div>
+    </dialog>
+
+    <dialog id="marks-dialog" class="no-print panel-dlg">
+      <h3>Marks</h3>
+      <div class="marks">
+        <button type="button" id="mk-accent" aria-pressed="false"><b>&gt;</b> Accent</button>
+        <button type="button" id="mk-stac" aria-pressed="false"><b>·</b> Staccato</button>
+        <button type="button" id="mk-pm" aria-pressed="false"><b>PM</b> Palm mute</button>
+      </div>
+      <p id="marks-note" class="hint">Accent and staccato need a stroke (↓ ↑ x R).</p>
+      <div class="dlg-btns"><button type="button" id="mk-done" class="primary">Done</button></div>
     </dialog>
 
     <div class="toolbar no-print">
@@ -122,7 +124,7 @@
         <button id="make-pdf" type="button">Make PDF / Print</button>
       </span>
     </div>
-    <p class="hint no-print sheet-hint">Tap a cell in the bottom row: ↓ ↑ x empty. Hold (or right-click): accent &gt;. Tap the top row: chord (root, type, bass note).</p>
+    <p class="hint no-print sheet-hint">Bottom row, tap: ↓ ↑ x R rest empty. Hold (or right-click): accent &gt;, staccato ·, palm mute. PM row, tap: palm mute on/off. Top row, tap: chord.</p>
 
     <section id="sheet-wrap">
       <div id="sheet" class="sheet"></div>

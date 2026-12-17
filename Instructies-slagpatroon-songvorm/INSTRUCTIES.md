@@ -60,7 +60,8 @@ Van boven naar beneden, direct op elkaar aansluitend (geen ruimte ertussen):
    - 4/4 8e: `1 & 2 & 3 & 4 &`; 16e: `1 e & e 2 e & e …`
    - 3/4: hetzelfde, tot en met 3.
    - 6/8 8e: `1 & a 2 & a`; 16e: `1 e & e a e 2 e & e a e`.
-3. Lege rij (om in te vullen).
+3. Lege rij (om in te vullen; tekens zie "Tekens in de onderste rij").
+4. Palm-mute-rij: smalle rij (0,35 cm) direct onder de lege rij, met dezelfde vakjes; de maatstrepen lopen erdoor.
 
 Er staat géén puntjesregel meer boven een grid.
 
@@ -90,7 +91,15 @@ Er staat géén puntjesregel meer boven een grid.
 - Toevoegingen: geen (majeur), m, 7, maj7, m7, 6, m6, 9, add9, sus2, sus4, 7sus4, dim, dim7, aug, m7♭5, 5, 11, 13, of een eigen toevoeging.
 - Weergave: alles vet; grondtoon 7 pt, toevoeging en bastoon iets kleiner (80 %, ca. 5,6 pt) erachter. Die grootte is zo gekozen dat drie tekens zoals F♯m volledig in één 8e-vakje (0,56 cm) passen; 10 pt (papieren templates) past daar in Verdana/Tahoma vet niet.
 - Past de naam niet in één vakje, dan loopt hij door over de volgende lege akkoordvakjes van dezelfde regel. Staat er verderop in de regel al een akkoord (of eindigt de regel), dan wordt de hele naam kleiner tot hij past.
-- In de app: tik op een akkoordvakje en kies in stappen grondtoon, toevoeging en bastoon. Een akkoord wissen kan ook.
+- In de app: tik op een akkoordvakje; er opent een knoppenpaneel (geen dropdown) met knoppen voor grondtoon, toevoeging en bastoon, een veld voor een eigen toevoeging en knoppen Delete (wissen), Cancel en OK.
+
+## Tekens in de onderste rij
+
+- Hoofdteken per vakje: ↓, ↑, x (gedempt), R (alleen grondtoon/basnoot, zonder snaarnummer), rustteken of leeg.
+- Rustteken: het muzikale rustteken dat bij de resolutie past (8e-rust met één vlag, 16e-rust met twee vlaggen); betekent bewust stil.
+- Te combineren met een slag (↓ ↑ x R): > accent (boven het teken) en · staccato (direct na de aanslag afdempen; onder het teken). Een vakje kan dus bijv. ↓ met > en · hebben. Bij rust of leeg vervallen accent en staccato.
+- Palm mute (PM): in de palm-mute-rij, per vakje aan of uit. Staan meerdere vakjes achter elkaar aan, dan staat "PM" bij het eerste vakje met een stippellijn tot het laatste vakje en een streepje aan het eind (PM - - - - |). Een reeks loopt binnen één grid-regel.
+- In de app: kort tikken wisselt ↓ → ↑ → x → R → rustteken → leeg. Lang indrukken opent een klein paneel met aan/uit-knoppen voor accent, staccato en PM. Tikken in de PM-rij zet PM direct aan of uit.
 
 ## Pijltjes en getekende noten
 
