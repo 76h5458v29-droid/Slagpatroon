@@ -122,7 +122,9 @@ button:active { background: #e6e6e6; }
 .stepper span { flex: 1; text-align: center; font-size: 14px; }
 .marks button { text-align: left; padding: 10px 12px; }
 .marks button b { display: inline-block; width: 34px; }
-.chord-preview { margin-left: 8px; color: var(--accent); font-family: 'Roboto Condensed', 'Noto Music', sans-serif; font-weight: 700; }
+/* vaste hoogte: ♯/♭ uit Noto Music (grote regelhoogte) mag de kop niet hoger maken */
+.chord-preview { margin-left: 8px; color: var(--accent); font-family: 'Roboto Condensed', 'Noto Music', sans-serif; font-weight: 700;
+  display: inline-block; height: 1.2em; line-height: 1.2em; vertical-align: top; overflow: visible; }
 /* alle knoppen in het akkoordpaneel even hoog; ♯/♭ even breed als een toonknop */
 .panel-dlg .choices.notes button { height: 36px; padding: 0 2px; line-height: 1; display: flex; align-items: center; justify-content: center; }
 .choices.notes button.acc { overflow: hidden; }
