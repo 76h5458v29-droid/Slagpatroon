@@ -214,28 +214,19 @@ function renderGrid(song, blk) {
     if (!isBeatLabel(labels[i % cpb])) continue;
     bg += `<rect x="${f(xOf(i))}" y="${f(yT)}" width="${f(w)}" height="${f(2 * S)}" fill="${GREY}"/>`;
   }
-  // akkoorden (eerst, omdat een akkoord over twee vakjes het tussenlijntje weghaalt)
-  const chordAt = new Map();
+  // akkoorden: elk in zijn eigen vakje
   blk.bars.forEach((barInPart, bi) => {
     for (let j = 0; j < cpb; j++) {
       const c = (song.chords[part.id] || [])[barInPart * cpb + j];
-      if (c) chordAt.set(bi * cpb + j, c);
+      if (c) fg += chordSvg(c, xOf(bi * cpb + j), yC, w);
     }
   });
-  const joined = new Set();   // vakjesgrenzen zonder lijn in de akkoordrij
-  for (const [i, c] of chordAt) {
-    // het volgende vakje is vrij als het in deze regel ligt, in dezelfde maat, zonder akkoord
-    const nextFree = i + 1 < N && (i + 1) % cpb !== 0 && !chordAt.has(i + 1);
-    const r = chordSvg(c, xOf(i), yC, w, nextFree);
-    fg += r.svg;
-    if (r.cells === 2) joined.add(i + 1);
-  }
 
   // rijlijnen
   for (const y of [yC, yT, yF, yB]) grid += line(x0, y, xE, y, THIN);
   // vakjeslijnen, dik vóór elke 1
   for (let i = 0; i <= N; i++) {
-    grid += line(xOf(i), joined.has(i) ? yT : yC, xOf(i), yB, (i % cpb === 0 && i < N) ? BAR : THIN);
+    grid += line(xOf(i), yC, xOf(i), yB, (i % cpb === 0 && i < N) ? BAR : THIN);
   }
 
   blk.bars.forEach((barInPart, bi) => {
@@ -358,30 +349,23 @@ function runsSvg(rs, x, y) {
   }
   return `<text class="chord" x="${f(x)}" y="${f(y)}" font-family="${CHORD_FONT}" font-weight="bold">${body}</text>`;
 }
-// Akkoord in de akkoordrij vanaf vakje x (breedte w). Past het niet in één vakje, dan
-// over twee vakjes (als het volgende vrij is; het tussenlijntje vervalt), anders op
-// twee regels (bijv. A♯aug boven, /B eronder). Past het dan nog niet: kleiner.
-function chordSvg(str, x, yC, w, nextFree) {
+// Akkoord in zijn eigen vakje (x, breedte w), gecentreerd. Past het niet op één
+// regel, dan altijd twee regels: boven grondtoon (+ ♯/♭, + m), eronder toevoeging en
+// bastoon (bijv. A♯ boven, aug/B eronder). Elke regel krimpt zo nodig apart tot hij past.
+function chordSvg(str, x, yC, w) {
   const fr = CHORD_FS, fs = CHORD_FS * CHORD_SUP;
   const { main, sup, bass } = chordRuns(str, fr, fs);
   const all = [...main, ...sup, ...bass];
-  const room = n => n * w - CHORD_PADL - CHORD_PADR;
-  const yBase = yC + S / 2 + CAP * fr / 2;
+  const room = w - CHORD_PADL - CHORD_PADR;
   // gecentreerd in het vakje; is er links geen ruimte meer, dan naar rechts uitwijken
   const xAt = width => Math.max(x + CHORD_PADL, x + w / 2 - width / 2);
-  // één regel, in één of twee vakjes
-  for (const n of nextFree ? [1, 2] : [1]) {
-    const wd = runsW(all);
-    if (wd <= room(n)) return { cells: n, svg: runsSvg(all, xAt(wd), yBase) };
-  }
-  // twee regels: boven grondtoon + toevoeging, onder de bastoon (zonder bastoon: de toevoeging)
-  const cells = nextFree ? 2 : 1;
-  const top = bass.length ? [...main, ...sup] : main;
-  const bottom = scaleRuns(bass.length ? bass : sup, 1.15, fr * 0.42);
-  const k = Math.min(1, room(cells) / Math.max(runsW(top), runsW(bottom)));
-  const t = scaleRuns(top, k), u = scaleRuns(bottom, k);
-  const svg = runsSvg(t, xAt(runsW(t)), yC + 0.45 + fr * k * 0.75) + runsSvg(u, xAt(runsW(u)), yC + S - 0.55);
-  return { cells, svg };
+  if (runsW(all) <= room) return runsSvg(all, xAt(runsW(all)), yC + S / 2 + CAP * fr / 2);
+  const fit = rs => scaleRuns(rs, Math.min(1, room / runsW(rs)));
+  const top = fit(main);
+  const bottom = fit(scaleRuns([...sup, ...bass], 1.15, fr * 0.42));
+  let out = runsSvg(top, xAt(runsW(top)), yC + 0.45 + fr * 0.75);
+  if (bottom.length) out += runsSvg(bottom, xAt(runsW(bottom)), yC + S - 0.7);
+  return out;
 }
 
 // Aanwijzing op de regel onder het grid, van vakje a tot b (lokaal in deze regel).

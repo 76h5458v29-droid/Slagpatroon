@@ -91,11 +91,10 @@ Er staat géén puntjesregel meer boven een grid.
 - Toevoegingen (knoppen): maj (majeur, geen teken achter de grondtoon), m, 7, maj7, m7, sus2, sus4, dim, aug, add9; andere (bijv. 6, 9, 7sus4, m7♭5) zelf typen.
 - Lettertype: Roboto Condensed Bold (Google Fonts), krappe letterafstand (−0,03 em), zodat akkoorden compact in het vakje passen. ♯ en ♭ komen uit Noto Music (Google Fonts), dat die tekens echt bevat (gecontroleerd).
 - Lettergrootte: grondtoon (met m bij mineur) 8,5 pt, zo gekozen dat 3 tekens (C♯m, G♯m) en Fmaj7 altijd in één 8e-vakje (0,56 cm) passen.
-- Plaats: gecentreerd in het vakje. Is het akkoord breder dan het vakje (geen ruimte meer links), dan begint het links in het vakje en wijkt het naar rechts uit.
+- Plaats: gecentreerd in het eigen vakje. Een akkoord loopt nooit over in het volgende vakje.
 - ♯ en ♭ bij grondtoon en bastoon: kleiner (70 %), hoog (bovenkant gelijk met de hoofdletter) en direct tegen de toonletter, zonder tussenruimte.
 - Toevoegingen (maj7, sus4, aug, add9, 7, ♭5 …) en de bastoon (/B) kleiner (62 %) en hoog achter het grondakkoord, zoals in akkoordboeken: F<sup>maj7</sup>, C♯m<sup>7</sup>, E<sup>7/G♯</sup>. Fmaj7 past zo in één vakje.
-- Past een akkoord niet in één vakje, dan loopt het over twee vakjes en vervalt het tussenlijntje in de akkoordrij. Dat kan alleen als het volgende vakje vrij is en in dezelfde maat ligt.
-- Is het volgende vakje bezet (of past het ook in twee vakjes niet), dan komt het akkoord op twee regels: boven grondakkoord + toevoeging, eronder de bastoon (A♯<sup>aug</sup> boven, /B eronder); zonder bastoon staat de toevoeging eronder. Past het dan nog niet, dan wordt het kleiner.
+- Past een akkoord niet op één regel in het vakje, dan altijd twee regels in hetzelfde vakje: boven de grondtoon (met ♯/♭ en m), eronder toevoeging en bastoon, beide gecentreerd (A♯ boven, aug/B eronder; C♯m boven, 7 eronder). Is een regel te breed, dan wordt alleen die regel kleiner (bijv. maj7/C♯ ca. 15 % kleiner).
 - In de app: tik op een akkoordvakje; er opent een knoppenpaneel (geen dropdown), in stappen van boven naar beneden:
   1. Grondtoon: C D E F G A B. Daaronder, onder het kopje Accidentals, twee knoppen ♯ en ♭ (even groot als de toonknoppen); kies je er geen, dan blijft het de grondtoon zonder teken (nog eens tikken zet ♯/♭ uit).
   2. Soort: maj, m, 7, maj7, m7, sus2, sus4, dim, aug, add9, of zelf typen in het veld eronder (bijv. 6, 9, 7sus4, m7♭5).
