@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Slagpatroon – recognition test</title>
+  <style>
+    body { font-family: Tahoma, Verdana, sans-serif; margin: 16px; color: #111; }
+    table { border-collapse: collapse; font-size: 14px; }
+    td, th { border-bottom: 1px solid #ddd; padding: 4px 10px; text-align: left; }
+    td.n { text-align: right; }
+    .fail { color: #b00020; font-weight: bold; }
+    .ok { color: #2e7d32; }
+    #total { font-weight: bold; margin-top: 12px; }
+    button { font-size: 16px; padding: 8px 14px; }
+  </style>
+</head>
+<body>
+  <h1>Recognition test</h1>
+  <p>Generated recordings with known strumming patterns (6-string strums, muted strums, accents, noise, click leakage, 44.1/48 kHz),
+    recognised with the same code as the app. Same test as <code>node tests/run.mjs</code>.</p>
+  <button id="run" type="button">Run test</button>
+  <table>
+    <thead><tr><th>Case</th><th>Correct</th><th>Missed</th><th>Extra</th><th>Uncertain</th><th>Time</th></tr></thead>
+    <tbody id="rows"></tbody>
+  </table>
+  <p id="total"></p>
+  <script type="module">
+    import { makeTake, score, testCases } from './js/synth.js?v=dev';
+    import { recognizeTake } from './js/recognize.js?v=dev';
+    const $ = id => document.getElementById(id);
+    $('run').addEventListener('click', async () => {
+      $('run').disabled = true;
+      $('rows').innerHTML = ''; $('total').textContent = '';
+      let ok = 0, total = 0, failed = 0;
+      for (const c of testCases()) {
+        await new Promise(r => setTimeout(r, 0));   // scherm bijwerken
+        const t0 = performance.now();
+        const { take, song, truth } = makeTake(c);
+        const res = recognizeTake(take, song);
+        const s = score(res, truth);
+        ok += s.ok; total += s.total;
+        const bad = s.ok / s.total < 0.95;
+        if (bad) failed++;
+        $('rows').insertAdjacentHTML('beforeend', `<tr><td>${c.name}</td><td class="n ${bad ? 'fail' : 'ok'}">${s.ok} of ${s.total}</td>` +
+          `<td class="n">${s.missed}</td><td class="n">${s.extra}</td><td class="n">${res.uncertain}</td><td class="n">${Math.round(performance.now() - t0)} ms</td></tr>`);
+      }
+      const pass = !failed && ok / total >= 0.97;
+      $('total').innerHTML = `Total: ${ok} of ${total} cells correct (${(100 * ok / total).toFixed(1)} %) – <span class="${pass ? 'ok' : 'fail'}">${pass ? 'passed' : 'FAILED'}</span>`;
+      $('run').disabled = false;
+    });
+  </script>
+</body>
+</html>

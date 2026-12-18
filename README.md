@@ -12,7 +12,7 @@ Zie `PLAN.md` voor details, keuzes en de resterende stappen.
 - [x] Stap 2: paginering (nieuwe A4-pagina alleen als de vorige vol is; grids nooit gesplitst, regels van een part mogen over twee pagina's)
 - [x] Stap 3: corrigeren, akkoorden, ongedaan maken, pdf
 - [x] Stap 4: metronoom en opnemen
-- [ ] Stap 5: slagen herkennen en automatische tests
+- [x] Stap 5: slagen herkennen en automatische tests (wacht op test)
 - [ ] Stap 6: accent en gedempte slag
 - [ ] Stap 7: richting (experimenteel) en herhalingen samenvoegen
 - [ ] Stap 8: afronding
@@ -47,7 +47,11 @@ De app en het blad zijn in het Engels.
    - **Calibrate** (eenmalig per apparaat/koptelefoon): na 1 maat voortellen sla je 2 maten lang op elke klik aan. De gemeten vertraging wordt op dit apparaat bewaard. Bluetooth geeft 150–250 ms vertraging;
    - **● Start**: 1 maat voortellen, daarna klikt de metronoom mee en neemt de app op tot het eind van het nummer (met alle Repeats en herhalingen). Onderin zie je part, maat en tel; de lopende maat licht op in het blad. **■ Stop** breekt af;
    - bij 6/8 klikt de metronoom op 1 en 4 (gepunteerde kwarten); BPM is dan in gepunteerde kwarten;
-   - de opname blijft alleen in het geheugen en wordt nergens opgeslagen of verstuurd. Het herkennen van de slagen volgt in stap 5.
+   - na de opname herkent de app de slagen en zet ze in het blad (één stap Undo). Herhalingen tellen mee: per vakje telt wat je de meeste keren speelde. Staat er al iets, dan vraagt de app eerst of het vervangen mag. Akkoorden en aanwijzingen blijven staan;
+   - een vakje met een oranje stippelrand is onzeker (de aanslag lag ver tussen twee vakjes): controleer het. Tik je het aan, dan verdwijnt de rand;
+   - de richting is voorlopig een gok (neer op de tel, op ertussen); accent, gedempt en richting volgen in stap 6 en 7;
+   - de opname blijft alleen in het geheugen en wordt nergens opgeslagen of verstuurd.
+10. Test van de herkenning: https://76h5458v29-droid.github.io/Slagpatroon/test.html (gegenereerde opnames met bekende patronen; score per maatsoort en tempo). Dezelfde test draait met `node tests/run.mjs` en automatisch vóór elke publicatie.
 
 Alles wat je invult, wordt automatisch in de browser op dit apparaat bewaard.
 

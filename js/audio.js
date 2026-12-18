@@ -18,8 +18,8 @@ function click(ctx, out, t, accent) {
   osc.type = 'sine';
   osc.frequency.value = accent ? 1760 : 1320;
   g.gain.setValueAtTime(0, t);
-  g.gain.linearRampToValueAtTime(accent ? 0.9 : 0.6, t + 0.001);
-  g.gain.exponentialRampToValueAtTime(0.001, t + 0.04);
+  g.gain.linearRampToValueAtTime(accent ? 0.9 : 0.6, t + 0.003);   // zachte aanzet: smal spectrum, makkelijk weg te filteren
+  g.gain.exponentialRampToValueAtTime(0.001, t + 0.045);
   osc.connect(g).connect(out);
   osc.start(t);
   osc.stop(t + 0.05);

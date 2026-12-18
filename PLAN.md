@@ -1,6 +1,6 @@
 # PLAN – Slagpatroon-app
 
-Stand: 18 december 2026. Stap 1 t/m 3 zijn af. Stap 4 (metronoom, opnemen, kalibratie; §2d) is door de gebruiker op de iPhone getest en goedgekeurd (18 dec 2026). Stap 5 is nog niet begonnen.
+Stand: 18 december 2026. Stap 1 t/m 3 zijn af. Stap 4 (metronoom, opnemen, kalibratie; §2d) is goedgekeurd (18 dec 2026). Stap 5 (slagen herkennen, automatische tests; §2e) is gebouwd en getest; wacht op test en akkoord van de gebruiker.
 
 Dit document is bedoeld om in een nieuwe sessie zonder voorkennis direct verder te kunnen.
 
@@ -24,7 +24,7 @@ Een statische webapp die via de microfoon hoort welk slagpatroon iemand op gitaa
   git push origin claude/elegant-hamilton-q9df9o:main
   ```
 
-- **Publiceren:** GitHub Pages via GitHub Actions (`.github/workflows/pages.yml`) bij elke push naar `main`. In de repo staat Settings → Pages → Source op "GitHub Actions". De workflow kopieert alleen `index.html`, `template.html`, `css/` en `js/` naar de site en vervangt `?v=dev` door de commit-hash.
+- **Publiceren:** GitHub Pages via GitHub Actions (`.github/workflows/pages.yml`) bij elke push naar `main`. In de repo staat Settings → Pages → Source op "GitHub Actions". De workflow draait eerst `node tests/run.mjs` (faalt die, dan wordt er niet gepubliceerd) en kopieert dan `index.html`, `template.html`, `test.html`, `css/`, `js/` en `fonts/` naar de site en vervangt `?v=dev` door de commit-hash.
 - **Leidend voor de opmaak:** `Instructies-slagpatroon-songvorm/INSTRUCTIES.md` plus de voorbeelden in die map. Wijzigt de opmaak, werk dan INSTRUCTIES.md bij en maak de templates en voorbeelden opnieuw (zie §6).
 - **Lettertype:** Tahoma, met Verdana en sans-serif als reserve. iOS heeft geen Tahoma, dus breedtes worden in Verdana geschat.
 - **Ontwikkelaanpak:** geen build-stap en geen externe libraries. ES-modules in de browser.
@@ -159,6 +159,22 @@ Het blad is A4 staand: 197 mm bruikbare breedte en marges van 10 / 6,5 / 7 / 6,5
 - **Kalibratie** (`measureLatency`): 1 maat voortellen + 2 maten waarin je op elke klik aanslaat. Per klik de sterkste energiestijging (hoogdoorlaat, frames van ~1,3 ms) binnen −80 ms…+600 ms; mediaan = vertraging. Minstens de helft van de aanslagen moet gehoord zijn, anders een melding. Opgeslagen per apparaat in `localStorage` `slagpatroon.latency` (ms).
 - **Getest (Chromium met nep-microfoon uit een wav met aanslagen op 120 BPM):** kalibratie 8 van 8 aanslagen gehoord; opname van Intro + Verse 2x + Intro (6 maten op 120 BPM) = 12 s; maat en tel lopen mee, markering in het blad, automatisch stoppen. Door de gebruiker op de iPhone getest: alles goed.
 
+## 2e. Wat in stap 5 is gedaan (slagen herkennen en automatische tests)
+
+- **`js/recognize.js`** (pure functies, browser én Node):
+  - `downsample`: 44,1/48 kHz → 22,05/24 kHz (filter [¼ ½ ¼], factor 2), zodat venster en stap in tijd gelijk blijven.
+  - `spectralFlux`: STFT, venster 1024 (~45 ms), stap ~2,7 ms, Hann, log-magnitude `log1p(1000·|X|)`, positieve toename per bin opgeteld over 60–8000 Hz. De bins binnen ±120 Hz van de klikfrequenties (1320 en 1760 Hz) tellen niet mee: klik-lekkage wordt zo geen slag.
+  - `pickOnsets`: drempel = max(globale ondergrens, lopende mediaan (250 ms) × 1,5 + marge); lokaal maximum; minimale afstand min(60 ms, 0,45 vakje), de sterkste wint.
+  - `cellPositions` / `quantize`: aanslag (minus vertraging uit de kalibratie, minus begin van maat 1) naar het dichtstbijzijnde vakje; shuffle: tweede vakje van elk paar op 2/3 (niet bij 6/8). Verder dan 0,3 vakje ernaast → onzeker (`u`, oranje stippelrand). Verder dan 0,75 vakje: genegeerd.
+  - `recognizeTake(take, song)`: per vakje van het origineel stemmen over alle keren dat het gespeeld is (Repeats, Repeat of): slag als minstens de helft van de keren. Richting voorlopig `habitDir` (neer op de tel/even vakjes, op ertussen); accent, gedempt en richting volgen in stap 6/7. Vakjes die niet gespeeld zijn (opname gestopt) blijven `null` = onveranderd.
+- **In de app:** na een opname draait de herkenning in een Web Worker (`js/recognize-worker.js`; lukt dat niet, dan in de hoofdthread). De slagen komen in het blad als één Undo-stap; staat er al iets in die vakjes, dan eerst een bevestiging. Akkoorden en aanwijzingen blijven staan. Melding: aantal slagen en aantal onzekere vakjes.
+- **Testopnames (`js/synth.js`):** gitaarslag uit 6 snaren (Karplus-Strong, aanslag laagdoorlaat ~4 kHz, uitklinken ~1,5 s, afgedempt door de volgende slag), neer van laag naar hoog en op (4 hoge snaren, zachter) met 4–9 ms tussen de snaren, gedempte slag (korte ruisstoot), accent, ruis, klik-lekkage (zelfde klik als de app), vertraging 60 ms, timing ±10 ms. Altijd gemaakt op 22,05 kHz en omgezet naar 44,1/48 kHz. Deterministisch (vaste seed). Patronen per maatsoort/resolutie in `PATTERNS`.
+- **Testset (`testCases`):** 4/4, 3/4 en 6/8, elk in 8e en 16e, op 80, 100 en 140 BPM (6/8 16e niet op 140), plus 4/4 8e shuffle op 80 en 120: 19 gevallen, 1472 vakjes. Score per geval: goed / gemist / extra / onzeker. Eis: elk geval ≥ 95 %, totaal ≥ 97 %. Resultaat nu: 1471 van 1472 (99,9 %).
+  - `node tests/run.mjs` (Node 18+), ook als stap in `.github/workflows/pages.yml` vóór het publiceren: faalt de test, dan wordt er niet gepubliceerd.
+  - `test.html` in de app: dezelfde test met een tabel.
+  - Zwaardere varianten (alleen handmatig getest): timing ±15 ms 99,5 %, ruis 0,02 99,3 %, sterke klik-lekkage 100 %, ±12 ms + ruis + lekkage 99,6 %.
+- **Getest in Chromium met nep-microfoon** (wav met een aanslag elke 0,5 s, 120 BPM, niet gekalibreerd): 12 slagen, elk op een tel, allemaal onzeker (fase van het bestand ligt tussen de vakjes); werker, invullen en melding werken.
+
 ## 3. Bestanden (aangemaakt in stap 1; in stap 2 gewijzigd: `render.js`, `model.js`, `app.css`, `index.html`, INSTRUCTIES.md, README, PLAN)
 
 | Bestand | Inhoud |
@@ -172,6 +188,11 @@ Het blad is A4 staand: 197 mm bruikbare breedte en marges van 10 / 6,5 / 7 / 6,5
 | `js/glyphs.js` | Contouren van de maatsoortcijfers 2, 3, 4, 6 en 8. |
 | `js/verdana.js` | Breedtetabel Verdana (tekens 32–255) en `verdanaWidth(text, sizeMm)`. |
 | `js/audio.js` | Metronoom, opname (`runTake`) en kalibratie (`measureLatency`). |
+| `js/recognize.js` | Slagherkenning (stap 5): `spectralFlux`, `pickOnsets`, `quantize`, `recognizeTake`. |
+| `js/recognize-worker.js` | Web Worker die `recognizeTake` buiten de hoofdthread draait. |
+| `js/synth.js` | Testopnames met gegenereerd geluid, `PATTERNS`, `testCases`, `score`. |
+| `tests/run.mjs` | Automatische test van de herkenning (Node, ook in GitHub Actions). |
+| `test.html` | Dezelfde test in de browser. |
 | `js/recorder-worklet.js` | AudioWorklet die de microfoon in blokken met framenummer doorgeeft. |
 | `js/chordfont.js` | Breedtetabel Roboto Condensed Bold (tekens 32–126), maten van ♯/♭ uit Noto Music, `rcWidth(text)`. |
 | `fonts/` | Roboto Condensed Bold en Noto Music (woff2, SIL OFL) voor de akkoorden. |
@@ -243,7 +264,7 @@ Zie §2c.
 - **Kalibratie van de vertraging** van koptelefoon en microfoon: 2 maten op de klik aanslaan. Bluetooth vertraagt 150–250 ms.
 - Audio wordt nergens opgeslagen of verstuurd; na de analyse wordt die weggegooid.
 
-### Stap 5 – Slagen herkennen en automatische tests
+### Stap 5 – Slagen herkennen en automatische tests (gebouwd, wacht op akkoord; zie §2e)
 
 - **Onset detection:** spectral flux (STFT, stapgrootte ca. 2,7 ms) met een adaptieve drempel en piekdetectie. Zet elke aanslag op het dichtstbijzijnde vakje (8e of 16e). Ligt een aanslag ver tussen twee vakjes, dan is het vakje onzeker (`u: true`).
 - **Testopnames met gegenereerd geluid:** bekende patronen op een vast tempo (gitaarslag uit 6 snaren, gedempte slagen, accenten, ruis, wat klik-lekkage).

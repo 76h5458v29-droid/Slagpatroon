@@ -1,6 +1,7 @@
 // Hoofdscript: instellingen, song form, opslag en weergave. UI-teksten in het Engels.
 import { defaultSong, normalizeSong, newId, PART_NAMES, CUSTOM_NAME_MAX, partLabel as labelOf, variantLabel, canMove, repeatSources, NOTE_LETTERS, ACCIDENTALS, CHORD_TYPES, CHORD_EXT_MAX, chordString, parseChord, FILL_CYCLE, isStroke, ANN_TYPES, ANN_SPAN, ANN_LABEL, cellsPerBar, playOrder } from './model.js?v=dev';
 import { runTake, measureLatency, beatsPerBar, audioSupported } from './audio.js?v=dev';
+import { recognizeTake } from './recognize.js?v=dev';
 import { renderSheet } from './render.js?v=dev';
 
 const STORE_KEY = 'slagpatroon.song.v1';
@@ -549,7 +550,12 @@ async function record(mode) {
       res.songSnapshot = JSON.parse(JSON.stringify(song));
       lastTake = res;
       const played = Math.max(0, res.samples.length / res.sampleRate - res.songStart);
-      $('rec-result').textContent = `${res.aborted ? 'Stopped. ' : ''}Recorded ${fmtTime(played)} (${res.sampleRate / 1000} kHz). Recognising the strums follows in step 5.`;
+      const head = `${res.aborted ? 'Stopped. ' : ''}Recorded ${fmtTime(played)}.`;
+      $('rec-result').textContent = `${head} Recognising the strums…`;
+      $('rec-where').textContent = 'Recognising the strums…';
+      $('rec-beat').textContent = '';
+      const r = await recognize(res, res.songSnapshot);
+      $('rec-result').textContent = `${head} ${applyRecognition(r)}`;
     }
   } catch (e) {
     $('rec-result').textContent = errText(e);
@@ -560,6 +566,41 @@ async function record(mode) {
     $('rec-live').hidden = true;
     $('rec-start').disabled = $('rec-cal').disabled = false;
   }
+}
+// Herkenning in een Web Worker (scherm blijft reageren); lukt dat niet, dan hier.
+function recognize(t, s) {
+  const msg = { take: { samples: t.samples.slice(), sampleRate: t.sampleRate, songStart: t.songStart, barDur: t.barDur, latencyMs: t.latencyMs }, song: s };
+  return new Promise((resolve, reject) => {
+    let w;
+    try { w = new Worker(new URL('./recognize-worker.js?v=dev', import.meta.url), { type: 'module' }); }
+    catch (e) { try { resolve(recognizeTake(msg.take, s)); } catch (err) { reject(err); } return; }
+    w.onmessage = e => { w.terminate(); e.data.ok ? resolve(e.data.result) : reject(new Error(e.data.error)); };
+    w.onerror = e => { w.terminate(); try { resolve(recognizeTake(msg.take, s)); } catch (err) { reject(err); } e.preventDefault?.(); };
+    w.postMessage(msg, [msg.take.samples.buffer]);
+  });
+}
+// Herkende slagen in het blad zetten (één Undo-stap). Alleen vakjes die gespeeld zijn;
+// akkoorden en aanwijzingen blijven. Staat er al iets, dan eerst vragen.
+function applyRecognition(r) {
+  const changes = {};
+  let had = false;
+  for (const [pid, arr] of Object.entries(r.cells)) {
+    const cur = song.cells[pid];
+    if (!cur || cur.length !== arr.length) continue;                 // nummer intussen gewijzigd
+    changes[pid] = cur.map((c, i) => {
+      if (!arr[i]) return c;
+      if (c.d || c.a || c.s || c.f) had = true;
+      return arr[i];
+    });
+  }
+  if (!Object.keys(changes).length) return 'Nothing to fill in (the song form changed after recording).';
+  if (had && !confirm('Replace the filled-in strokes with what was recognised? (Undo can bring them back.)')) {
+    return 'Recognised strokes not filled in.';
+  }
+  update({ cells: { ...song.cells, ...changes } });
+  const n = r.strokes, u = r.uncertain;
+  return `${n} stroke${n === 1 ? '' : 's'} filled in` + (u ? `, ${u} uncertain (orange dashed: check these).` : '.') +
+    ' Direction is a guess (down on the beat, up in between) until step 7.';
 }
 $('rec-start').addEventListener('click', () => record('take'));
 $('rec-cal').addEventListener('click', () => record('cal'));
