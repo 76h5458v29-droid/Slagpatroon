@@ -1,5 +1,5 @@
 // Hoofdscript: instellingen, song form, opslag en weergave. UI-teksten in het Engels.
-import { defaultSong, normalizeSong, newId, PART_NAMES, CUSTOM_NAME_MAX, partLabel as labelOf, variantLabel, canMove, repeatSources, NOTE_LETTERS, ACCIDENTALS, CHORD_TYPES, CHORD_EXT_MAX, chordString, parseChord, FILL_CYCLE, isStroke, ANN_TYPES, ANN_SPAN, ANN_LABEL, cellsPerBar, playOrder, guideAt, defaultGuide, allDownGuide, firstGridPart } from './model.js?v=dev';
+import { defaultSong, normalizeSong, newId, PART_NAMES, CUSTOM_NAME_MAX, partLabel as labelOf, variantLabel, canMove, repeatSources, NOTE_LETTERS, ACCIDENTALS, CHORD_TYPES, CHORD_EXT_MAX, chordString, parseChord, FILL_CYCLE, isStroke, ANN_TYPES, ANN_SPAN, ANN_LABEL, cellsPerBar, playOrder, guideAt, defaultGuide, allDownGuide, hasArrows, isFirstBar } from './model.js?v=dev';
 import { runTake, measureLatency, beatsPerBar, audioSupported } from './audio.js?v=dev';
 import { recognizeTake } from './recognize.js?v=dev';
 import { renderSheet } from './render.js?v=dev';
@@ -249,14 +249,15 @@ sheet.addEventListener('pointerdown', e => {
   lastPointerMouse = e.pointerType === 'mouse';
   const el = e.target.closest('.hit');
   if (!el || (e.pointerType === 'mouse' && e.button !== 0)) return;
-  const kind = ['fill', 'ann', 'arrow', 'guide-add', 'guide'].find(k => el.classList.contains('hit-' + k)) || 'chord';
+  const kind = ['fill', 'ann', 'arrow'].find(k => el.classList.contains('hit-' + k)) || 'chord';
   press = { pid: el.dataset.part, i: Number(el.dataset.i), kind, x: e.clientX, y: e.clientY, long: false, timer: null };
-  if (kind === 'fill') {
+  if (kind === 'fill' || kind === 'arrow') {
     press.timer = setTimeout(() => {
       if (!press) return;
       press.long = true;
       if (navigator.vibrate) navigator.vibrate(15);
-      openMarks(press.pid, press.i);
+      if (press.kind === 'fill') openMarks(press.pid, press.i);
+      else openGuide(press.pid, Math.floor(press.i / cellsPerBar(song.ts, song.res)));
     }, LONG_MS);
   }
 });
@@ -272,8 +273,7 @@ sheet.addEventListener('pointerup', e => {
   const el = e.target.closest('.hit');
   if (!el || el.dataset.part !== p.pid || Number(el.dataset.i) !== p.i) return;
   if (p.kind === 'fill') cycleCell(p.pid, p.i);
-  else if (p.kind === 'arrow') flipArrow(p.pid, p.i);
-  else if (p.kind === 'guide-add') setGuide(p.pid, p.i, defaultGuide(cellsPerBar(song.ts, song.res)));
+  else if (p.kind === 'arrow') tapArrow(p.pid, p.i);
   // akkoord, aanwijzing of pijltjespaneel: paneel pas openen bij het click-event van dezelfde tik,
   // anders valt die klik meteen op een knop in het paneel
   else panelTap = p;
@@ -285,7 +285,6 @@ sheet.addEventListener('click', e => {
   const el = e.target.closest('.hit');
   if (!t || !el || el.dataset.part !== t.pid || Number(el.dataset.i) !== t.i) return;
   if (t.kind === 'chord') openChord(t.pid, t.i);
-  else if (t.kind === 'guide') openGuide(t.pid, t.i);
   else openAnn(t.pid, t.i);
 });
 function cancelPress() {
@@ -298,6 +297,7 @@ sheet.addEventListener('contextmenu', e => {
   if (!el) return;
   e.preventDefault();
   if (lastPointerMouse && el.classList.contains('hit-fill')) openMarks(el.dataset.part, Number(el.dataset.i));
+  if (lastPointerMouse && el.classList.contains('hit-arrow')) openGuide(el.dataset.part, Math.floor(Number(el.dataset.i) / cellsPerBar(song.ts, song.res)));
 });
 
 // Panelen: een klik telt pas na een pointerdown ín het paneel. Zo valt het loslaten
@@ -312,40 +312,42 @@ function openDlg(dlg) {
 }
 
 // ---- pijltjes boven het grid ----
-// Standaard neer-op-neer-op boven de eerste maat. Tik boven een maat: pijltjes erbij
-// (neer-op). Tik op een pijltje: omdraaien. Tik op de noten: paneel.
+// Boven de eerste maat standaard neer-op. Tik boven een vakje: neer → op → leeg. Tik
+// boven het eerste vakje van een maat zonder pijltjes: de hele maat neer-op. Lang
+// indrukken (of rechtsklik): paneel voor de hele maat.
 function setGuide(pid, bar, pat) {
   const g = { ...((song.guides || {})[pid] || {}) };
+  // boven de eerste maat 'geen pijltjes' bewaren als puntjes (anders komt neer-op terug)
+  if (!hasArrows(pat)) pat = isFirstBar(song, pid, bar) ? '.'.repeat(cellsPerBar(song.ts, song.res)) : null;
   if (pat) g[bar] = pat; else delete g[bar];
   const guides = { ...(song.guides || {}) };
   if (Object.keys(g).length) guides[pid] = g; else delete guides[pid];
   update({ guides });
 }
-function flipArrow(pid, i) {
+const NEXT_ARROW = { '.': 'D', D: 'U', U: '.' };
+function tapArrow(pid, i) {
   const cpb = cellsPerBar(song.ts, song.res);
   const bar = Math.floor(i / cpb), j = i % cpb;
   const pat = guideAt(song, pid, bar);
-  if (!pat) return;
-  setGuide(pid, bar, pat.slice(0, j) + (pat[j] === 'U' ? 'D' : 'U') + pat.slice(j + 1));
+  if (!hasArrows(pat) && j === 0) { setGuide(pid, bar, defaultGuide(cpb)); return; }
+  const cur = pat || '.'.repeat(cpb);
+  setGuide(pid, bar, cur.slice(0, j) + NEXT_ARROW[cur[j]] + cur.slice(j + 1));
 }
 const guideDlg = $('guide-dialog');
 armOnPress(guideDlg);
-let guideAt_ = null;   // { pid, bar }
+let guideFor = null;   // { pid, bar }
 function openGuide(pid, bar) {
-  guideAt_ = { pid, bar };
-  const first = firstGridPart(song);
-  const isFirst = first && first.id === pid && bar === 0;
-  $('guide-remove').textContent = isFirst ? 'Reset' : 'Remove';
+  guideFor = { pid, bar };
   openDlg(guideDlg);
 }
 function closeGuide(pat) {
-  if (guideAt_ && pat !== undefined) setGuide(guideAt_.pid, guideAt_.bar, pat);
-  guideAt_ = null;
+  if (guideFor && pat !== undefined) setGuide(guideFor.pid, guideFor.bar, pat);
+  guideFor = null;
   guideDlg.close();
 }
 $('guide-du').addEventListener('click', () => closeGuide(defaultGuide(cellsPerBar(song.ts, song.res))));
 $('guide-d').addEventListener('click', () => closeGuide(allDownGuide(cellsPerBar(song.ts, song.res))));
-$('guide-remove').addEventListener('click', () => closeGuide(null));
+$('guide-remove').addEventListener('click', () => closeGuide(''));
 $('guide-cancel').addEventListener('click', () => closeGuide(undefined));
 
 // ---- paneel accent / staccato / palm mute ----

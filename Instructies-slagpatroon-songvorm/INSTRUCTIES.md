@@ -1,4 +1,4 @@
-# Instructies: slagpatroon-songvorm (versie 17 dec 2026, bijgewerkt: kop zonder Feel-label, herhalingen op één regel, deelnaam boven de akkoordrij, paginering, nummering van delen, 2x, Verse 1 + 2, verwijzing = Verse N, akkoorden, tekens en aanwijzingen, akkoordfont en akkoordkiezer in stappen, noten boven de pijltjes en pijltjes boven elke maat)
+# Instructies: slagpatroon-songvorm (versie 17 dec 2026, bijgewerkt: kop zonder Feel-label, herhalingen op één regel, deelnaam boven de akkoordrij, paginering, nummering van delen, 2x, Verse 1 + 2, verwijzing = Verse N, akkoorden, tekens en aanwijzingen, akkoordfont en akkoordkiezer in stappen, noten boven de pijltjes, noten alleen boven maat 1 en pijltjes per vakje)
 
 Deze versie vervangt alle eerdere instructies over de songvorm (de oude liggende "Songvorm" met 4 grids en de staande versie met puntjesregels boven elk grid). Bekijk eerst de voorbeelden in deze map; die zijn leidend als tekst en beeld ooit verschillen.
 
@@ -131,9 +131,13 @@ Er staat géén puntjesregel meer boven een grid.
   - 4/4: 8e per 2 tellen, 16e per tel;
   - 3/4: 8e en 16e per tel;
   - 6/8: 8e per 3, 16e per 6.
-- Variatie: boven elke maat kunnen noten en pijltjes erbij gezet worden, met een eigen patroon (bijv. alles neer ↓↓↓↓, of een enkel pijltje omgedraaid). Zo'n patroon geldt vanaf die maat tot de volgende maat met pijltjes. Zonder variatie geldt overal neer-op.
-- Een grid-regel met noten en pijltjes boven één van zijn maten krijgt daarvoor 0,73 cm extra ruimte erboven.
-- In de app: tik boven een maat om noten en pijltjes erbij te zetten (neer-op); tik op een pijltje om het om te draaien; tik op de noten voor All down, Down up (standard) of Remove (bij de eerste maat: Reset naar neer-op).
+- Getekende noten staan alleen boven de allereerste maat; nergens anders.
+- Variatie: boven elk vakje kan een los pijltje (neer of op) gezet worden, of boven een maat een heel patroon (neer-op of alles neer). Een pijltje geldt voor die plek in de maat tot er in een latere maat op dezelfde plek een ander pijltje staat. Zonder variatie geldt overal neer-op.
+- Ruimte boven een grid-regel: met de noten (eerste maat) 0,73 cm extra; met alleen pijltjes 0,22 cm extra; zonder pijltjes niets extra.
+- In de app, tik boven een vakje:
+  - eerste vakje van een maat zonder pijltjes: de hele maat neer-op;
+  - anders per tik: neer → op → leeg.
+- Lang indrukken (of rechtsklik) boven een maat: paneel met Down up (standard), All down en Remove all arrows voor de hele maat.
 - Bij het herkennen van een opname bepalen de pijltjes voorlopig de richting van elke slag.
 
 ## Lege template (om te printen)

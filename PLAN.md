@@ -183,6 +183,14 @@ Het blad is A4 staand: 197 mm bruikbare breedte en marges van 10 / 6,5 / 7 / 6,5
 - **Opmaak:** `layoutBlocks` zet `guide: true` op een grid-regel met pijltjes boven één van zijn maten; die regel krijgt `TOP_EXTRA` (7,3 mm) erbij (`gridH(blk.guide)`). De deelnaam krimpt tot L als er noten boven de eerste maat van de regel staan.
 - **Bediening:** klikvlakken `hit-guide-add` (boven een maat zonder pijltjes: patroon neer-op erbij), `hit-arrow` (per vakje: omdraaien), `hit-guide` (de noten: paneel `#guide-dialog` met Down up, All down, Remove/Reset, Cancel). Alles via `update()`, dus met Undo.
 
+## 2g. Pijltjes per vakje (step 5b, op verzoek van de gebruiker)
+
+- Getekende noten alleen boven maat 1 van het eerste grid (`blk.firstGrid`).
+- **Data:** patroon per maat mag `.` bevatten (geen pijltje): `/^[DU.]+$/`. Een maat zonder pijltjes wordt verwijderd; voor maat 1 wordt `'........'` bewaard, anders komt neer-op terug.
+- **guideMap:** per vakpositie: een pijltje geldt tot er in een latere maat op dezelfde positie een ander staat; start neer-op.
+- **Opmaak:** `layoutBlocks` zet `arrows` op een regel met pijltjes. Extra ruimte (`topExtra`): eerste grid `TOP_EXTRA` 7,3 mm, regel met pijltjes `ARROW_EXTRA` 2,2 mm, anders 0. Deelnaam krimpt tot L bij noten of pijltjes boven de eerste maat van de regel.
+- **Bediening:** één klikvlak per vakje (`hit-arrow`, hele ruimte boven de akkoordrij). Tik: eerste vakje van een lege maat → hele maat neer-op; anders `.` → D → U → `.` (`tapArrow`). Lang indrukken of rechtsklik: `#guide-dialog` voor de hele maat. Vervangt `hit-guide-add` en `hit-guide`.
+
 ## 3. Bestanden (aangemaakt in stap 1; in stap 2 gewijzigd: `render.js`, `model.js`, `app.css`, `index.html`, INSTRUCTIES.md, README, PLAN)
 
 | Bestand | Inhoud |

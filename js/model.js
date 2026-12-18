@@ -32,33 +32,38 @@ export function habitDir(indexInBar) {
   return indexInBar % 2 === 0 ? 'down' : 'up';
 }
 
-// Pijltjes boven het grid (richting per vakje). Standaard neer-op-neer-op; boven de
-// allereerste maat staan ze altijd. Zet de gebruiker boven een maat een variatie
-// (bijv. alles neer), dan geldt die vanaf die maat tot de volgende variatie.
+// Pijltjes boven het grid (richting per vakje): 'D' neer, 'U' op, '.' geen pijltje.
+// Boven de allereerste maat staan standaard noten en neer-op-pijltjes. Elders zet de
+// gebruiker per vakje een pijltje (of een hele maat neer-op). Een pijltje geldt voor
+// dat vakje van de maat tot er op die plek in een latere maat een ander pijltje staat.
 export const defaultGuide = cpb => Array.from({ length: cpb }, (_, i) => (i % 2 ? 'U' : 'D')).join('');
 export const allDownGuide = cpb => 'D'.repeat(cpb);
-// Eerste originele part (met grid): daar staan de pijltjes altijd boven maat 1.
+export const hasArrows = pat => Boolean(pat && /[DU]/.test(pat));
+// Eerste originele part (met grid): daar staan de noten boven maat 1.
 export const firstGridPart = song => song.parts.find(p => !p.repeatOf) || null;
-// Patroon dat boven deze maat getekend wordt, of null.
+export function isFirstBar(song, partId, bar) {
+  const first = firstGridPart(song);
+  return Boolean(first && first.id === partId && bar === 0);
+}
+// Pijltjes boven deze maat (string per vakje), of null.
 export function guideAt(song, partId, bar) {
   const g = (song.guides || {})[partId];
   if (g && g[bar]) return g[bar];
-  const first = firstGridPart(song);
-  return first && first.id === partId && bar === 0 ? defaultGuide(cellsPerBar(song.ts, Number(song.res))) : null;
+  return isFirstBar(song, partId, bar) ? defaultGuide(cellsPerBar(song.ts, Number(song.res))) : null;
 }
-// Geldend patroon per maat van elk origineel part (in de volgorde van het blad):
-// { [partId]: ['DUDU…' per maat] }.
+// Geldende richting per vakje van elke maat van elk origineel part (in de volgorde
+// van het blad): { [partId]: ['DUDU…' per maat] }. Begint als neer-op.
 export function guideMap(song) {
   const cpb = cellsPerBar(song.ts, Number(song.res));
-  let cur = defaultGuide(cpb);
+  const cur = defaultGuide(cpb).split('');
   const out = {};
   for (const p of song.parts) {
     if (p.repeatOf) continue;
     out[p.id] = [];
     for (let b = 0; b < p.bars; b++) {
       const g = guideAt(song, p.id, b);
-      if (g) cur = g;
-      out[p.id].push(cur);
+      if (g) for (let j = 0; j < cpb; j++) if (g[j] === 'D' || g[j] === 'U') cur[j] = g[j];
+      out[p.id].push(cur.join(''));
     }
   }
   return out;
@@ -156,10 +161,10 @@ export function normalizeSong(song) {
   for (const p of s.parts) {
     if (p.repeatOf) continue;
     const n = p.bars * cpb;
-    // pijltjes boven een maat: { [maat]: 'DUDU…' } (D = neer, U = op, één per vakje)
+    // pijltjes boven een maat: { [maat]: 'DU.U…' } (D = neer, U = op, . = geen pijltje)
     const g = {};
     for (const [bar, pat] of Object.entries((s.guides || {})[p.id] || {})) {
-      if (Number(bar) < p.bars && typeof pat === 'string' && /^[DU]+$/.test(pat) && pat.length === cpb) g[Number(bar)] = pat;
+      if (Number(bar) < p.bars && typeof pat === 'string' && /^[DU.]+$/.test(pat) && pat.length === cpb) g[Number(bar)] = pat;
     }
     if (Object.keys(g).length) guides[p.id] = g;
     const oldC = (s.cells || {})[p.id] || [];
@@ -289,7 +294,7 @@ function clampInt(v, min, max, def) {
 }
 
 // Blokken op het blad, in de volgorde van het nummer.
-// grid: { type:'grid', part, label, partIndex, bars:[barInPart...], firstRow, lastRow, firstGrid, guide }
+// grid: { type:'grid', part, label, partIndex, bars:[barInPart...], firstRow, lastRow, firstGrid, arrows }
 // name: { type:'name', srcId, label, times, ref }  (ref: '= Verse 1' bij een verse)  ('Repeat of': alleen de naam, met "2x" bij meer keer, behalve bij een verse;
 //        losse herhalingen van hetzelfde part direct na elkaar worden samengevoegd)
 export function layoutBlocks(song) {
@@ -313,8 +318,8 @@ export function layoutBlocks(song) {
       blocks.push({
         type: 'grid', part, label, partIndex, bars,
         firstRow: b === 0, lastRow: b + per >= part.bars, firstGrid,
-        // ruimte boven de regel voor noten en pijltjes
-        guide: bars.some(k => guideAt(song, part.id, k)),
+        // ruimte boven de regel voor pijltjes (de noten staan alleen bij firstGrid)
+        arrows: bars.some(k => hasArrows(guideAt(song, part.id, k))),
       });
       firstGrid = false;
     }
