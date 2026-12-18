@@ -1,6 +1,6 @@
 # PLAN – Slagpatroon-app
 
-Stand: 18 december 2026. Stap 1 t/m 3 zijn af. Stap 4 (metronoom, opnemen, kalibratie) is gebouwd en getest (§2d); wacht op test en akkoord van de gebruiker. Stap 5 is nog niet begonnen.
+Stand: 18 december 2026. Stap 1 t/m 3 zijn af. Stap 4 (metronoom, opnemen, kalibratie; §2d) is door de gebruiker op de iPhone getest en goedgekeurd (18 dec 2026). Stap 5 is nog niet begonnen.
 
 Dit document is bedoeld om in een nieuwe sessie zonder voorkennis direct verder te kunnen.
 
@@ -157,7 +157,7 @@ Het blad is A4 staand: 197 mm bruikbare breedte en marges van 10 / 6,5 / 7 / 6,5
   - Resultaat: `{ samples, sampleRate, songStart, beatDur, barDur, bars, countIn, clicks, aborted }`, tijden in s vanaf het begin van het voortellen. De app bewaart dit in `lastTake` (alleen geheugen) met `latencyMs` en een kopie van het nummer, voor stap 5. Kliktijden zitten erin, zodat stap 5 klik-lekkage kan wegfilteren.
   - Tijdens het spelen: vaste balk onderin met part (met `(1/2)` bij Repeats), maat, tel (groot) en een niveaumeter; de lopende maat licht geel op in het blad (`.hit.now`, bij een herhaling het grid van het origineel) en scrollt in beeld. Positie = `currentTime − outputLatency`, dus wat je hoort. Scherm blijft aan (Wake Lock, waar ondersteund).
 - **Kalibratie** (`measureLatency`): 1 maat voortellen + 2 maten waarin je op elke klik aanslaat. Per klik de sterkste energiestijging (hoogdoorlaat, frames van ~1,3 ms) binnen −80 ms…+600 ms; mediaan = vertraging. Minstens de helft van de aanslagen moet gehoord zijn, anders een melding. Opgeslagen per apparaat in `localStorage` `slagpatroon.latency` (ms).
-- **Getest (Chromium met nep-microfoon uit een wav met aanslagen op 120 BPM):** kalibratie 8 van 8 aanslagen gehoord; opname van Intro + Verse 2x + Intro (6 maten op 120 BPM) = 12 s; maat en tel lopen mee, markering in het blad, automatisch stoppen. Op een echt apparaat nog niet getest (sandbox).
+- **Getest (Chromium met nep-microfoon uit een wav met aanslagen op 120 BPM):** kalibratie 8 van 8 aanslagen gehoord; opname van Intro + Verse 2x + Intro (6 maten op 120 BPM) = 12 s; maat en tel lopen mee, markering in het blad, automatisch stoppen. Door de gebruiker op de iPhone getest: alles goed.
 
 ## 3. Bestanden (aangemaakt in stap 1; in stap 2 gewijzigd: `render.js`, `model.js`, `app.css`, `index.html`, INSTRUCTIES.md, README, PLAN)
 
@@ -234,7 +234,7 @@ Zie §2a. Na akkoord van de gebruiker: stap 3.
 
 Zie §2c.
 
-### Stap 4 – Metronoom en opnemen (gebouwd, wacht op akkoord; zie §2d)
+### Stap 4 – Metronoom en opnemen (af, goedgekeurd; zie §2d)
 
 - Gebruik `getUserMedia` met `echoCancellation`, `noiseSuppression` en `autoGainControl` op false. Opname via AudioWorklet in dezelfde AudioContext als de klik, voor sample-nauwkeurige timing.
 - **Na Start:** 1 maat voortellen met een klik, daarna meeklikken op het tempo.

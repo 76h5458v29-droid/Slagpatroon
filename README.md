@@ -11,7 +11,7 @@ Zie `PLAN.md` voor details, keuzes en de resterende stappen.
 - [x] Stap 1: instellingen, song form en blad (A4 staand, volgens `Instructies-slagpatroon-songvorm`)
 - [x] Stap 2: paginering (nieuwe A4-pagina alleen als de vorige vol is; grids nooit gesplitst, regels van een part mogen over twee pagina's)
 - [x] Stap 3: corrigeren, akkoorden, ongedaan maken, pdf
-- [x] Stap 4: metronoom en opnemen (wacht op test)
+- [x] Stap 4: metronoom en opnemen
 - [ ] Stap 5: slagen herkennen en automatische tests
 - [ ] Stap 6: accent en gedempte slag
 - [ ] Stap 7: richting (experimenteel) en herhalingen samenvoegen
