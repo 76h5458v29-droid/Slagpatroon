@@ -1,4 +1,4 @@
-# Instructies: slagpatroon-songvorm (versie 17 dec 2026, bijgewerkt: kop zonder Feel-label, herhalingen op één regel, deelnaam boven de akkoordrij, paginering, nummering van delen, 2x, Verse 1 + 2, verwijzing = Verse N, akkoorden, tekens en aanwijzingen, akkoordfont en akkoordkiezer in stappen)
+# Instructies: slagpatroon-songvorm (versie 17 dec 2026, bijgewerkt: kop zonder Feel-label, herhalingen op één regel, deelnaam boven de akkoordrij, paginering, nummering van delen, 2x, Verse 1 + 2, verwijzing = Verse N, akkoorden, tekens en aanwijzingen, akkoordfont en akkoordkiezer in stappen, noten boven de pijltjes en pijltjes boven elke maat)
 
 Deze versie vervangt alle eerdere instructies over de songvorm (de oude liggende "Songvorm" met 4 grids en de staande versie met puntjesregels boven elk grid). Bekijk eerst de voorbeelden in deze map; die zijn leidend als tekst en beeld ooit verschillen.
 
@@ -124,14 +124,17 @@ Er staat géén puntjesregel meer boven een grid.
 
 ## Pijltjes en getekende noten
 
-- Alleen boven de allereerste maat van het nummer (niet opnieuw op pagina 2), dus de eerste maat van het eerste grid.
-- Ze staan boven de akkoordrij: eerst de pijltjes, daaronder de noten.
-- Pijltjes ↓↑ om en om, één per vakje. De stok van elke noot staat recht onder het pijltje.
+- Boven de allereerste maat van het nummer (de eerste maat van het eerste grid; niet opnieuw op pagina 2) staan altijd getekende noten en pijltjes.
+- Volgorde van boven naar beneden: eerst de noten, daaronder de pijltjes, direct boven de akkoordrij.
+- Eén pijltje per vakje, recht onder de stok van de noot. Standaard om en om neer-op (↓↑↓↑).
 - Balken:
   - 4/4: 8e per 2 tellen, 16e per tel;
   - 3/4: 8e en 16e per tel;
   - 6/8: 8e per 3, 16e per 6.
-- Verandert het slagpatroon verderop in het nummer, dan komen pijltjes en noten op die plek boven die maat. Anders niet herhalen.
+- Variatie: boven elke maat kunnen noten en pijltjes erbij gezet worden, met een eigen patroon (bijv. alles neer ↓↓↓↓, of een enkel pijltje omgedraaid). Zo'n patroon geldt vanaf die maat tot de volgende maat met pijltjes. Zonder variatie geldt overal neer-op.
+- Een grid-regel met noten en pijltjes boven één van zijn maten krijgt daarvoor 0,73 cm extra ruimte erboven.
+- In de app: tik boven een maat om noten en pijltjes erbij te zetten (neer-op); tik op een pijltje om het om te draaien; tik op de noten voor All down, Down up (standard) of Remove (bij de eerste maat: Reset naar neer-op).
+- Bij het herkennen van een opname bepalen de pijltjes voorlopig de richting van elke slag.
 
 ## Lege template (om te printen)
 

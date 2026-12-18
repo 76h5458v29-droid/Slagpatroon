@@ -32,6 +32,38 @@ export function habitDir(indexInBar) {
   return indexInBar % 2 === 0 ? 'down' : 'up';
 }
 
+// Pijltjes boven het grid (richting per vakje). Standaard neer-op-neer-op; boven de
+// allereerste maat staan ze altijd. Zet de gebruiker boven een maat een variatie
+// (bijv. alles neer), dan geldt die vanaf die maat tot de volgende variatie.
+export const defaultGuide = cpb => Array.from({ length: cpb }, (_, i) => (i % 2 ? 'U' : 'D')).join('');
+export const allDownGuide = cpb => 'D'.repeat(cpb);
+// Eerste originele part (met grid): daar staan de pijltjes altijd boven maat 1.
+export const firstGridPart = song => song.parts.find(p => !p.repeatOf) || null;
+// Patroon dat boven deze maat getekend wordt, of null.
+export function guideAt(song, partId, bar) {
+  const g = (song.guides || {})[partId];
+  if (g && g[bar]) return g[bar];
+  const first = firstGridPart(song);
+  return first && first.id === partId && bar === 0 ? defaultGuide(cellsPerBar(song.ts, Number(song.res))) : null;
+}
+// Geldend patroon per maat van elk origineel part (in de volgorde van het blad):
+// { [partId]: ['DUDU…' per maat] }.
+export function guideMap(song) {
+  const cpb = cellsPerBar(song.ts, Number(song.res));
+  let cur = defaultGuide(cpb);
+  const out = {};
+  for (const p of song.parts) {
+    if (p.repeatOf) continue;
+    out[p.id] = [];
+    for (let b = 0; b < p.bars; b++) {
+      const g = guideAt(song, p.id, b);
+      if (g) cur = g;
+      out[p.id].push(cur);
+    }
+  }
+  return out;
+}
+
 // Aantal vakjes per balk in de ritmenotatie.
 export function beamGroupSize(ts, res) {
   if (ts === '4/4') return 4;            // 8e: per 2 tellen, 16e: per tel
@@ -120,10 +152,16 @@ export function normalizeSong(song) {
     p.name = src.name; p.bars = src.bars;
   }
   const cpb = cellsPerBar(s.ts, s.res);
-  const cells = {}; const chords = {}; const marks = {};
+  const cells = {}; const chords = {}; const marks = {}; const guides = {};
   for (const p of s.parts) {
     if (p.repeatOf) continue;
     const n = p.bars * cpb;
+    // pijltjes boven een maat: { [maat]: 'DUDU…' } (D = neer, U = op, één per vakje)
+    const g = {};
+    for (const [bar, pat] of Object.entries((s.guides || {})[p.id] || {})) {
+      if (Number(bar) < p.bars && typeof pat === 'string' && /^[DU]+$/.test(pat) && pat.length === cpb) g[Number(bar)] = pat;
+    }
+    if (Object.keys(g).length) guides[p.id] = g;
     const oldC = (s.cells || {})[p.id] || [];
     const oldK = (s.chords || {})[p.id] || [];
     cells[p.id] = Array.from({ length: n }, (_, i) => oldC[i] ? { ...emptyCell(), ...oldC[i] } : emptyCell());
@@ -142,7 +180,7 @@ export function normalizeSong(song) {
     // één aanwijzing per beginvakje
     marks[p.id] = ann.filter((a, k) => k === 0 || ann[k - 1].i !== a.i);
   }
-  s.cells = cells; s.chords = chords; s.marks = marks;
+  s.cells = cells; s.chords = chords; s.marks = marks; s.guides = guides;
   return s;
 }
 
@@ -251,7 +289,7 @@ function clampInt(v, min, max, def) {
 }
 
 // Blokken op het blad, in de volgorde van het nummer.
-// grid: { type:'grid', part, label, partIndex, bars:[barInPart...], firstRow, lastRow, firstGrid }
+// grid: { type:'grid', part, label, partIndex, bars:[barInPart...], firstRow, lastRow, firstGrid, guide }
 // name: { type:'name', srcId, label, times, ref }  (ref: '= Verse 1' bij een verse)  ('Repeat of': alleen de naam, met "2x" bij meer keer, behalve bij een verse;
 //        losse herhalingen van hetzelfde part direct na elkaar worden samengevoegd)
 export function layoutBlocks(song) {
@@ -275,6 +313,8 @@ export function layoutBlocks(song) {
       blocks.push({
         type: 'grid', part, label, partIndex, bars,
         firstRow: b === 0, lastRow: b + per >= part.bars, firstGrid,
+        // ruimte boven de regel voor noten en pijltjes
+        guide: bars.some(k => guideAt(song, part.id, k)),
       });
       firstGrid = false;
     }

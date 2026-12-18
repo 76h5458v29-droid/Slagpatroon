@@ -38,6 +38,7 @@ De app en het blad zijn in het Engels.
    - houd een vakje ingedrukt (of rechtsklik met de muis) voor het paneel met accent (>), staccato/choke (·) en fermate;
    - tik onder een vakje (onder het grid) voor een aanwijzing die daar begint: PM, let ring, cresc., dim. (met lengte), p, mp, mf, f, rit. (met lengte), a tempo; alles gecentreerd onder de vakjes;
    - tik op een vakje in de bovenste rij: kies in stappen de grondtoon (C D E F G A B, eventueel ♯ of ♭ onder Accidentals), de soort (maj, m, 7, maj7, m7, sus2, sus4, dim, aug, add9, of zelf typen) en eventueel een basnoot (C … B met ♯/♭; standaard geen, nog eens tikken zet hem uit), en bevestig met **OK**. **Delete** wist het akkoord. Akkoorden staan in Roboto Condensed Bold; ♯/♭ (Noto Music) klein en hoog tegen de toon, toevoeging en bastoon klein en hoog achter het akkoord (F<sup>maj7</sup>). Het akkoord staat gecentreerd in zijn eigen vakje; past het niet, dan komen toevoeging en bastoon eronder;
+   - boven de eerste maat staan noten en daaronder pijltjes (standaard ↓↑↓↑). Tik boven een andere maat om daar ook pijltjes te zetten, tik op een pijltje om het om te draaien, en tik op de noten voor **All down**, **Down up** of **Remove**. Een patroon geldt vanaf die maat tot de volgende maat met pijltjes; bij het herkennen van een opname bepaalt het de richting;
    - **Undo** maakt de laatste wijzigingen ongedaan (ook in Settings en Song form), stap voor stap;
    - scrollen telt niet als tik. Gebruik bij 16e op de iPhone zoom 300% of 400%.
 7. Met **Make PDF / Print** maak je direct een pdf of print je het blad, ook met lege grids (opnemen is niet nodig). Op de iPhone: in het printvenster Delen → Bewaar in Bestanden.
@@ -49,7 +50,7 @@ De app en het blad zijn in het Engels.
    - bij 6/8 klikt de metronoom op 1 en 4 (gepunteerde kwarten); BPM is dan in gepunteerde kwarten;
    - na de opname herkent de app de slagen en zet ze in het blad (één stap Undo). Herhalingen tellen mee: per vakje telt wat je de meeste keren speelde. Staat er al iets, dan vraagt de app eerst of het vervangen mag. Akkoorden en aanwijzingen blijven staan;
    - een vakje met een oranje stippelrand is onzeker (de aanslag lag ver tussen twee vakjes): controleer het. Tik je het aan, dan verdwijnt de rand;
-   - de richting is voorlopig een gok (neer op de tel, op ertussen); accent, gedempt en richting volgen in stap 6 en 7;
+   - de richting komt voorlopig uit de pijltjes boven het grid (standaard neer-op); accent, gedempt en richting uit het geluid volgen in stap 6 en 7;
    - de opname blijft alleen in het geheugen en wordt nergens opgeslagen of verstuurd.
 10. Test van de herkenning: https://76h5458v29-droid.github.io/Slagpatroon/test.html (gegenereerde opnames met bekende patronen; score per maatsoort en tempo). Dezelfde test draait met `node tests/run.mjs` en automatisch vóór elke publicatie.
 

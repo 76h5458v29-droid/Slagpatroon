@@ -2,7 +2,7 @@
 // Eenheden in mm; elk blok (kop, grid-regel, naamregel) is een eigen SVG met
 // dezelfde breedte, zodat scherm en afdruk (A4 staand) gelijk zijn.
 import {
-  cellsPerBar, countLabels, isBeatLabel, beamGroupSize, layoutBlocks, paginate, parseChord, barsPerRow,
+  cellsPerBar, countLabels, isBeatLabel, beamGroupSize, layoutBlocks, paginate, parseChord, barsPerRow, guideAt, defaultGuide,
 } from './model.js?v=dev';
 import { TS_DIGITS } from './glyphs.js?v=dev';
 import { verdanaWidth } from './verdana.js?v=dev';
@@ -18,7 +18,7 @@ const NAME_MAX = L - 0.5;
 const S = 5.57;              // hoogte van een rij; 8e-vakje vierkant
 // Herhalingstekens (vanaf de rand van het grid): puntjes, dunne en dikke streep.
 const REP = { dot: 2.03, thin: 2.71, thick: 3.32 };
-const TOP_EXTRA = 7.3;       // ruimte voor pijltjes en noten boven de eerste maat
+const TOP_EXTRA = 7.3;       // ruimte voor noten en pijltjes boven een maat
 // Akkoord in Roboto Condensed Bold, krappe letterafstand (CHORD_LS em). CHORD_FS zo
 // gekozen dat G♯m en Fmaj7 altijd in één 8e-vakje passen. ♯/♭ (Noto Music) klein en
 // hoog direct tegen de grondtoon (CHORD_ACC); toevoeging en bastoon kleiner en hoog
@@ -116,9 +116,9 @@ function restSvg(cx, top, bot, res) {
 const HEAD_LH = 6.35, HEAD_Y1 = 4.6;
 const HEAD_H = HEAD_Y1 + 2 * HEAD_LH + 2.1;
 const ANN_H = 3.5;           // aanwijzingsregel onder het grid (geen lijnen)
-const gridH = firstGrid => GAP + (firstGrid ? TOP_EXTRA : 0) + 3 * S + ANN_H + 0.3;
+const gridH = guide => GAP + (guide ? TOP_EXTRA : 0) + 3 * S + ANN_H + 0.3;
 const NAME_H = GAP + S;
-export const blockHeight = blk => (blk.type === 'grid' ? gridH(blk.firstGrid) : NAME_H);
+export const blockHeight = blk => (blk.type === 'grid' ? gridH(blk.guide) : NAME_H);
 
 // Kop: titel en BPM, artiest en Capo, vakjes straight / shuffle / swing.
 function renderHead(song, tpl = false) {
@@ -163,9 +163,9 @@ function label(name, y, fit) {
     line(0, y, L, y, 0.5 * PT);
 }
 
-// Gebalkte noten boven één maat zoals in het voorbeeld: stok recht onder het
+// Gebalkte noten boven één maat zoals in het voorbeeld: stok recht boven het
 // pijltje, kop als schuin streepje links onderaan, balk(en) bovenaan.
-// y = bovenkant van het grid.
+// y = onderkant van de noten + 0,78 mm (de koppen eindigen op y − 0,78).
 function notes(x0, y, cpb, group, res, w) {
   let out = '';
   const beamTop = y - 3.94, BEAM = 0.38, stemBot = y - 1.6;
@@ -202,7 +202,9 @@ function renderGrid(song, blk) {
   const w = cellW(res);
   const N = blk.bars.length * cpb;
   const x0 = L, xE = L + N * w;
-  const extra = blk.firstGrid ? TOP_EXTRA : 0;
+  const extra = blk.guide ? TOP_EXTRA : 0;
+  // pijltjes per maat van deze regel (null = geen pijltjes boven die maat)
+  const gpat = k => (song.parts ? guideAt(song, part.id, k) : (blk.firstGrid && k === 0 ? defaultGuide(cpb) : null));
   const yC = GAP + extra, yT = yC + S, yF = yT + S, yB = yF + S;
   const rep = part.times > 1 || Boolean(part.xText);
   const xOf = i => x0 + i * w;
@@ -251,19 +253,30 @@ function renderGrid(song, blk) {
     fg += annSvg(m, Math.max(s0, r0) - r0, Math.min(e0, r1) - r0, s0 >= r0, e0 <= r1, xOf, w, yB, Math.max(s0, r0) - s0, Math.min(e0, r1) - s0);
   }
 
-  // pijltjes en noten boven de allereerste maat
-  if (blk.firstGrid) {
-    for (let j = 0; j < cpb; j++) {
-      const cx = xOf(j) + w / 2;
-      fg += arrow(cx, yC - 6.98, yC - 5.25, j % 2 === 0 ? 'down' : 'up');
+  // noten en pijltjes boven een maat: bovenaan de noten, daaronder de pijltjes
+  // (standaard boven de allereerste maat, en waar de gebruiker een variatie zet).
+  // Klikvlakken: boven een maat zonder pijltjes = pijltjes toevoegen; een pijltje =
+  // omdraaien; de noten = paneel (alles neer / neer-op / weghalen).
+  const ARW_TOP = yC - 2.55, ARW_BOT = yC - 0.82;
+  blk.bars.forEach((barInPart, bi) => {
+    const pat = gpat(barInPart);
+    const bx = xOf(bi * cpb);
+    if (!pat) {
+      hits += `<rect class="hit hit-guide-add" data-part="${part.id}" data-i="${barInPart}" x="${f(bx)}" y="${f(yC - extra - GAP + 0.6)}" width="${f(cpb * w)}" height="${f(extra + GAP - 0.6)}"/>`;
+      return;
     }
-    fg += notes(x0, yC, cpb, group, res, w);
-  }
+    for (let j = 0; j < cpb; j++) {
+      const cx = xOf(bi * cpb + j) + w / 2;
+      fg += arrow(cx, ARW_TOP, ARW_BOT, pat[j] === 'U' ? 'up' : 'down');
+      hits += `<rect class="hit hit-arrow" data-part="${part.id}" data-i="${barInPart * cpb + j}" x="${f(xOf(bi * cpb + j))}" y="${f(ARW_TOP - 0.4)}" width="${f(w)}" height="${f(ARW_BOT - ARW_TOP + 0.8)}"/>`;
+    }
+    fg += notes(bx, yC - 3.3, cpb, group, res, w);
+    hits += `<rect class="hit hit-guide" data-part="${part.id}" data-i="${barInPart}" x="${f(bx)}" y="${f(yC - extra - GAP + 0.6)}" width="${f(cpb * w)}" height="${f(extra + GAP - 0.6 - (ARW_BOT - ARW_TOP) - 1.6)}"/>`;
+  });
 
-  // deelnaam links naast de akkoordrij, op een lijntje
-  // deelnaam op het lijntje van de bovenkant van de akkoordrij; bij het eerste grid
-  // (pijltjes en noten erboven) krimpen tot binnen L
-  if (blk.firstRow) fg += label(blk.label, yC, blk.firstGrid);
+  // deelnaam op het lijntje van de bovenkant van de akkoordrij; staan er noten boven
+  // de eerste maat, dan krimpen tot binnen L
+  if (blk.firstRow) fg += label(blk.label, yC, Boolean(gpat(blk.bars[0])));
 
   // maatsoort bij het eerste grid
   if (blk.firstGrid) {
@@ -294,7 +307,7 @@ function renderGrid(song, blk) {
     fg += text(right, yT - 0.97, t, fs, { anchor: 'end', bold: true });
   }
 
-  return svg(gridH(blk.firstGrid),
+  return svg(gridH(blk.guide),
     `<g class="bg">${bg}</g><g class="grid">${grid}</g><g class="fg">${fg}</g><g class="hits">${hits}</g>`,
     'blk-grid');
 }
@@ -437,7 +450,7 @@ export function renderTemplate(ts, res) {
   const blocks = names.map((name, n) => ({
     type: 'grid', label: name, partIndex: n, bars: Array.from({ length: barsPerRow(res) }, (_, k) => k),
     part: { id: 't' + n, name, times: 1, xText: n > 0 ? '...x' : '' },
-    firstRow: true, lastRow: true, firstGrid: n === 0,
+    firstRow: true, lastRow: true, firstGrid: n === 0, guide: n === 0,
   }));
   return blocksHtml(song, blocks, true);
 }

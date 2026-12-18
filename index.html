@@ -10,7 +10,7 @@
 <body>
   <header class="topbar no-print">
     <span class="app-name">Slagpatroon</span>
-    <span class="version">step 5</span>
+    <span class="version">step 5a</span>
   </header>
 
   <main>
@@ -134,6 +134,17 @@
       </div>
     </dialog>
 
+    <dialog id="guide-dialog" class="no-print panel-dlg">
+      <h3>Strum arrows</h3>
+      <div class="marks">
+        <button type="button" id="guide-du"><b>↓↑</b> Down up (standard)</button>
+        <button type="button" id="guide-d"><b>↓↓</b> All down</button>
+        <button type="button" id="guide-remove">Remove</button>
+      </div>
+      <p class="hint">Tap a single arrow to turn it around. The arrows count from this bar until the next bar with arrows.</p>
+      <div class="dlg-btns"><button type="button" id="guide-cancel">Cancel</button></div>
+    </dialog>
+
     <dialog id="marks-dialog" class="no-print panel-dlg">
       <h3>Marks</h3>
       <div class="marks">
@@ -160,7 +171,7 @@
         <button id="make-pdf" type="button">Make PDF / Print</button>
       </span>
     </div>
-    <p class="hint no-print sheet-hint">Bottom row, tap: ↓ ↑ x R rest empty. Hold (or right-click): accent &gt;, staccato/choke ·, fermata. Below the grid, tap: direction (PM, let ring, cresc., dim., p–f, rit., a tempo). Top row, tap: chord.</p>
+    <p class="hint no-print sheet-hint">Bottom row, tap: ↓ ↑ x R rest empty. Hold (or right-click): accent &gt;, staccato/choke ·, fermata. Below the grid, tap: direction (PM, let ring, cresc., dim., p–f, rit., a tempo). Top row, tap: chord. Above a bar, tap: strum arrows; tap an arrow to turn it; tap the notes for all down / down up / remove.</p>
 
     <section id="sheet-wrap">
       <div id="sheet" class="sheet"></div>

@@ -175,6 +175,14 @@ Het blad is A4 staand: 197 mm bruikbare breedte en marges van 10 / 6,5 / 7 / 6,5
   - Zwaardere varianten (alleen handmatig getest): timing ±15 ms 99,5 %, ruis 0,02 99,3 %, sterke klik-lekkage 100 %, ±12 ms + ruis + lekkage 99,6 %.
 - **Getest in Chromium met nep-microfoon** (wav met een aanslag elke 0,5 s, 120 BPM, niet gekalibreerd): 12 slagen, elk op een tel, allemaal onzeker (fase van het bestand ligt tussen de vakjes); werker, invullen en melding werken.
 
+## 2f. Pijltjes boven elke maat (step 5a, op verzoek van de gebruiker)
+
+- Boven het grid nu eerst de noten, daaronder de pijltjes (`ARW_TOP = yC − 2,55`, `ARW_BOT = yC − 0,82`; noten met koppen tot `yC − 4,08`). Templates en voorbeelden opnieuw gemaakt.
+- **Data:** `song.guides = { [partId]: { [maat]: 'DUDU…' } }` (D = neer, U = op, één teken per vakje). `normalizeSong` houdt alleen geldige patronen (juiste lengte, maat bestaat); wisselen van maatsoort/resolutie wist ze. Boven maat 1 van het eerste originele part staat altijd een patroon (`defaultGuide`, neer-op) als er geen is opgeslagen (`guideAt`).
+- **Geldig patroon per maat:** `guideMap(song)`: in de volgorde van het blad geldt een patroon vanaf zijn maat tot de volgende maat met pijltjes. `recognizeTake` gebruikt dat voor de richting (in plaats van `habitDir`).
+- **Opmaak:** `layoutBlocks` zet `guide: true` op een grid-regel met pijltjes boven één van zijn maten; die regel krijgt `TOP_EXTRA` (7,3 mm) erbij (`gridH(blk.guide)`). De deelnaam krimpt tot L als er noten boven de eerste maat van de regel staan.
+- **Bediening:** klikvlakken `hit-guide-add` (boven een maat zonder pijltjes: patroon neer-op erbij), `hit-arrow` (per vakje: omdraaien), `hit-guide` (de noten: paneel `#guide-dialog` met Down up, All down, Remove/Reset, Cancel). Alles via `update()`, dus met Undo.
+
 ## 3. Bestanden (aangemaakt in stap 1; in stap 2 gewijzigd: `render.js`, `model.js`, `app.css`, `index.html`, INSTRUCTIES.md, README, PLAN)
 
 | Bestand | Inhoud |
