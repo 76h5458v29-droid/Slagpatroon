@@ -105,23 +105,38 @@ export function changePart(song, i, changes) {
   });
   const move = (arr, empty) => src.flatMap(b => Array.from({ length: cpb }, (_, j) => (b < 0 ? empty() : arr[b * cpb + j])));
   const at = b => src.indexOf(b);
-  const g = {};
-  for (const [b, pat] of Object.entries((song.guides || {})[p.id] || {})) if (at(Number(b)) >= 0) g[at(Number(b))] = pat;
+  const keep = o => Object.fromEntries(Object.entries((o || {})[p.id] || {}).filter(([b]) => at(Number(b)) >= 0).map(([b, v]) => [at(Number(b)), v]));
   return {
     parts,
     cells: { ...song.cells, [p.id]: move(song.cells[p.id], emptyCell) },
     chords: { ...song.chords, [p.id]: move(song.chords[p.id], () => '') },
     marks: { ...song.marks, [p.id]: ((song.marks || {})[p.id] || []).filter(m => at(Math.floor(m.i / cpb)) >= 0)
       .map(m => ({ ...m, i: at(Math.floor(m.i / cpb)) * cpb + (m.i % cpb) })) },
-    guides: { ...song.guides, [p.id]: g },
+    guides: { ...song.guides, [p.id]: keep(song.guides) },
+    same: { ...song.same, [p.id]: keep(song.same) },
   };
 }
 export const defaultGuide = cpb => Array.from({ length: cpb }, (_, i) => (i % 2 ? 'U' : 'D')).join('');
 export const allDownGuide = cpb => 'D'.repeat(cpb);
 export const hasArrows = pat => Boolean(pat && /[DU]/.test(pat));
+// Opmaat: song.pickup = aantal vakjes vóór maat 1 (0 = geen). De inhoud staat als één hele
+// maat onder het id PICKUP; alleen de laatste song.pickup vakjes doen mee.
+export const PICKUP = 'pickup';
+const pickupPart = { id: PICKUP, name: 'Pickup', bars: 1, times: 1, repeatOf: null, endings: null };
+// Alles met een eigen grid: de opmaat (als die er is) en de originele parts.
+export const gridParts = song => [...(song.pickup ? [pickupPart] : []), ...song.parts.filter(p => !p.repeatOf)];
+
+// Maatherhaling (%): song.same = { [partId]: { [maat]: true } }. Zo'n maat heeft dezelfde
+// slagen als de maat ervoor; normalizeSong kopieert ze. Niet in de eerste maat van een
+// part of van een einde (volta).
+export const canBeSame = (p, bar) => p.id !== PICKUP && bar > 0 && bar < totalBars(p) && !endingRanges(p).some(r => r.from === bar);
+export const isSame = (song, pid, bar) => Boolean(((song.same || {})[pid] || {})[bar]);
+export function sameSource(song, pid, bar) { while (isSame(song, pid, bar)) bar--; return bar; }
+
 // Eerste originele part (met grid): daar staan de noten boven maat 1.
 export const firstGridPart = song => song.parts.find(p => !p.repeatOf) || null;
 export function isFirstBar(song, partId, bar) {
+  if (partId === PICKUP) return true;
   const first = firstGridPart(song);
   return Boolean(first && first.id === partId && bar === 0);
 }
@@ -137,9 +152,13 @@ export function guideMap(song) {
   const cpb = cellsPerBar(song.ts, Number(song.res));
   const cur = defaultGuide(cpb).split('');
   const out = {};
-  for (const p of song.parts) {
-    if (p.repeatOf) continue;
+  for (const p of gridParts(song)) {
     out[p.id] = [];
+    if (p.id === PICKUP) {                                // geldt alleen voor de opmaat zelf
+      const g = guideAt(song, PICKUP, 0);
+      out[PICKUP].push(cur.map((d, j) => (g[j] === '.' ? d : g[j])).join(''));
+      continue;
+    }
     for (let b = 0; b < totalBars(p); b++) {
       const g = guideAt(song, p.id, b);
       if (g) for (let j = 0; j < cpb; j++) if (g[j] === 'D' || g[j] === 'U') cur[j] = g[j];
@@ -162,10 +181,10 @@ export function shownGuides(song) {
   const cpb = cellsPerBar(song.ts, Number(song.res));
   const base = guideMap(song), out = {};
   let prevDev = false;
-  for (const p of song.parts) {
-    if (p.repeatOf) continue;
+  for (const p of gridParts(song)) {
     const cells = (song.cells || {})[p.id] || [];
     out[p.id] = base[p.id].map((dirs, b) => {
+      if (isSame(song, p.id, b)) return null;             // %: geen pijltjes, zelfde als ervoor
       const own = guideAt(song, p.id, b);
       if (own && !hasArrows(own)) { prevDev = false; return null; }
       const played = dirs.split('').map((d, j) => strokeArrow(cells[b * cpb + j]) || d);
@@ -300,15 +319,18 @@ export function normalizeSong(song) {
     p.name = src.name; p.bars = src.bars;
   }
   const cpb = cellsPerBar(s.ts, s.res);
-  const cells = {}; const chords = {}; const marks = {}; const guides = {};
-  for (const p of s.parts) {
-    if (p.repeatOf) continue;
+  s.pickup = s.parts.length ? clampInt(s.pickup, 0, cpb - 1, 0) : 0;
+  const cells = {}; const chords = {}; const marks = {}; const guides = {}; const same = {};
+  for (const p of gridParts(s)) {
     const n = totalBars(p) * cpb;
     // pijltjes boven een maat: { [maat]: 'DU.U…' } (D = neer, U = op, . = geen pijltje)
     const g = {};
     for (const [bar, pat] of Object.entries((s.guides || {})[p.id] || {})) {
       if (Number(bar) < totalBars(p) && typeof pat === 'string' && /^[DU.]+$/.test(pat) && pat.length === cpb) g[Number(bar)] = pat;
     }
+    const sm = {};
+    for (const bar of Object.keys((s.same || {})[p.id] || {})) if (canBeSame(p, Number(bar))) { sm[Number(bar)] = true; delete g[Number(bar)]; }
+    if (Object.keys(sm).length) same[p.id] = sm;
     if (Object.keys(g).length) guides[p.id] = g;
     const oldC = (s.cells || {})[p.id] || [];
     const oldK = (s.chords || {})[p.id] || [];
@@ -322,14 +344,75 @@ export function normalizeSong(song) {
       ann.push({ i, t: 'pm', n: j - i + 1 });
     }
     cells[p.id].forEach(c => { delete c.pm; });
+    // %-maten: slagen van de maat ervoor (van voor naar achter, dus ook meer % achter elkaar)
+    for (let b = 1; b < totalBars(p); b++) {
+      if (sm[b]) for (let j = 0; j < cpb; j++) cells[p.id][b * cpb + j] = { ...cells[p.id][(b - 1) * cpb + j] };
+    }
+    if (p.id === PICKUP) for (let j = 0; j < cpb - s.pickup; j++) { cells[PICKUP][j] = emptyCell(); chords[PICKUP][j] = ''; ann = ann.filter(a => a.i !== j); }
     ann = ann.filter(a => a.i >= 0 && a.i < n)
       .map(a => ({ i: a.i | 0, t: a.t, n: ANN_SPAN.includes(a.t) ? Math.max(1, Math.min(markLimit(p, cpb, a.i) - a.i, a.n | 0)) : 1 }))
       .sort((a, b) => a.i - b.i);
     // één aanwijzing per beginvakje
     marks[p.id] = ann.filter((a, k) => k === 0 || ann[k - 1].i !== a.i);
   }
-  s.cells = cells; s.chords = chords; s.marks = marks; s.guides = guides;
+  s.cells = cells; s.chords = chords; s.marks = marks; s.guides = guides; s.same = same;
+  s.jump = cleanJump(s.parts, s.jump);
   return s;
+}
+
+// Sprong (D.S. / D.C.): song.jump = null of
+// { type: 'DS' | 'DC', al: 'Coda' | 'Fine', back, exit, bar, coda, rep }
+// back: part met de segno (DS); exit + bar: na deze maat naar de coda (To Coda) of stoppen
+// (Fine); coda: part waar de coda begint; rep: herhalingen ook na de sprong spelen.
+// De sprong zelf staat aan het eind van het part vóór de coda, of van het laatste part.
+// Maten waar je na de sprong langskomt (met volta: zonder de eerdere eindes).
+export function exitBars(p) {
+  const r = endingRanges(p), out = [];
+  for (let b = 0; b < (r.length ? r[0].from : p.bars); b++) out.push(b);
+  if (r.length) for (let b = r[r.length - 1].from; b < r[r.length - 1].to; b++) out.push(b);
+  return out;
+}
+// Parts die bij de andere keuzes passen (voor de keuzelijsten en de controle).
+export function jumpChoices(parts, j) {
+  const idx = id => parts.findIndex(p => p.id === id);
+  const end = j.al === 'Coda' ? idx(j.coda) : parts.length;
+  const from = j.type === 'DS' ? Math.max(0, idx(j.back)) : 0;
+  // teruggaan kan alleen naar een part waarna nog een eigen grid komt om eruit te springen
+  const lastGrid = parts.reduce((n, p, i) => (i < end && !p.repeatOf ? i : n), -1);
+  return {
+    coda: parts.filter((p, i) => i > 0),
+    back: parts.slice(0, lastGrid + 1),
+    exit: parts.filter((p, i) => i >= from && i < end && !p.repeatOf),
+  };
+}
+// Klopt een keuze niet meer (part weg of verplaatst), dan de dichtstbijzijnde geldige keuze;
+// kan het helemaal niet, dan null.
+export function cleanJump(parts, raw) {
+  if (!raw || !parts.length) return null;
+  const j = { type: raw.type === 'DC' ? 'DC' : 'DS', al: raw.al === 'Fine' ? 'Fine' : 'Coda',
+    back: raw.back || null, exit: raw.exit || null, bar: raw.bar | 0, coda: raw.coda || null, rep: Boolean(raw.rep) };
+  const has = (list, id) => list.some(p => p.id === id);
+  if (j.al === 'Coda') { if (!has(jumpChoices(parts, j).coda, j.coda)) return null; } else j.coda = null;
+  const firstGood = list => { for (const p of list) if (jumpChoices(parts, { ...j, back: p.id }).exit.length) return p.id; return null; };
+  if (j.type === 'DS') {
+    const c = jumpChoices(parts, j).back;
+    if (!has(c, j.back) || !jumpChoices(parts, j).exit.length) j.back = firstGood(c);
+    if (!j.back) return null;
+  } else j.back = null;
+  const ex = jumpChoices(parts, j).exit;
+  if (!ex.length) return null;
+  if (!has(ex, j.exit)) { j.exit = ex[ex.length - 1].id; j.bar = Infinity; }
+  const bars = exitBars(ex.find(p => p.id === j.exit));
+  if (!bars.includes(j.bar)) j.bar = bars.filter(b => b <= j.bar).pop() ?? bars[0];
+  return j;
+}
+// Laatste part vóór de sprong (index), of -1.
+export const jumpAfter = song => (!song.jump ? -1 : song.jump.al === 'Coda' ? song.parts.findIndex(p => p.id === song.jump.coda) - 1 : song.parts.length - 1);
+export const jumpText = j => `${j.type === 'DS' ? 'D.S.' : 'D.C.'} al ${j.al}${j.rep ? ' (with repeats)' : ''}`;
+// Hoort herhaling k op het blad bij dezelfde naamregel als de part ervoor ('Chorus 2x')?
+function joinsPrev(song, k) {
+  const p = song.parts[k], q = song.parts[k - 1], j = song.jump;
+  return Boolean(p && q && p.repeatOf && p.repeatOf === q.repeatOf && !isVerse(p.name) && !(j && (j.coda === p.id || j.back === p.id)));
 }
 
 function sameName(a, b) { return a.trim().toLowerCase() === b.trim().toLowerCase(); }
@@ -363,7 +446,7 @@ export function chordString({ root, ext = '', bass = '' }) {
   return root ? `${root}${ext}${bass ? '/' + bass : ''}` : '';
 }
 
-export const PART_NAMES = ['Intro', 'Verse', 'Pre-chorus', 'Chorus', 'Post-chorus', 'Bridge', 'Interlude', 'Solo', 'Instrumental', 'Outro'];
+export const PART_NAMES = ['Intro', 'Verse', 'Pre-chorus', 'Chorus', 'Post-chorus', 'Bridge', 'Interlude', 'Solo', 'Instrumental', 'Outro', 'Coda'];
 export const CUSTOM_NAME_MAX = 20;
 
 // Naam zoals getoond.
@@ -437,40 +520,50 @@ function clampInt(v, min, max, def) {
 }
 
 // Blokken op het blad, in de volgorde van het nummer.
-// grid: { type:'grid', part, label, partIndex, bars:[barInPart...], firstRow, lastRow, firstGrid, arrows }
+// grid: { type:'grid', part, label, partIndex, bars:[barInPart...], firstRow, lastRow, firstGrid, arrows,
+//   pickup (vakjes opmaat), segno, exit (maat van To Coda / Fine, of -1), jump (tekst), coda, signs }
 // Alle maten van een part, ook de eindes van een volta, lopen door; een nieuwe regel
 // begint pas als de vorige vol is.
 
 export function layoutBlocks(song) {
   const blocks = [];
   let firstGrid = true;
+  const j = song.jump, last = jumpAfter(song);
   song.parts.forEach((part, partIndex) => {
     const label = partLabel(song.parts, part);
     const ref = repeatRef(song.parts, part);
     if (part.repeatOf) {
-      const prev = blocks[blocks.length - 1];
       // verses niet samenvoegen: elk verse heeft een eigen nummer
-      if (prev && prev.type === 'name' && prev.srcId === part.repeatOf && !isVerse(part.name)) prev.times += part.times;
+      if (joinsPrev(song, partIndex)) blocks[blocks.length - 1].times += part.times;
       // verse: de nummers staan al in de naam ('Verse 4 + 5'), dus geen '2x'
-      else blocks.push({ type: 'name', srcId: part.repeatOf, label, times: isVerse(part.name) ? 1 : part.times, ref });
+      else blocks.push({ type: 'name', srcId: part.repeatOf, label, times: isVerse(part.name) ? 1 : part.times, ref,
+        segno: Boolean(j && j.back === part.id), coda: Boolean(j && j.coda === part.id) });
+      if (partIndex === last) blocks[blocks.length - 1].jump = jumpText(j);
       return;
     }
     const per = barsPerRow(song.res);
     const total = totalBars(part);
-    for (let b = 0; b < total; b += per) {
+    // met opmaat past er op de eerste regel één maat minder
+    for (let b = 0, len; b < total; b += len) {
+      const pickup = firstGrid ? song.pickup || 0 : 0;
+      len = pickup ? per - 1 : per;
       const bars = [];
-      for (let k = b; k < Math.min(total, b + per); k++) bars.push(k);
+      for (let k = b; k < Math.min(total, b + len); k++) bars.push(k);
+      const lastRow = b + len >= total;
+      const segno = Boolean(j && j.back === part.id && b === 0);
+      const exit = j && j.exit === part.id && bars.includes(j.bar) ? j.bar : -1;
+      const jump = partIndex === last && lastRow ? jumpText(j) : '';
       blocks.push({
-        type: 'grid', part, label, partIndex, bars,
-        firstRow: b === 0, lastRow: b + per >= total, firstGrid,
+        type: 'grid', part, label, partIndex, bars, pickup, firstRow: b === 0, lastRow, firstGrid,
+        segno, exit, jump, signs: segno || exit >= 0 || Boolean(jump), coda: Boolean(j && j.coda === part.id && b === 0),
         // ruimte boven de regel voor pijltjes (de noten staan alleen bij firstGrid)
         arrows: bars.some(k => hasArrows(shownGuideAt(song, part.id, k))),
       });
       firstGrid = false;
     }
   });
-  // laatste blok: daar eindigt het nummer (eindstreep)
-  if (blocks.length) blocks[blocks.length - 1].end = true;
+  // laatste blok: daar eindigt het nummer (eindstreep); bij al Fine eindigt het bij Fine
+  if (blocks.length && !(j && j.al === 'Fine')) blocks[blocks.length - 1].end = true;
   return blocks;
 }
 
@@ -490,29 +583,46 @@ export function paginate(heights, pageH) {
   return pages;
 }
 
-// Volgorde waarin gespeeld wordt (met herhalingen), voor de opname.
-// Resultaat: [{ partIndex, ownerId, pass, barInPart }]
+// Volgorde waarin gespeeld wordt (met herhalingen en sprong), voor de opname.
+// Resultaat: [{ partIndex, ownerId, pass, barInPart, again }]. Met opmaat is het eerste
+// element een hele maat { partIndex: -1, ownerId: PICKUP }. again: na de sprong.
 export function playOrder(song) {
   const out = [];
-  song.parts.forEach((part, partIndex) => {
-    const ownerId = cellOwner(song.parts, partIndex).id;
-    const own = song.parts.find(p => p.id === ownerId);
-    // Volta: elke keer het einde dat bij die keer hoort. Losse herhalingen direct na elkaar
-    // staan op het blad als één regel ('Chorus 2x') en tellen samen; hun laatste keer krijgt
-    // altijd het laatste einde.
-    const same = k => Boolean(part.repeatOf && !isVerse(own.name) && song.parts[k] && song.parts[k].repeatOf === part.repeatOf);
-    let before = 0;
-    for (let k = partIndex - 1; same(k); k--) before += song.parts[k].times;
-    const goesOn = same(partIndex + 1);
-    const ends = endingRanges(own);
-    for (let pass = 0; pass < part.times; pass++) {
-      const last = part.repeatOf ? pass === part.times - 1 && !goesOn : pass === own.times - 1;
-      const q = last ? own.times : Math.min(before + pass + 1, own.times - 1);
-      const r = ends.length ? ends[own.endings.findIndex(e => e.on.includes(q))] : null;
-      const to = r ? ends[0].from : own.bars;
-      for (let b = 0; b < to; b++) out.push({ partIndex, ownerId, pass, barInPart: b });
-      if (r) for (let b = r.from; b < r.to; b++) out.push({ partIndex, ownerId, pass, barInPart: b });
-    }
-  });
+  if (!song.parts.length) return out;
+  if (song.pickup) out.push({ partIndex: -1, ownerId: PICKUP, pass: 0, barInPart: 0, again: false });
+  const j = song.jump, idx = id => song.parts.findIndex(p => p.id === id);
+  const last = j ? jumpAfter(song) : song.parts.length - 1;
+  for (let k = 0; k <= last; k++) out.push(...playPart(song, k, false, false));
+  if (!j) return out;
+  const exit = idx(j.exit);
+  for (let k = j.type === 'DS' ? idx(j.back) : 0; k <= exit; k++) {
+    let bars = playPart(song, k, true, !j.rep);
+    if (k === exit) bars = bars.slice(0, bars.map(o => o.barInPart).lastIndexOf(j.bar) + 1);
+    out.push(...bars);
+  }
+  if (j.al === 'Coda') for (let k = last + 1; k < song.parts.length; k++) out.push(...playPart(song, k, true, false));
+  return out;
+}
+// Eén part. once: zonder herhalingen, met het laatste einde.
+function playPart(song, partIndex, again, once) {
+  const out = [];
+  const part = song.parts[partIndex];
+  const own = cellOwner(song.parts, partIndex), ownerId = own.id;
+  // Volta: elke keer het einde dat bij die keer hoort. Losse herhalingen direct na elkaar
+  // staan op het blad als één regel ('Chorus 2x') en tellen samen; hun laatste keer krijgt
+  // altijd het laatste einde.
+  let before = 0;
+  for (let k = partIndex; joinsPrev(song, k); k--) before += song.parts[k - 1].times;
+  const goesOn = joinsPrev(song, partIndex + 1);
+  if (once && goesOn) return out;
+  const ends = endingRanges(own);
+  for (let pass = once ? part.times - 1 : 0; pass < part.times; pass++) {
+    const last = part.repeatOf ? pass === part.times - 1 && !goesOn : pass === own.times - 1;
+    const q = last ? own.times : Math.min(before + pass + 1, own.times - 1);
+    const r = ends.length ? ends[own.endings.findIndex(e => e.on.includes(q))] : null;
+    const to = r ? ends[0].from : own.bars;
+    for (let b = 0; b < to; b++) out.push({ partIndex, ownerId, pass, barInPart: b, again });
+    if (r) for (let b = r.from; b < r.to; b++) out.push({ partIndex, ownerId, pass, barInPart: b, again });
+  }
   return out;
 }

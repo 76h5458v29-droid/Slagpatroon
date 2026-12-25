@@ -1,5 +1,5 @@
 // Hoofdscript: instellingen, song form, opslag en weergave. UI-teksten in het Engels.
-import { defaultSong, normalizeSong, newId, PART_NAMES, CUSTOM_NAME_MAX, partLabel as labelOf, variantLabel, canMove, repeatSources, NOTE_LETTERS, ACCIDENTALS, CHORD_TYPES, CHORD_EXT_MAX, chordString, parseChord, fillCycle, guideMap, changePart, canHaveEndings, endingRanges, defaultPasses, markLimit, shownGuideAt, withGuides, isStroke, ANN_TYPES, ANN_SPAN, ANN_LABEL, cellsPerBar, playOrder, guideAt, defaultGuide, allDownGuide, hasArrows, isFirstBar } from './model.js?v=dev';
+import { defaultSong, normalizeSong, newId, PART_NAMES, CUSTOM_NAME_MAX, partLabel as labelOf, variantLabel, canMove, repeatSources, NOTE_LETTERS, ACCIDENTALS, CHORD_TYPES, CHORD_EXT_MAX, chordString, parseChord, fillCycle, guideMap, changePart, canHaveEndings, PICKUP, countLabels, canBeSame, isSame, cleanJump, jumpChoices, exitBars, endingRanges, defaultPasses, markLimit, shownGuideAt, withGuides, isStroke, ANN_TYPES, ANN_SPAN, ANN_LABEL, cellsPerBar, playOrder, guideAt, defaultGuide, allDownGuide, hasArrows, isFirstBar } from './model.js?v=dev';
 import { runTake, measureLatency, beatsPerBar, audioSupported } from './audio.js?v=dev';
 import { recognizeTake } from './recognize.js?v=dev';
 import { renderSheet } from './render.js?v=dev';
@@ -93,8 +93,25 @@ document.addEventListener('keydown', e => {
 function fillSettings() {
   for (const k of ['title', 'artist', 'ts', 'bpm', 'feel', 'capo']) $(k).value = song[k];
   $('res').value = String(song.res);
+  fillPickup();
   drawParts();
 }
+
+// Opmaat: aantal vakjes vóór maat 1, met de tellen erbij
+function fillPickup() {
+  const labels = countLabels(song.ts, song.res);
+  $('pickup').innerHTML = '<option value="0">–</option>' + labels.slice(1).map((_, k) =>
+    `<option value="${k + 1}">${k + 1}: ${labels.slice(-(k + 1)).join(' ')}</option>`).join('');
+  $('pickup').value = String(song.pickup);
+  $('pickup').disabled = !song.parts.length;
+}
+$('pickup').addEventListener('change', e => {
+  const n = Number(e.target.value), gone = cellsPerBar(song.ts, song.res) - n;
+  const lost = song.pickup && (n ? song.cells[PICKUP].slice(0, gone).some(c => c.d) || song.chords[PICKUP].slice(0, gone).some(Boolean)
+    : song.cells[PICKUP].some(c => c.d) || song.chords[PICKUP].some(Boolean));
+  if (lost && !confirm('This removes filled-in cells of the pickup. Continue?')) { fillPickup(); return; }
+  update({ pickup: n });
+});
 
 for (const k of ['title', 'artist', 'capo']) $(k).addEventListener('input', e => update({ [k]: e.target.value }, k));
 $('feel').addEventListener('change', e => update({ feel: e.target.value }));
@@ -105,7 +122,10 @@ function changeGridType(key, value) {
     fillSettings();
     return;
   }
-  update({ [key]: value, cells: {}, chords: {}, marks: {}, guides: {} });
+  // de opmaat houdt bij een andere resolutie dezelfde lengte
+  const pickup = key === 'ts' ? 0 : value === song.res ? song.pickup : value === 16 ? song.pickup * 2 : Math.floor(song.pickup / 2);
+  update({ [key]: value, cells: {}, chords: {}, marks: {}, guides: {}, same: {}, pickup });
+  fillPickup();
 }
 $('ts').addEventListener('change', e => changeGridType('ts', e.target.value));
 $('res').addEventListener('change', e => changeGridType('res', Number(e.target.value)));
@@ -177,6 +197,8 @@ function drawParts() {
     row.querySelector('[data-act=del]').addEventListener('click', () => delPart(i));
     box.appendChild(row);
   });
+  fillPickup();
+  drawJump();
 }
 
 // Bij een herhaling: kiezen welke versie herhaald wordt (alleen als er meer zijn).
@@ -193,6 +215,7 @@ function srcPicker(i) {
 
 function setPart(i, changes, key = null) {
   update(changePart(song, i, changes), key);
+  drawJump();
 }
 
 // Volta: alleen bij een eigen grid met Repeats en Bars 2 of meer. Per einde het aantal
@@ -254,12 +277,70 @@ function drawEndings(i, box) {
     set(cur.map((e, j) => ({ ...e, on: j === k ? [...e.on, q] : e.on.filter(x => x !== q) })));
   });
 }
+// ---- sprong: D.S. / D.C. al Coda of al Fine ----
+function drawJump() {
+  const box = $('jump'), j = song.jump;
+  const opts = (list, sel) => list.map(p => `<option value="${p.id}"${p.id === sel ? ' selected' : ''}>${esc(partLabel(p))}</option>`).join('');
+  let html;
+  if (!j) html = `<button type="button" data-j="add"${song.parts.length ? '' : ' disabled'}>+ Jump (D.S. / D.C.)</button>`;
+  else {
+    const c = jumpChoices(song.parts, j), p = song.parts.find(q => q.id === j.exit);
+    const types = [['DS', 'Coda'], ['DC', 'Coda'], ['DS', 'Fine'], ['DC', 'Fine']];
+    const last = j.al === 'Coda' ? 'To Coda after' : 'Fine after';
+    html = `<div class="jump-row"><b>Jump</b>
+        <select data-j="type" aria-label="Jump">${types.map(([t, a]) => `<option value="${t} ${a}"${t === j.type && a === j.al ? ' selected' : ''}>${t === 'DS' ? 'D.S.' : 'D.C.'} al ${a}</option>`).join('')}</select>
+        <button type="button" data-j="del" aria-label="Remove jump">✕</button></div>
+      ${j.type === 'DS' ? `<label class="jump-row"><span>Back to</span><select data-j="back">${opts(c.back, j.back)}</select></label>` : ''}
+      <div class="jump-row"><span>${last}</span><select data-j="exit" aria-label="${last}, part">${opts(c.exit, j.exit)}</select>
+        <select data-j="bar" aria-label="${last}, bar">${exitBars(p).map((b, k) => `<option value="${b}"${b === j.bar ? ' selected' : ''}>bar ${k + 1}</option>`).join('')}</select></div>
+      ${j.al === 'Coda' ? `<label class="jump-row"><span>Coda</span><select data-j="coda">${opts(c.coda, j.coda)}</select></label>` : ''}
+      <label class="jump-row"><span>With repeats</span><input type="checkbox" data-j="rep"${j.rep ? ' checked' : ''}></label>`;
+  }
+  if (box.dataset.html === html) return;                  // niets veranderd: focus houden
+  box.dataset.html = html;
+  box.innerHTML = html;
+}
+// Al Coda heeft een coda nodig: het laatste part met de naam Coda, anders een nieuw part.
+function withCoda(j) {
+  const found = song.parts.slice(1).filter(p => p.name.trim().toLowerCase() === 'coda').pop();
+  if (j.al !== 'Coda' || (j.coda && song.parts.some(p => p.id === j.coda))) return { jump: j };
+  if (found) return { jump: { ...j, coda: found.id } };
+  const id = newId();
+  return { jump: { ...j, coda: id }, parts: [...song.parts, { id, name: 'Coda', bars: 4, times: 1, repeatOf: null }] };
+}
+function setJump(j) { update(withCoda(j)); drawParts(); }
+$('jump').addEventListener('click', e => {
+  const b = e.target.closest('button[data-j]');
+  if (!b) return;
+  if (b.dataset.j === 'del') { update({ jump: null }); drawJump(); return; }
+  const by = n => song.parts.filter(p => !p.repeatOf && p.name === n)[0];
+  const verse = by('Verse'), chorus = by('Chorus');
+  setJump({ type: 'DS', al: 'Coda', back: (verse || song.parts[0]).id, exit: chorus ? chorus.id : null, bar: 999, coda: null, rep: false });
+});
+$('jump').addEventListener('change', e => {
+  const k = e.target.dataset.j, v = e.target.value, j = song.jump;
+  if (!j) return;
+  if (k === 'type') { const [type, al] = v.split(' '); setJump({ ...j, type, al, back: j.back || song.parts[0].id }); }
+  else if (k === 'rep') setJump({ ...j, rep: e.target.checked });
+  else if (k === 'bar') setJump({ ...j, bar: Number(v) });
+  else if (k === 'exit') setJump({ ...j, exit: v, bar: 999 });
+  else setJump({ ...j, [k]: v });
+});
+// Verplaatsen of verwijderen van een part kan de sprong veranderen: eerst vragen.
+function jumpOk(parts) {
+  if (!song.jump) return true;
+  const next = cleanJump(parts, song.jump);
+  if (JSON.stringify(next) === JSON.stringify(song.jump)) return true;
+  return confirm(next ? 'This changes the D.S./D.C. jump. Check it afterwards. Continue?' : 'This removes the D.S./D.C. jump. Continue?');
+}
+
 function movePart(i, dir) {
   // Een 'Repeat of' blijft onder zijn origineel.
   if (!canMove(song.parts, i, dir)) return;
   const j = i + dir;
   const parts = song.parts.slice();
   [parts[i], parts[j]] = [parts[j], parts[i]];
+  if (!jumpOk(parts)) return;
   update({ parts });
   drawParts();
 }
@@ -271,7 +352,9 @@ function delPart(i) {
   if (filled) msg += `"${p.name}" has filled-in cells. `;
   if (repeats.length) msg += `Its ${repeats.length} repeat(s) will be deleted too. `;
   if (msg && !confirm(msg + 'Delete?')) return;
-  update({ parts: song.parts.filter(q => q !== p && q.repeatOf !== p.id) });
+  const parts = song.parts.filter(q => q !== p && q.repeatOf !== p.id);
+  if (!jumpOk(parts)) return;
+  update({ parts });
   drawParts();
 }
 
@@ -352,6 +435,8 @@ function cycleCell(pid, i) {
     return { ...c, d, a: isStroke(d) && c.a, s: isStroke(d) && c.s, f: Boolean(d) && c.f, u: false };
   }));
 }
+const barOf = i => Math.floor(i / cellsPerBar(song.ts, song.res));
+const sameAt = (pid, i) => isSame(song, pid, barOf(i));   // %-maat: tik opent het paneel van de maat
 const cellOf = (pid, i) => (song.cells[pid] || [])[i];
 
 const sheet = $('sheet');
@@ -366,7 +451,7 @@ sheet.addEventListener('pointerdown', e => {
       if (!press) return;
       press.long = true;
       if (navigator.vibrate) navigator.vibrate(15);
-      if (press.kind === 'fill') openMarks(press.pid, press.i);
+      if (press.kind === 'fill' && !sameAt(press.pid, press.i)) openMarks(press.pid, press.i);
       else openGuide(press.pid, Math.floor(press.i / cellsPerBar(song.ts, song.res)));
     }, LONG_MS);
   }
@@ -382,7 +467,8 @@ sheet.addEventListener('pointerup', e => {
   if (p.long) return;
   const el = e.target.closest('.hit');
   if (!el || el.dataset.part !== p.pid || Number(el.dataset.i) !== p.i) return;
-  if (p.kind === 'fill') cycleCell(p.pid, p.i);
+  if ((p.kind === 'fill' || p.kind === 'arrow') && sameAt(p.pid, p.i)) panelTap = { ...p, kind: 'bar' };
+  else if (p.kind === 'fill') cycleCell(p.pid, p.i);
   else if (p.kind === 'arrow') tapArrow(p.pid, p.i);
   // akkoord, aanwijzing of pijltjespaneel: paneel pas openen bij het click-event van dezelfde tik,
   // anders valt die klik meteen op een knop in het paneel
@@ -394,7 +480,8 @@ sheet.addEventListener('click', e => {
   panelTap = null;
   const el = e.target.closest('.hit');
   if (!t || !el || el.dataset.part !== t.pid || Number(el.dataset.i) !== t.i) return;
-  if (t.kind === 'chord') openChord(t.pid, t.i);
+  if (t.kind === 'bar') openGuide(t.pid, barOf(t.i));
+  else if (t.kind === 'chord') openChord(t.pid, t.i);
   else openAnn(t.pid, t.i);
 });
 function cancelPress() {
@@ -406,7 +493,9 @@ sheet.addEventListener('contextmenu', e => {
   const el = e.target.closest('.hit');
   if (!el) return;
   e.preventDefault();
-  if (lastPointerMouse && el.classList.contains('hit-fill')) openMarks(el.dataset.part, Number(el.dataset.i));
+  const same = sameAt(el.dataset.part, Number(el.dataset.i));
+  if (lastPointerMouse && el.classList.contains('hit-fill') && same) openGuide(el.dataset.part, barOf(Number(el.dataset.i)));
+  if (lastPointerMouse && el.classList.contains('hit-fill') && !same) openMarks(el.dataset.part, Number(el.dataset.i));
   if (lastPointerMouse && el.classList.contains('hit-arrow')) openGuide(el.dataset.part, Math.floor(Number(el.dataset.i) / cellsPerBar(song.ts, song.res)));
 });
 
@@ -472,6 +561,10 @@ armOnPress(guideDlg);
 let guideFor = null;   // { pid, bar }
 function openGuide(pid, bar) {
   guideFor = { pid, bar };
+  const same = isSame(song, pid, bar), p = song.parts.find(q => q.id === pid);
+  $('guide-same').hidden = same || !p || !canBeSame(p, bar);
+  $('guide-write').hidden = !same;
+  for (const id of ['guide-du', 'guide-d', 'guide-remove', 'guide-hint']) $(id).hidden = same;
   openDlg(guideDlg);
 }
 function closeGuide(pat) {
@@ -482,6 +575,17 @@ function closeGuide(pat) {
 $('guide-du').addEventListener('click', () => closeGuide(defaultGuide(cellsPerBar(song.ts, song.res))));
 $('guide-d').addEventListener('click', () => closeGuide(allDownGuide(cellsPerBar(song.ts, song.res))));
 $('guide-remove').addEventListener('click', () => closeGuide(''));
+function setSame(on) {
+  const { pid, bar } = guideFor, cpb = cellsPerBar(song.ts, song.res);
+  const own = song.cells[pid].slice(bar * cpb, (bar + 1) * cpb), prev = song.cells[pid].slice((bar - 1) * cpb, bar * cpb);
+  if (on && own.some(c => c.d) && own.some((c, j) => c.d !== prev[j].d) && !confirm('This bar has its own strokes. Replace them with %?')) return;
+  const s = { ...((song.same || {})[pid] || {}) };
+  if (on) s[bar] = true; else delete s[bar];
+  closeGuide(undefined);
+  keepInPlace(pid, bar * cpb, () => update({ same: { ...song.same, [pid]: s } }));
+}
+$('guide-same').addEventListener('click', () => setSame(true));
+$('guide-write').addEventListener('click', () => setSame(false));
 $('guide-cancel').addEventListener('click', () => closeGuide(undefined));
 
 // ---- paneel accent / staccato / palm mute ----
@@ -540,7 +644,8 @@ function openAnn(pid, i) {
   drawAnn();
   openDlg(annDlg);
 }
-const annMax = () => markLimit(song.parts.find(p => p.id === annAt.pid), cellsPerBar(song.ts, song.res), annAt.i) - annAt.i;
+const annMax = () => (annAt.pid === PICKUP ? cellsPerBar(song.ts, song.res)
+  : markLimit(song.parts.find(p => p.id === annAt.pid), cellsPerBar(song.ts, song.res), annAt.i)) - annAt.i;
 $('ann-types').addEventListener('click', e => {
   const b = e.target.closest('[data-ann]');
   if (!b) return;
@@ -684,6 +789,7 @@ async function record(mode) {
   if (msg) { alert(msg); return; }
   const order = playOrder(song);
   if (mode === 'take' && !order.length) { alert('Add at least one part first.'); return; }
+  const jumpFrom = Math.max(0, order.findIndex(o => o.again) - 1);
   const bpb = beatsPerBar(song.ts);
   const bars = mode === 'cal' ? 2 : order.length;
   const ctrl = new AbortController();
@@ -709,13 +815,19 @@ async function record(mode) {
         $('rec-beat').textContent = String(pos.beat + 1);
         if (mode === 'cal') { $('rec-where').textContent = `Strum on every click · bar ${pos.bar + 1}/2`; return; }
         const o = order[pos.bar];
+        if (o.ownerId === PICKUP) {
+          const at = countLabels(song.ts, song.res).slice(-song.pickup).join(' ');
+          $('rec-where').textContent = `Pickup · play on ${at}`;
+          highlight(o.ownerId, 0);
+          return;
+        }
         const part = song.parts[o.partIndex];
-        const pass = part.times > 1 ? ` (${o.pass + 1}/${part.times})` : '';
+        const pass = o.again && !song.jump.rep && o.partIndex <= order[jumpFrom].partIndex ? '' : part.times > 1 ? ` (${o.pass + 1}/${part.times})` : '';
         const own = song.parts.find(p => p.id === o.ownerId);
         const end = endingRanges(own).find((r, k) => k > 0 && o.barInPart >= r.from && o.barInPart < r.to);
         const where = end ? `ending ${end.label} bar ${o.barInPart - end.from + 1}/${end.to - end.from}`
           : `bar ${o.barInPart + 1}/${own.bars}`;
-        $('rec-where').textContent = `${partLabel(part)}${pass} · ${where}`;
+        $('rec-where').textContent = `${o.again ? '↪ ' : ''}${partLabel(part)}${pass} · ${where}`;
         highlight(o.ownerId, o.barInPart);
       },
     });

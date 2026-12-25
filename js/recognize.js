@@ -10,7 +10,7 @@
 //    tweede van elk paar op 2/3). Ligt een aanslag ver tussen twee vakjes in, dan is
 //    het vakje onzeker (u).
 // 4. Per vakje van het grid: meerderheid over de herhalingen (Repeats, Repeat of).
-import { cellsPerBar, totalBars, guideMap, shownGuideAt, playOrder } from './model.js?v=dev';
+import { cellsPerBar, totalBars, gridParts, sameSource, PICKUP, guideMap, shownGuideAt, playOrder } from './model.js?v=dev';
 
 export const CLICK_FREQS = [1320, 1760];
 
@@ -194,8 +194,10 @@ export function recognizeTake(take, song) {
   perBar.forEach((hits, k) => {
     const o = order[k];
     const v = votes[o.ownerId] || (votes[o.ownerId] = {});
-    for (let i = 0; i < cpb; i++) {
-      const idx = o.barInPart * cpb + i;
+    // een %-maat telt mee bij de maat die herhaald wordt; van de opmaat alleen de eigen vakjes
+    const bar = sameSource(song, o.ownerId, o.barInPart);
+    for (let i = o.ownerId === PICKUP ? cpb - song.pickup : 0; i < cpb; i++) {
+      const idx = bar * cpb + i;
       const e = v[idx] || (v[idx] = { n: 0, hit: 0, u: 0 });
       e.n++;
       const h = hits.get(i);
@@ -205,8 +207,8 @@ export function recognizeTake(take, song) {
   const cells = {};
   let strokes = 0, uncertain = 0;
   const guides = guideMap(song);      // richting: de pijltjes boven het grid
-  for (const part of song.parts) {
-    if (part.repeatOf || !votes[part.id]) continue;
+  for (const part of gridParts(song)) {
+    if (!votes[part.id]) continue;
     // null = dit vakje is niet gespeeld (opname eerder gestopt): niets veranderen
     cells[part.id] = Array.from({ length: totalBars(part) * cpb }, (_, idx) => {
       const e = votes[part.id][idx];

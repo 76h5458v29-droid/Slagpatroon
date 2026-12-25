@@ -22,7 +22,8 @@ Zie `PLAN.md` voor details, keuzes en de resterende stappen.
 De app en het blad zijn in het Engels.
 
 1. Open de app: https://76h5458v29-droid.github.io/Slagpatroon/
-2. Alles staat onder de knoppen bovenin; het A4-blad vult de rest van het scherm. Tik op **Settings** en vul Title, Artist, Time signature, Resolution, Tempo (BPM), Feel en Capo in.
+2. Alles staat onder de knoppen bovenin; het A4-blad vult de rest van het scherm. Tik op **Settings** en vul Title, Artist, Time signature, Resolution, Tempo (BPM), Feel, Capo en Pickup in.
+   - **Pickup** (opmaat): het aantal vakjes vóór maat 1, met de tellen erachter (bijv. "2: 4 &"). De opmaat staat vóór maat 1 en vóór een herhalingsteken, telt niet mee als maat en wordt één keer gespeeld. Op de eerste regel past dan één maat minder.
 3. Zet bij **Form** (Song form) de parts in de volgorde van het nummer. Een nieuw nummer begint leeg; met **Add part** voeg je ze één voor één toe:
    - **Part**: kies Intro, Verse, Pre-chorus, Chorus, Post-chorus, Bridge, Interlude, Solo, Instrumental, Outro of *Custom…* om zelf een naam te typen.
    - **Bars**: lengte van het part. Per regel staan 4 maten (bij 16e 2, want de vakjes zijn even groot als bij 8e); langer loopt door op de volgende regel.
@@ -34,6 +35,9 @@ De app en het blad zijn in het Engels.
      - Zijn er meer Repeats dan eindes, dan kies je met de cijfers bij welke keren een einde hoort, bijv. "1. 3." en "2. 4.". Tik op een cijfer om die keer naar dat einde te verplaatsen. De laatste keer hoort altijd bij het laatste einde.
      - Een losse herhaling van het part (alleen de naam) speelt bij 1x meteen het laatste einde.
      - Wijzig je Repeats, dan worden de keren zo nodig opnieuw verdeeld: elk einde één keer, de rest bij het 1e.
+   - **+ Jump (D.S. / D.C.)**: een sprong in het nummer. Kies het type (D.S. of D.C., al Coda of al Fine), **Back to** (alleen D.S.), **To Coda after** of **Fine after** (part en maat) en het **Coda**-part. Is er nog geen part met de naam Coda, dan maakt de app er een. De sprong staat altijd aan het eind van het part vóór de coda, of van het laatste part (al Fine). De app zet alle tekens zelf op het blad.
+     - Na de sprong speel je zonder herhalingen en met het laatste einde. Met **With repeats** speel je de herhalingen wel; dat staat er dan bij.
+     - Eén sprong per nummer. De maat van To Coda of Fine moet in een part met een eigen grid liggen.
    - Strepen komen er vanzelf: een dubbele dunne streep aan het eind van elk part, een eindstreep (dun + dik) aan het eind van het nummer. Bij Repeats staat er alleen het herhalingsteken.
    - Met ↑ en ↓ verplaats je een part, met ✕ verwijder je het. Een herhaling kan niet boven zijn origineel komen.
 4. Lege templates en het voorbeeld om te printen: `template.html?ts=4-4&res=8` (ook `3-4`, `6-8`, `res=16`; met `&example=1` het voorbeeld), bijv. https://76h5458v29-droid.github.io/Slagpatroon/template.html?ts=4-4&res=8
@@ -44,6 +48,7 @@ De app en het blad zijn in het Engels.
    - tik onder een vakje (onder het grid) voor een aanwijzing die daar begint: PM, let ring, cresc., dim. (met lengte), p, mp, mf, f, rit. (met lengte), a tempo; alles gecentreerd onder de vakjes;
    - tik op een vakje in de bovenste rij: kies in stappen de grondtoon (C D E F G A B, eventueel ♯ of ♭ onder Accidentals), de soort (maj, m, 7, maj7, m7, sus2, sus4, dim, aug, add9, of zelf typen) en eventueel een basnoot (C … B met ♯/♭; standaard geen, nog eens tikken zet hem uit), en bevestig met **OK**. **Delete** wist het akkoord. Akkoorden staan in Roboto Condensed Bold; ♯/♭ (Noto Music) klein en hoog tegen de toon, toevoeging en bastoon klein en hoog achter het akkoord (F<sup>maj7</sup>). Het akkoord staat gecentreerd in zijn eigen vakje; past het niet, dan komen toevoeging en bastoon eronder;
    - boven de eerste maat staan noten en daaronder pijltjes (standaard ↓↑↓↑). Tik boven een vakje: neer → op → leeg (eerste vakje van een maat zonder pijltjes: hele maat neer-op). Lang indrukken boven een maat: **Down up**, **All down** of **Remove all arrows**. Een pijltje geldt op die plek in de maat tot er later op dezelfde plek een ander staat; bij het herkennen van een opname bepaalt het de richting;
+   - **maatherhaling (%)**: lang indrukken boven een maat en kies **% Same as previous bar**. De maat volgt de slagen van de maat ervoor, ook als je die later wijzigt. De akkoordrij blijft vrij: leeg betekent dezelfde akkoorden. Tik op het %-teken en kies **Write out** om er weer gewone vakjes van te maken. Het kan niet in de eerste maat van een part of van een volta-einde;
    - ingevulde slagen en pijltjes volgen elkaar: wijkt een ↓ of ↑ af, dan komt de hele maat zoals ingevuld erboven te staan en de maat erna krijgt weer het oude patroon (boven maat 1 verandert alleen dat pijltje). Pas je zelf een pijltje aan, dan draaien de ingevulde slagen mee in de maten waar het geldt;
    - **Undo** maakt de laatste wijzigingen ongedaan (ook in Settings en Song form), stap voor stap;
    - scrollen telt niet als tik. Gebruik bij 16e op de iPhone zoom 300% of 400%.
@@ -53,6 +58,7 @@ De app en het blad zijn in het Engels.
    - gebruik een bekabelde koptelefoon, zodat de klik niet in de opname komt;
    - **Calibrate** (eenmalig per apparaat/koptelefoon): na 1 maat voortellen sla je 2 maten lang op elke klik aan. De gemeten vertraging wordt op dit apparaat bewaard. Bluetooth geeft 150–250 ms vertraging;
    - **● Start**: 1 maat voortellen, daarna klikt de metronoom mee en neemt de app op tot het eind van het nummer (met alle Repeats en herhalingen). Onderin zie je part, maat en tel; de lopende maat licht op in het blad. **■ Stop** breekt af;
+   - de metronoom volgt herhalingen, eindes en sprongen (na een sprong staat er ↪ voor de naam). Met een opmaat loopt de telling na het voortellen door tot jouw opmaat. Een %-maat telt mee voor de maat die herhaald wordt;
    - bij 6/8 klikt de metronoom op 1 en 4 (gepunteerde kwarten); BPM is dan in gepunteerde kwarten;
    - na de opname herkent de app de slagen en zet ze in het blad (één stap Undo). Herhalingen tellen mee: per vakje telt wat je de meeste keren speelde. Staat er al iets, dan vraagt de app eerst of het vervangen mag. Akkoorden en aanwijzingen blijven staan;
    - een vakje met een oranje stippelrand is onzeker (de aanslag lag ver tussen twee vakjes): controleer het. Tik je het aan, dan verdwijnt de rand;

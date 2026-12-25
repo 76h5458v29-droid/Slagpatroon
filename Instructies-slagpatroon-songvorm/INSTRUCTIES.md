@@ -89,6 +89,14 @@ Er staat géén puntjesregel meer boven een grid.
   - volgt er na een einde nog een keer, dan eindigt het met :‖ en is de haak dicht; anders blijft de haak rechts open en krijgt het de slotstreep van het deel;
   - er staat geen aantal ("3x") bij: de haken zeggen al hoe vaak;
   - staan er pijltjes boven de regel, dan staat de haak boven de pijltjes.
+- **Sprong (D.S. / D.C., al Coda / al Fine)**, tekens in een eigen strook boven noten, pijltjes en haken (3 mm extra ruimte):
+  - segno boven de eerste maat van het part waar je naar teruggaat (bij een naamregel: achter de naam);
+  - "To Coda" met codateken, of "Fine" met eindstreep, rechts uitgelijnd op het eind van de gekozen maat;
+  - "D.S. al Coda" (vet, 8 pt) rechts uitgelijnd op het eind van de laatste maat vóór de sprong, met dubbele streep;
+  - codateken vóór de naam van het coda-part. Bij al Fine eindigt het blad met een dubbele streep, want het nummer stopt bij Fine;
+  - één sprong per nummer; zonder herhalingen na de sprong, tenzij er "(with repeats)" bij staat.
+- **Maatherhaling:** %-teken midden in de onderste rij, zonder vakjeslijnen en grijs in die rij. Geen pijltjes erboven. De akkoordrij blijft bruikbaar.
+- **Opmaat:** losse vakjes vóór maat 1 (en vóór ‖:), met de laatste tellen van de maat en pijltjes. De getekende noten blijven boven maat 1. De eerste regel heeft dan één maat minder.
 - **Slotstrepen** rechts van de laatste maat van een deel (niet op de lege template):
   - dunne streep: even dik als een maatstreep (1 pt); dikke streep: 1,0 mm. Geldt ook voor herhalingstekens;
   - eind van een deel zonder herhaling: dubbele dunne streep;

@@ -2,7 +2,7 @@
 // Eenheden in mm; elk blok (kop, grid-regel, naamregel) is een eigen SVG met
 // dezelfde breedte, zodat scherm en afdruk (A4 staand) gelijk zijn.
 import {
-  cellsPerBar, countLabels, isBeatLabel, beamGroupSize, layoutBlocks, paginate, parseChord, barsPerRow, shownGuideAt, totalBars, endingRanges, defaultGuide, hasArrows,
+  cellsPerBar, countLabels, isBeatLabel, beamGroupSize, layoutBlocks, paginate, parseChord, barsPerRow, shownGuideAt, PICKUP, isSame, totalBars, endingRanges, defaultGuide, hasArrows,
 } from './model.js?v=dev';
 import { TS_DIGITS } from './glyphs.js?v=dev';
 import { verdanaWidth } from './verdana.js?v=dev';
@@ -119,7 +119,8 @@ function restSvg(cx, top, bot, res) {
 const HEAD_LH = 6.35, HEAD_Y1 = 4.6;
 const HEAD_H = HEAD_Y1 + 2 * HEAD_LH + 2.1;
 const ANN_H = 3.5;           // aanwijzingsregel onder het grid (geen lijnen)
-const topExtra = blk => (blk.firstGrid ? TOP_EXTRA : blk.arrows ? ARROW_EXTRA : 0);
+const SIGN_EXTRA = 3;         // extra ruimte voor segno, To Coda, Fine, D.S. / D.C.
+const topExtra = blk => (blk.firstGrid ? TOP_EXTRA : blk.arrows ? ARROW_EXTRA : 0) + (blk.signs ? SIGN_EXTRA : 0);
 const gridH = blk => GAP + topExtra(blk) + 3 * S + ANN_H + 0.3;
 const NAME_H = GAP + S;
 export const blockHeight = blk => (blk.type === 'grid' ? gridH(blk) : NAME_H);
@@ -156,6 +157,26 @@ function doubleBar(x, y1, y2) {
   return line(x, y1, x, y2, END.thin) + line(x + END.dbl, y1, x + END.dbl, y2, END.thin);
 }
 
+// Segno en coda, zelf getekend (3,4 en 3,6 mm hoog) met het midden op (x, y).
+function segnoSign(x, y) {
+  return `<g transform="translate(${f(x)} ${f(y)})" stroke="#000" fill="none"><path d="M0.95 -0.95 C0.75 -1.75 -0.95 -1.65 -0.95 -0.75 C-0.95 0.1 0.95 -0.1 0.95 0.75 C0.95 1.65 -0.75 1.75 -0.95 0.95" stroke-width="0.48"/>` +
+    '<path d="M-1.25 1.65 L1.25 -1.65" stroke-width="0.24"/></g>' +
+    `<circle cx="${f(x - 1.2)}" cy="${f(y + 0.15)}" r="0.27"/><circle cx="${f(x + 1.2)}" cy="${f(y - 0.15)}" r="0.27"/>`;
+}
+function codaSign(x, y) {
+  return `<g transform="translate(${f(x)} ${f(y)})" stroke="#000" fill="none"><ellipse rx="0.9" ry="1.2" stroke-width="0.42"/>` +
+    '<path d="M0 -1.8 V1.8 M-1.5 0 H1.5" stroke-width="0.22"/></g>';
+}
+const CODA_IN = 4;            // de naam van het coda-part schuift op voor het teken
+const signText = (x, y, t) => text(x, y, t, NAME_FS, { anchor: 'end', bold: true });
+const signW = t => verdanaWidth(t, NAME_FS) * BOLD_W;
+
+// Maatherhaling: schuine streep met twee punten, midden in de onderste rij.
+function samePercent(x, y) {
+  return `<path d="M${f(x - 1.9)} ${f(y + 1.8)} L${f(x + 1.1)} ${f(y - 1.8)} H${f(x + 1.9)} L${f(x - 1.1)} ${f(y + 1.8)} Z"/>` +
+    `<circle cx="${f(x - 1.55)}" cy="${f(y - 0.9)}" r="0.45"/><circle cx="${f(x + 1.55)}" cy="${f(y + 0.9)}" r="0.45"/>`;
+}
+
 function renderName(blk) {
   // lijntje op dezelfde plek als bij een grid (bovenkant akkoordrij), daaronder één
   // rij ruimte, zodat naamregels en grids hetzelfde ritme houden
@@ -164,22 +185,31 @@ function renderName(blk) {
   let t = esc(blk.label);
   if (blk.times > 1) t += ` <tspan font-weight="bold">${blk.times}x</tspan>`;
   if (blk.ref) t += ` (${esc(blk.ref)})`;
-  const b = `<text x="0" y="${f(y - 0.95)}" font-size="${f(NAME_FS)}" xml:space="preserve">${t}</text>` + line(0, y, L, y, 0.5 * PT);
-  if (!blk.end) return svg(NAME_H, b, 'blk-name');
-  // het nummer eindigt met deze naamregel: het lijntje loopt door tot een kleine eindstreep
-  const w = verdanaWidth(blk.label + (blk.ref ? ` (${blk.ref})` : ''), NAME_FS) +
+  const x1 = blk.coda ? CODA_IN : 0;
+  let b = `<text x="${x1}" y="${f(y - 0.95)}" font-size="${f(NAME_FS)}" xml:space="preserve">${t}</text>` + line(0, y, L, y, 0.5 * PT);
+  if (blk.coda) b += codaSign(1.6, y - 2);
+  let w = x1 + verdanaWidth(blk.label + (blk.ref ? ` (${blk.ref})` : ''), NAME_FS) +
     (blk.times > 1 ? verdanaWidth(` ${blk.times}x`, NAME_FS) * BOLD_W : 0);
-  const x = Math.min(Math.max(L, w + 1.5), PAGE_W - END.thick - END.thickW / 2);
-  return svg(NAME_H, b + line(L, y, x, y, 0.5 * PT) + endBar(x, y - 3.6, y), 'blk-name');
+  if (blk.segno) { b += segnoSign(w + 3, y - 2); w += 4.5; }
+  if (blk.jump) {
+    w += 3 + signW(blk.jump);
+    b += signText(w, y - 0.95, blk.jump);
+  }
+  if (!blk.end && !blk.jump) return svg(NAME_H, b, 'blk-name');
+  // het nummer eindigt met deze naamregel, of je springt hier terug: het lijntje loopt door
+  // tot een kleine eindstreep of dubbele streep
+  const x = Math.min(Math.max(L, w + 1.5), PAGE_W - END_W);
+  return svg(NAME_H, b + line(L, y, x, y, 0.5 * PT) + (blk.end ? endBar : doubleBar)(x, y - 3.6, y), 'blk-name');
 }
 
 // Deelnaam (8 pt) op een lijntje op hoogte y; het lijntje sluit aan op de bovenste
 // lijn van de akkoordrij. Een lange naam loopt naar rechts door; met fit=true krimpt
 // hij horizontaal tot hij in L past (breedte geschat met Verdana).
-function label(name, y, fit) {
-  const squeeze = fit && verdanaWidth(name, NAME_FS) > NAME_MAX
-    ? ` textLength="${f(NAME_MAX)}" lengthAdjust="spacingAndGlyphs"` : '';
-  return `<text x="0" y="${f(y - 0.95)}" font-size="${f(NAME_FS)}"${squeeze}>${esc(name)}</text>` +
+function label(name, y, fit, coda) {
+  const x = coda ? CODA_IN : 0;
+  const squeeze = fit && verdanaWidth(name, NAME_FS) > NAME_MAX - x
+    ? ` textLength="${f(NAME_MAX - x)}" lengthAdjust="spacingAndGlyphs"` : '';
+  return (coda ? codaSign(1.6, y - 2) : '') + `<text x="${x}" y="${f(y - 0.95)}" font-size="${f(NAME_FS)}"${squeeze}>${esc(name)}</text>` +
     line(0, y, L, y, 0.5 * PT);
 }
 
@@ -221,59 +251,64 @@ function renderGrid(song, blk) {
   const group = beamGroupSize(ts, res);
   const w = cellW(res);
   const N = blk.bars.length * cpb;
-  const x0 = L;
   // Na welke maten staat :‖ ? Midden in een regel (volta) schuift de rest iets op, zodat
   // het teken eigen ruimte heeft.
   const ends = song.parts ? endingRanges(part) : [];
   const rep = part.times > 1 || Boolean(part.xText);
   const lastBar = song.parts ? totalBars(part) - 1 : N / cpb - 1;
   const repAfter = b => (ends.length ? ends.some(r => r.rep && b === r.to - 1) : rep && b === lastBar);
-  const shift = blk.bars.map((_, k) => blk.bars.slice(0, k).filter(repAfter).length * END_W);
+  // Fine: eindstreep; midden in een regel krijgt die net als :‖ eigen ruimte
+  const fineAt = blk.exit >= 0 && song.jump.al === 'Fine' ? blk.exit : -1;
+  const signAfter = b => repAfter(b) || b === fineAt;
+  const shift = blk.bars.map((_, k) => blk.bars.slice(0, k).filter(signAfter).length * END_W);
+  // opmaat: pk vakjes vóór maat 1 (en vóór een eventuele ‖:)
+  const pk = blk.pickup || 0, xP = L;
+  const x0 = L + pk * w + (pk && rep ? END_W : 0);
   const extra = topExtra(blk);
   // pijltjes per maat van deze regel (null = geen pijltjes boven die maat)
   const gpat = k => (song.parts ? shownGuideAt(song, part.id, k) : (blk.firstGrid && k === 0 ? defaultGuide(cpb) : null));
   const yC = GAP + extra, yT = yC + S, yF = yT + S, yB = yF + S;
   const xOf = i => x0 + i * w + shift[Math.min(blk.bars.length - 1, Math.floor(i / cpb))];
   const xE = xOf(N);
+  const same = blk.bars.map(b => isSame(song, part.id, b));
 
   let bg = '', grid = '', fg = '', hits = '';
 
   // grijs op de tel in tellenrij en lege rij
-  for (let i = 0; i < N; i++) {
-    if (!isBeatLabel(labels[i % cpb])) continue;
-    bg += `<rect x="${f(xOf(i))}" y="${f(yT)}" width="${f(w)}" height="${f(2 * S)}" fill="${GREY}"/>`;
-  }
-  // akkoorden: elk in zijn eigen vakje
-  blk.bars.forEach((barInPart, bi) => {
-    for (let j = 0; j < cpb; j++) {
-      const c = (song.chords[part.id] || [])[barInPart * cpb + j];
-      if (c) fg += chordSvg(c, xOf(bi * cpb + j), yC, w);
-    }
-  });
-
+  const grey = (x, rows) => { bg += `<rect x="${f(x)}" y="${f(yT)}" width="${f(w)}" height="${f(rows * S)}" fill="${GREY}"/>`; };
+  for (let i = 0; i < N; i++) if (isBeatLabel(labels[i % cpb])) grey(xOf(i), same[Math.floor(i / cpb)] ? 1 : 2);
+  for (let k = 0; k < pk; k++) if (isBeatLabel(labels[cpb - pk + k])) grey(xP + k * w, 2);
   // rijlijnen
-  for (const y of [yC, yT, yF, yB]) grid += line(x0, y, xE, y, THIN);
+  for (const y of [yC, yT, yF, yB]) grid += line(xP, y, xE, y, THIN);
   // vakjeslijnen, dik vóór elke 1; naast een herhalingsteken doet dat teken dienst als lijn
   for (let i = 0; i < N; i++) {
     const k = i / cpb;
-    if (Number.isInteger(k) && ((k > 0 && repAfter(blk.bars[k - 1])) || (k === 0 && rep && blk.firstRow))) continue;
-    grid += line(xOf(i), yC, xOf(i), yB, i % cpb === 0 ? BAR : THIN);
+    if (Number.isInteger(k) && ((k > 0 && signAfter(blk.bars[k - 1])) || (k === 0 && rep && blk.firstRow))) continue;
+    grid += line(xOf(i), yC, xOf(i), i % cpb && same[Math.floor(k)] ? yF : yB, i % cpb === 0 ? BAR : THIN);
   }
+  for (let k = 0; k < pk; k++) grid += line(xP + k * w, yC, xP + k * w, yB, k ? THIN : BAR);
+  if (pk && rep) grid += line(xP + pk * w, yC, xP + pk * w, yB, THIN);
   grid += line(xE, yC, xE, yB, THIN);
 
+  // inhoud en klikvlakken van één vakje (akkoord, tel, slag); pid is het part of de opmaat
+  const drawCell = (pid, idx, x, pct) => {
+    const lab = labels[idx % cpb];
+    const c = (song.chords[pid] || [])[idx];
+    if (c) fg += chordSvg(c, x, yC, w);
+    fg += text(x + w / 2, yT + S / 2 + 0.68, lab, 6 * PT, { anchor: 'middle', bold: isBeatLabel(lab) });
+    const cell = (song.cells[pid] || [])[idx];
+    if (cell && !pct) fg += fillCellSvg(cell, x, yF, res);
+    const hit = (kind, y, h) => { hits += `<rect class="hit hit-${kind}" data-part="${pid}" data-i="${idx}" x="${f(x)}" y="${f(y)}" width="${f(w)}" height="${f(h)}"/>`; };
+    hit('chord', yC, S); hit('fill', yF, S); hit('ann', yB, ANN_H);
+  };
   blk.bars.forEach((barInPart, bi) => {
-    for (let j = 0; j < cpb; j++) {
-      const i = bi * cpb + j;
-      const x = xOf(i), cx = x + w / 2;
-      const idx = barInPart * cpb + j;
-      fg += text(cx, yT + S / 2 + 0.68, labels[j], 6 * PT, { anchor: 'middle', bold: isBeatLabel(labels[j]) });
-      const cell = (song.cells[part.id] || [])[idx];
-      if (cell) fg += fillCellSvg(cell, x, yF, res);
-      hits += `<rect class="hit hit-chord" data-part="${part.id}" data-i="${idx}" x="${f(x)}" y="${f(yC)}" width="${f(w)}" height="${f(S)}"/>`;
-      hits += `<rect class="hit hit-fill" data-part="${part.id}" data-i="${idx}" x="${f(x)}" y="${f(yF)}" width="${f(w)}" height="${f(S)}"/>`;
-      hits += `<rect class="hit hit-ann" data-part="${part.id}" data-i="${idx}" x="${f(x)}" y="${f(yB)}" width="${f(w)}" height="${f(ANN_H)}"/>`;
-    }
+    for (let j = 0; j < cpb; j++) drawCell(part.id, barInPart * cpb + j, xOf(bi * cpb + j), same[bi]);
+    if (same[bi]) fg += samePercent((xOf(bi * cpb) + xOf(bi * cpb + cpb - 1) + w) / 2, yF + S / 2);
   });
+  for (let k = 0; k < pk; k++) drawCell(PICKUP, cpb - pk + k, xP + k * w, false);
+  if (pk) for (const m of (song.marks || {})[PICKUP] || []) {
+    fg += annSvg(m, m.i, m.i + m.n, true, true, i => xP + (i - cpb + pk) * w, w, yB, 0, m.n);
+  }
 
   // aanwijzingen op de regel onder het grid (mogen over regels van het part doorlopen)
   const r0 = blk.bars[0] * cpb, r1 = r0 + N;
@@ -295,17 +330,36 @@ function renderGrid(song, blk) {
       if (pat && (pat[j] === 'D' || pat[j] === 'U')) fg += arrow(x + w / 2, ARW_TOP, ARW_BOT, pat[j] === 'U' ? 'up' : 'down');
       hits += `<rect class="hit hit-arrow" data-part="${part.id}" data-i="${barInPart * cpb + j}" x="${f(x)}" y="${f(yC - extra - GAP + 0.6)}" width="${f(w)}" height="${f(extra + GAP - 0.6)}"/>`;
     }
-    if (blk.firstGrid && bi === 0) fg += notes(xOf(0), yC - 3.3, cpb, group, res, w);
+    if (blk.firstGrid && barInPart === 0) fg += notes(xOf(0), yC - 3.3, cpb, group, res, w);
   });
+
+  for (let k = 0; k < pk; k++) {
+    const j = cpb - pk + k, d = (shownGuideAt(song, PICKUP, 0) || '')[j], x = xP + k * w;
+    if (d === 'D' || d === 'U') fg += arrow(x + w / 2, ARW_TOP, ARW_BOT, d === 'U' ? 'up' : 'down');
+    hits += `<rect class="hit hit-arrow" data-part="${PICKUP}" data-i="${j}" x="${f(x)}" y="${f(yC - extra - GAP + 0.6)}" width="${f(w)}" height="${f(extra + GAP - 0.6)}"/>`;
+  }
+
+  // tekens van een sprong, boven noten, pijltjes en haken
+  if (blk.signs) {
+    const ys = yC - (blk.firstGrid ? 7.9 : part.endings ? (blk.arrows ? 6.4 : 3.9) : 3.6);
+    if (blk.segno) fg += segnoSign(x0 + 1.5, ys - 1.7);
+    let right = Infinity;                                 // links van de vorige tekst blijven
+    if (blk.jump) { fg += signText(xE, ys - 0.6, blk.jump); right = xE - signW(blk.jump) - 3; }
+    if (blk.exit >= 0) {
+      const x = Math.min(right, xOf((blk.exit - blk.bars[0] + 1) * cpb - 1) + w);
+      if (song.jump.al === 'Fine') fg += signText(x, ys - 0.6, 'Fine');
+      else fg += codaSign(x - 1.6, ys - 1.7) + signText(x - 4, ys - 0.6, 'To Coda');
+    }
+  }
 
   // deelnaam op het lijntje van de bovenkant van de akkoordrij; staan er noten of
   // pijltjes boven de eerste maat, dan krimpen tot binnen L
-  if (blk.firstRow) fg += label(blk.label, yC, blk.firstGrid || hasArrows(gpat(blk.bars[0])));
+  if (blk.firstRow) fg += label(blk.label, yC, blk.firstGrid || hasArrows(gpat(blk.bars[0])), blk.coda);
 
   // maatsoort bij het eerste grid
   if (blk.firstGrid) {
     const [num, den] = ts.split('/');
-    const cx = x0 - 5.55, h = 3.65;
+    const cx = L - 5.55, h = 3.65;
     fg += tsDigit(num, cx, yT + 1.35, h) + tsDigit(den, cx, yB - 1.35 - h, h);
   }
 
@@ -342,7 +396,8 @@ function renderGrid(song, blk) {
 
   // Eind van een part zonder herhaling: dubbele dunne streep; eind van het nummer:
   // eindstreep. Een :‖ is zelf al dun + dik en vervangt beide. Niet op de lege template.
-  if (song.parts && blk.lastRow && !repAfter(lastBar)) fg += (blk.end ? endBar : doubleBar)(xE, yC, yB);
+  if (song.parts && blk.lastRow && !signAfter(lastBar)) fg += (blk.end ? endBar : doubleBar)(xE, yC, yB);
+  if (fineAt >= 0 && !repAfter(fineAt)) fg += endBar(xOf((fineAt - blk.bars[0] + 1) * cpb - 1) + w, yC, yB);
 
   return svg(gridH(blk),
     `<g class="bg">${bg}</g><g class="grid">${grid}</g><g class="fg">${fg}</g><g class="hits">${hits}</g>`,

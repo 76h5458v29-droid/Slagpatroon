@@ -221,11 +221,19 @@ Het blad is A4 staand: 197 mm bruikbare breedte en marges van 10 / 6,5 / 7 / 6,5
 - **Spelen:** `playOrder` kiest per keer het einde. Losse herhalingen direct na elkaar tellen samen (behalve verses); hun laatste keer krijgt het laatste einde.
 - **Bediening:** menu Form, regels onder het part (`drawEndings`).
 
+## 2l. Sprong, maatherhaling en opmaat (step 6, op verzoek van de gebruiker)
+
+- **Opmaat:** `song.pickup` (vakjes). Inhoud als één hele maat onder het id `PICKUP` in cells/chords/marks/guides; alleen de laatste vakjes doen mee. `gridParts(song)` geeft opmaat + originele parts. In `playOrder` is het een hele maat vooraan (`partIndex: -1`), dus het voortellen loopt vanzelf door; de herkenning telt alleen de eigen vakjes.
+- **Maatherhaling:** `song.same = { [partId]: { [maat]: true } }`. `normalizeSong` kopieert de slagen van de maat ervoor. `sameSource` geeft de maat die herhaald wordt (herkenning). `canBeSame`: niet in de eerste maat van een part of einde. Bediening in het paneel van een hele maat (`#guide-dialog`).
+- **Sprong:** `song.jump = { type, al, back, exit, bar, coda, rep }`. `cleanJump` houdt de keuzes geldig, `jumpChoices` vult de keuzelijsten, `jumpAfter` geeft het part vóór de sprong. `playOrder` = tot de sprong, terug (`again: true`) tot en met `exit`/`bar`, dan de coda. Verplaatsen of verwijderen vraagt om bevestiging als de sprong verandert (`jumpOk`).
+- **Tekenen:** `segnoSign`, `codaSign` en `samePercent` zijn eigen vormen, geen lettertype.
+- **Niet gebouwd:** twee-maten-herhaling, tweede coda of segno, laatste maat inkorten bij een opmaat.
+
 ## 3. Bestanden (aangemaakt in stap 1; in stap 2 gewijzigd: `render.js`, `model.js`, `app.css`, `index.html`, INSTRUCTIES.md, README, PLAN)
 
 | Bestand | Inhoud |
 | --- | --- |
-| `index.html` | App: Settings, Song form, pop-up Add part, zoom, blad (`#sheet`). Versielabel in het menu Help (nu `step 5k`). |
+| `index.html` | App: Settings, Song form, pop-up Add part, zoom, blad (`#sheet`). Versielabel in het menu Help (nu `step 6`). |
 | `template.html` | Printbare lege template of voorbeeld (zie §2). |
 | `css/app.css` | Opmaak app, smalle schermen, print-CSS (`@page`), template-pagina (`body.tpl`). |
 | `js/app.js` | UI-logica: Settings, Song form, Add part, opslag, zoom, tekenen van het blad. |
@@ -330,14 +338,6 @@ Zie §2c.
 - **Richting uit het geluid:** bij een neerslag klinken de lage snaren net eerder dan de hoge, bij een opslag andersom. Vergelijk het inzetmoment in een lage band (80–300 Hz) met dat in een hoge band (1,5–5 kHz).
 - **Bij twijfel:** gebruik de gewoonte (`habitDir`: om en om per vakje, neer op het eerste vakje van de maat, zoals de pijltjes in de template) en markeer het vakje als onzeker.
 - **Herhalingen samenvoegen:** de gebruiker speelt alle herhalingen. Per vakje telt de meerderheid over de herhalingen (Repeats en Repeat of); vakjes die per herhaling verschillen worden onzeker.
-
-### Notatie-uitbreidingen (gekozen door de gebruiker, 25 dec 2026; nog niet gebouwd)
-
-Eén per keer bouwen en laten testen. Voorgestelde volgorde:
-
-1. **Maatherhaling (%)**: een maat die de vorige maat herhaalt. Raakt vakjes, `playOrder` en de herkenning (telt mee bij de maat die herhaald wordt).
-2. **Opmaat**: onvolledige maat vóór maat 1. Raakt de telling, het voortellen en de herkenning.
-3. **D.S., D.C., Coda en Fine**: sprongen in het nummer (al Fine en al Coda). Voorstel aan de gebruiker: teken kiezen door boven een maat te tikken; Coda als eigen part; na een sprong geen herhalingen en het laatste einde. Raakt vooral `playOrder` en het lopende part tijdens opnemen. Bij Fine een eindstreep.
 
 ### Stap 8 – Afronding
 

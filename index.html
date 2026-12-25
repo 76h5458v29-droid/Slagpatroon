@@ -60,12 +60,17 @@
           <label for="capo"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 2v20M12 2v20M16 2v20"/><rect x="4" y="9" width="16" height="5" rx="2.500" fill="currentColor"/></svg>Capo</label>
           <input id="capo" type="text" inputmode="numeric" placeholder="–" autocomplete="off">
         </div>
+        <div class="field">
+          <label for="pickup"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 4v16M20 4v16M3 12h4M5 9.500 7.500 12 5 14.500"/><circle cx="15" cy="12" r="1.500" fill="currentColor"/></svg>Pickup</label>
+          <select id="pickup"></select>
+        </div>
     </div>
     <div id="form" class="panel menu" role="group" aria-label="Song form" hidden>
       <h2>Song form</h2>
       <div class="parts-head" aria-hidden="true"><span>Part</span><span>Bars</span><span>Repeats</span><span></span></div>
       <div id="parts" class="parts"></div>
       <button id="add-part" type="button">Add part</button>
+      <div id="jump" class="jump"></div>
       <p class="hint">Repeats = how many times the part is played in a row (2 or more gives repeat signs and "2x").
         ↻ = repeat of an earlier part: only its name is printed, no grid. A repeat always stays below its original. Endings (volta), with Repeats 2 or more: each time through takes its own ending. Tap a number to choose which times an ending is for.</p>
     </div>
@@ -92,9 +97,9 @@
         <li>Below the grid, tap: direction (PM, let ring, cresc., dim., p–f, rit., a tempo).</li>
         <li>Top row, tap: chord.</li>
         <li>Above a cell, tap: arrow down → up → none (first cell of an empty bar: whole bar down up). Filled-in strokes turn with it.</li>
-        <li>Hold above a bar: all down / down up / remove.</li>
+        <li>Hold above a bar: % (same as previous bar), all down, down up, remove.</li>
       </ul>
-      <p class="hint">Slagpatroon · <span class="version">step 5k</span></p>
+      <p class="hint">Slagpatroon · <span class="version">step 6</span></p>
     </div>
   </header>
 
@@ -154,13 +159,15 @@
     </dialog>
 
     <dialog id="guide-dialog" class="no-print panel-dlg">
-      <h3>Strum arrows (whole bar)</h3>
+      <h3>Whole bar</h3>
       <div class="marks">
+        <button type="button" id="guide-same"><b>%</b> Same as previous bar</button>
+        <button type="button" id="guide-write">Write out (normal cells again)</button>
         <button type="button" id="guide-du"><b>↓↑</b> Down up (standard)</button>
         <button type="button" id="guide-d"><b>↓↓</b> All down</button>
         <button type="button" id="guide-remove">Remove all arrows</button>
       </div>
-      <p class="hint">Tap above a cell: down → up → none. An arrow counts for that place in the bar until another arrow is set there in a later bar.</p>
+      <p class="hint" id="guide-hint">Tap above a cell: down → up → none. An arrow counts for that place in the bar until another arrow is set there in a later bar.</p>
       <div class="dlg-btns"><button type="button" id="guide-cancel">Cancel</button></div>
     </dialog>
 

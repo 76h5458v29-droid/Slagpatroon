@@ -94,6 +94,13 @@ main { padding: 0; margin: 0; }
 .passes button { min-width: 34px; padding: 6px 0; }
 .passes button.on { background: var(--accent); color: #fff; border-color: var(--accent); }
 .passes button:disabled { opacity: .3; }
+.jump { margin-top: 10px; }
+.jump-row { display: flex; align-items: center; gap: 8px; padding: 4px 0 4px 10px; border-left: 3px solid var(--accent); font-size: 14px; }
+.jump-row > span, .jump-row > b { flex: 0 0 96px; }
+.jump-row select { flex: 1 1 0; min-width: 0; padding: 7px 6px; border: 1px solid #bbb; border-radius: 6px; background: #fff; }
+.jump-row button { padding: 6px 10px; }
+.jump-row input { width: 22px; height: 22px; }
+.marks button[hidden] { display: none; }
 .repeat-name { padding: 8px 2px; font-style: italic; overflow-wrap: anywhere; }
 .repeat-src { padding: 2px 2px 4px; color: #555; font-size: 14px; }
 .part-row select[data-k=src] { margin-top: 2px; }
