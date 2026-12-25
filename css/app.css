@@ -195,6 +195,16 @@ button:active { background: #e6e6e6; }
 .page-no:last-child { margin-bottom: 0; }
 .blk-wrap svg { display: block; width: 100%; height: auto; overflow: visible; }
 .blk text { fill: #000; }
+/* akkoordenlijst en grepen */
+.blk .grip-hit { fill: transparent; pointer-events: all; cursor: pointer; }
+@media (hover: hover) { .blk .grip-hit:hover { fill: rgba(31,95,168,.12); } }
+@media print { .blk .grip-hit { fill: none !important; } }
+.grip-list { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.grip-list button { padding: 9px 2px; font-size: 15px; white-space: pre; }
+.grip-strings { display: grid; grid-template-columns: repeat(6, 1fr); gap: 4px; text-align: center; }
+.grip-strings button { width: 100%; padding: 9px 0; font-size: 17px; font-weight: bold; line-height: 1; }
+.grip-strings b { display: block; font-size: 13px; }
+.grip-strings output { display: block; padding: 6px 0; font-size: 18px; font-weight: bold; }
 .blk .hit { fill: transparent; pointer-events: all; cursor: pointer; }
 .app-error { background: #b00020; color: #fff; padding: 8px 14px; font-size: 14px; }
 /* tikken op het blad: geen tekstselectie, geen iOS-menu bij lang indrukken, geen dubbeltik-zoom */

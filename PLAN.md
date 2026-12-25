@@ -231,11 +231,17 @@ Het blad is A4 staand: 197 mm bruikbare breedte en marges van 10 / 6,5 / 7 / 6,5
 - **Tekenen:** `segnoSign`, `codaSign` en `samePercent` zijn eigen vormen, geen lettertype.
 - **Niet gebouwd:** twee-maten-herhaling, tweede coda of segno, laatste maat inkorten bij een opmaat.
 
+## 2m. Akkoordenlijst met grepen (step 6d, op verzoek van de gebruiker)
+
+- **Lijst:** `usedChords(song)` volgt `playOrder`. `gripList` in `render.js`, deel van de kop; de kop wordt hoger (`headHeight`, ook voor de paginering). Vier onder elkaar, dan volgende kolom, hooguit vier kolommen.
+- **Grepen:** `js/fingering.js`. Eerst een tabel met gangbare grepen, dan verschuifbare barrégrepen, dan zoeken (hooguit vier vingers binnen vier frets). `tests/grips.mjs` rekent ze allemaal na op de juiste noten en draait mee bij het publiceren. Onbekende soort: geen voorstel, nooit gokken.
+- **Eigen keuze:** `song.grips = { [akkoord]: 'x 3 2 0 1 0' }`, alleen als die afwijkt van de standaard.
+
 ## 3. Bestanden (aangemaakt in stap 1; in stap 2 gewijzigd: `render.js`, `model.js`, `app.css`, `index.html`, INSTRUCTIES.md, README, PLAN)
 
 | Bestand | Inhoud |
 | --- | --- |
-| `index.html` | App: Settings, Song form, pop-up Add part, zoom, blad (`#sheet`). Versielabel in het menu Help (nu `step 6c`). |
+| `index.html` | App: Settings, Song form, pop-up Add part, zoom, blad (`#sheet`). Versielabel in het menu Help (nu `step 6d`). |
 | `template.html` | Printbare lege template of voorbeeld (zie §2). |
 | `css/app.css` | Opmaak app, smalle schermen, print-CSS (`@page`), template-pagina (`body.tpl`). |
 | `js/app.js` | UI-logica: Settings, Song form, Add part, opslag, zoom, tekenen van het blad. |

@@ -96,10 +96,11 @@
         <li>Hold (or right-click): accent &gt;, staccato/choke ·, fermata.</li>
         <li>Below the grid, tap: direction (PM, let ring, cresc., dim., p–f, rit., a tempo).</li>
         <li>Top row, tap: chord.</li>
+        <li>Chord list under the title, tap: choose how the chord is played.</li>
         <li>Above a cell, tap: arrow down → up → none (first cell of an empty bar: whole bar down up). Filled-in strokes turn with it.</li>
         <li>Hold above a bar: % (same as previous bar), all down, down up, remove.</li>
       </ul>
-      <p class="hint">Slagpatroon · <span class="version">step 6c</span></p>
+      <p class="hint">Slagpatroon · <span class="version">step 6d</span></p>
     </div>
   </header>
 
@@ -146,6 +147,19 @@
       </div>
     </dialog>
 
+    <dialog id="grip-dialog" class="no-print panel-dlg">
+      <h3>Fingering <span id="grip-name" class="chord-preview"></span></h3>
+      <h4>Suggestions</h4>
+      <div id="grip-list" class="grip-list"></div>
+      <h4>Or set each string</h4>
+      <div id="grip-strings" class="grip-strings"></div>
+      <p id="grip-notes" class="hint"></p>
+      <div class="dlg-btns">
+        <button type="button" id="grip-reset">Standard</button>
+        <button type="button" id="grip-cancel">Cancel</button>
+        <button type="button" id="grip-ok" class="primary">OK</button>
+      </div>
+    </dialog>
     <dialog id="ann-dialog" class="no-print panel-dlg">
       <h3>Direction <span id="ann-where" class="chord-preview"></span></h3>
       <div id="ann-types" class="choices"></div>

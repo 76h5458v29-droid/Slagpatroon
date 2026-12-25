@@ -357,6 +357,8 @@ export function normalizeSong(song) {
   }
   s.cells = cells; s.chords = chords; s.marks = marks; s.guides = guides; s.same = same;
   s.jump = cleanJump(s.parts, s.jump);
+  // eigen grepen: { [akkoord]: 'x 3 2 0 1 0' }; ook bewaard als het akkoord even niet voorkomt
+  s.grips = Object.fromEntries(Object.entries(s.grips || {}).filter(([k, v]) => k && /^((x|\d{1,2}) ){5}(x|\d{1,2})$/.test(v)));
   return s;
 }
 

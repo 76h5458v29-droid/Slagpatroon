@@ -1,6 +1,7 @@
 // Tekent het blad als SVG volgens Instructies-slagpatroon-songvorm (17 dec 2026).
 // Eenheden in mm; elk blok (kop, grid-regel, naamregel) is een eigen SVG met
 // dezelfde breedte, zodat scherm en afdruk (A4 staand) gelijk zijn.
+import { STRINGS, usedChords, gripFor } from './fingering.js?v=dev';
 import {
   cellsPerBar, countLabels, isBeatLabel, beamGroupSize, layoutBlocks, paginate, parseChord, barsPerRow, shownGuideAt, PICKUP, isSame, totalBars, endingRanges, defaultGuide, hasArrows,
 } from './model.js?v=dev';
@@ -118,6 +119,37 @@ function restSvg(cx, top, bot, res) {
 // Hoogtes van de blokken in mm (gelijk aan de viewBox-hoogtes hieronder).
 const HEAD_LH = 6.35, HEAD_Y1 = 4.6;
 const HEAD_H = HEAD_Y1 + 2 * HEAD_LH + 2.1;
+
+// Akkoordenlijst onder titel en artiest: naam en per snaar het fret, met de snaarnamen
+// erboven. Vier onder elkaar, dan verder in de volgende kolom; bij meer dan vier
+// kolommen worden de kolommen langer.
+const GRIP_LH = 4.4, GRIP_NAME = 15, GRIP_W = 4, GRIP_COL = 45, GRIP_COLS = 4, GRIP_ROWS = 4;
+function gripLayout(song) {
+  const names = usedChords(song);
+  const rows = Math.max(GRIP_ROWS, Math.ceil(names.length / GRIP_COLS));
+  const cols = Math.ceil(names.length / rows);
+  // de vierde kolom komt onder de vakjes straight / shuffle; dan begint de lijst lager
+  const y = HEAD_Y1 + 2 * HEAD_LH + (cols > 3 ? 5 : 0);
+  return { names, rows, y, h: names.length ? y + Math.min(rows, names.length) * GRIP_LH + 3 : HEAD_H };
+}
+const headHeight = song => (song.parts ? gripLayout(song).h : HEAD_H);
+function gripList(song) {
+  const { names, rows, y } = gripLayout(song);
+  const fs = 8 * PT;
+  let b = '';
+  names.forEach((name, n) => {
+    const x = Math.floor(n / rows) * GRIP_COL, r = n % rows, yr = y + (r + 1) * GRIP_LH;
+    const xs = s => x + GRIP_NAME + (s + 0.5) * GRIP_W;
+    if (r === 0) STRINGS.forEach((s, k) => { b += text(xs(k), y, s, 7 * PT, { anchor: 'middle', bold: true }); });
+    const { main, sup, bass } = chordRuns(name, 3.5, 3.5 * CHORD_SUP);
+    const all = [...main, ...sup, ...bass];
+    b += runsSvg(scaleRuns(all, Math.min(1, (GRIP_NAME - 1) / runsW(all))), x, yr);
+    const g = gripFor(song, name);
+    for (let s = 0; s < 6; s++) b += text(xs(s), yr, g ? (g[s] < 0 ? 'x' : String(g[s])) : '.', fs, { anchor: 'middle' });
+    b += `<rect class="grip-hit" data-chord="${esc(name)}" x="${f(x)}" y="${f(yr - GRIP_LH + 1.1)}" width="${f(GRIP_COL - 3)}" height="${f(GRIP_LH)}"/>`;
+  });
+  return b;
+}
 const ANN_H = 3.5;           // aanwijzingsregel onder het grid (geen lijnen)
 const SIGN_EXTRA = 3;         // extra ruimte voor segno, To Coda, Fine, D.S. / D.C.
 const ownExtra = blk => (blk.firstGrid ? TOP_EXTRA : blk.arrows ? ARROW_EXTRA : 0) + (blk.signs ? SIGN_EXTRA : 0);
@@ -144,7 +176,8 @@ function renderHead(song, tpl = false) {
   const x0 = PAGE_W - (24.2 + verdanaWidth('shuffle / swing', fs));
   b += box(x0, song.feel === 'straight') + text(x0 + 3.4, y3, 'straight', fs);
   b += box(x0 + 20.8, song.feel === 'shuffle') + text(x0 + 24.2, y3, 'shuffle / swing', fs);
-  return svg(HEAD_H, b, 'blk-head');
+  if (song.parts) b += gripList(song);
+  return svg(headHeight(song), b, 'blk-head');
 }
 
 // 'Repeat of': alleen de naam op een lijntje, bij meer keer "2 x" erachter.
@@ -541,13 +574,13 @@ export function renderSheet(song, { blankHead = false } = {}) {
 // Verdeelt de blokken over A4-pagina's (kop alleen op pagina 1). Elke pagina is een
 // eigen container; in de afdruk volgt na elke pagina behalve de laatste een
 // paginagrens. Het paginanummer staat er alleen op het scherm onder.
-export function pagesOf(blocks) {
-  return paginate([HEAD_H, ...blocks.map(blockHeight)], PAGE_H);
+export function pagesOf(blocks, headH = HEAD_H) {
+  return paginate([headH, ...blocks.map(blockHeight)], PAGE_H);
 }
 
 function blocksHtml(song, blocks, tpl) {
   const html = [renderHead(song, tpl), ...blocks.map(b => (b.type === 'grid' ? renderGrid(song, b) : renderName(b)))];
-  const pages = pagesOf(blocks);
+  const pages = pagesOf(blocks, headHeight(song));
   return pages.map((idx, n) =>
     `<div class="page${n === pages.length - 1 ? ' page-last' : ''}"><div class="page-inner">${idx.map(i => `<div class="blk-wrap">${html[i]}</div>`).join('')}</div></div>` +
     `<div class="page-no no-print">Page ${n + 1} / ${pages.length}</div>`).join('');

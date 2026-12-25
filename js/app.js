@@ -2,6 +2,7 @@
 import { defaultSong, normalizeSong, newId, PART_NAMES, CUSTOM_NAME_MAX, partLabel as labelOf, variantLabel, canMove, repeatSources, NOTE_LETTERS, ACCIDENTALS, CHORD_TYPES, CHORD_EXT_MAX, chordString, parseChord, fillCycle, guideMap, changePart, canHaveEndings, PICKUP, countLabels, canBeSame, isSame, cleanJump, jumpChoices, exitBars, codaBars, endingRanges, defaultPasses, markLimit, shownGuideAt, withGuides, isStroke, ANN_TYPES, ANN_SPAN, ANN_LABEL, cellsPerBar, playOrder, guideAt, defaultGuide, allDownGuide, hasArrows, isFirstBar } from './model.js?v=dev';
 import { runTake, measureLatency, beatsPerBar, audioSupported } from './audio.js?v=dev';
 import { recognizeTake } from './recognize.js?v=dev';
+import { STRINGS, MAX_FRET, suggestGrips, parseGrip, gripText, gripFor, checkGrip, noteNames, gripNotes } from './fingering.js?v=dev';
 import { renderSheet } from './render.js?v=dev';
 
 const STORE_KEY = 'slagpatroon.song.v1';
@@ -738,7 +739,8 @@ function setChord(v) {
   if (!chordAt) return;
   const { pid, i } = chordAt;
   const arr = song.chords[pid];
-  if (arr && (arr[i] || '') !== v) update({ chords: { ...song.chords, [pid]: arr.map((c, j) => (j === i ? v : c)) } });
+  // de akkoordenlijst bovenaan kan langer of korter worden: vakje op zijn plek houden
+  if (arr && (arr[i] || '') !== v) keepInPlace(pid, i, () => update({ chords: { ...song.chords, [pid]: arr.map((c, j) => (j === i ? v : c)) } }));
   closeChord();
 }
 function closeChord() { chordAt = null; chordDlg.close(); }
@@ -765,6 +767,61 @@ $('chord-ok').addEventListener('click', () => { if (pick.root) setChord(pickStri
 $('chord-clear').addEventListener('click', () => setChord(''));
 $('chord-cancel').addEventListener('click', closeChord);
 
+
+// ---- greep van een akkoord: tik op een regel in de akkoordenlijst ----
+const gripDlg = $('grip-dialog');
+armOnPress(gripDlg);
+let gripAt = null, grip = null;      // akkoordnaam, frets per snaar (-1 = x)
+$('grip-strings').innerHTML = STRINGS.map((s, k) =>
+  `<div><b>${s}</b><button type="button" data-s="${k}" data-d="1" aria-label="String ${6 - k}, higher">+</button><output></output><button type="button" data-s="${k}" data-d="-1" aria-label="String ${6 - k}, lower">−</button></div>`).join('');
+sheet.addEventListener('click', e => {
+  const el = e.target.closest('.grip-hit');
+  if (el) openGrip(el.dataset.chord);
+});
+function openGrip(name) {
+  gripAt = name;
+  grip = gripFor(song, name) || [-1, -1, -1, -1, -1, -1];
+  const list = suggestGrips(name);
+  $('grip-name').textContent = name;
+  $('grip-list').innerHTML = list.map(g => `<button type="button" data-g="${gripText(g)}">${gripText(g)}</button>`).join('') ||
+    '<p class="hint">No suggestion for this chord type. Set each string below.</p>';
+  $('grip-reset').disabled = !list.length;
+  drawGrip();
+  openDlg(gripDlg);
+}
+function drawGrip() {
+  const t = gripText(grip);
+  for (const b of $('grip-list').querySelectorAll('button')) b.classList.toggle('on', b.dataset.g === t);
+  $('grip-strings').querySelectorAll('output').forEach((o, k) => { o.textContent = grip[k] < 0 ? 'x' : grip[k]; });
+  for (const b of $('grip-strings').querySelectorAll('button')) b.disabled = b.dataset.d === '1' ? grip[b.dataset.s] >= MAX_FRET : grip[b.dataset.s] < 0;
+  const r = checkGrip(gripAt, grip), played = grip.some(f => f >= 0);
+  let msg = 'Low E to high e. x = not played, 0 = open. With a capo, count from the capo.';
+  if (played) msg = `Notes: ${gripNotes(gripAt, grip).join(' ')}.`;
+  if (played && r && r.wrong.length) msg += ` Not in ${gripAt}: ${noteNames(gripAt, r.wrong).join(', ')}.`;
+  if (played && r && r.missing.length) msg += ` Missing: ${noteNames(gripAt, r.missing).join(', ')}.`;
+  if (played && r && !r.bass) msg += ' The lowest note is not the bass note.';
+  $('grip-notes').textContent = msg;
+  $('grip-ok').disabled = !played;
+}
+gripDlg.addEventListener('click', e => {
+  const b = e.target.closest('button');
+  if (!b || !grip) return;
+  if (b.dataset.g) grip = parseGrip(b.dataset.g);
+  else if (b.dataset.s) grip = grip.map((v, k) => (k === Number(b.dataset.s) ? v + Number(b.dataset.d) : v));
+  else return;
+  drawGrip();
+});
+function saveGrip(g) {
+  const grips = { ...song.grips }, std = suggestGrips(gripAt)[0];
+  // gelijk aan de standaardgreep: niets opslaan
+  if (g && !(std && gripText(std) === gripText(g))) grips[gripAt] = gripText(g); else delete grips[gripAt];
+  if (JSON.stringify(grips) !== JSON.stringify(song.grips)) update({ grips });
+  closeGrip();
+}
+function closeGrip() { gripAt = grip = null; gripDlg.close(); }
+$('grip-ok').addEventListener('click', () => saveGrip(grip));
+$('grip-reset').addEventListener('click', () => saveGrip(null));
+$('grip-cancel').addEventListener('click', closeGrip);
 
 // ---------- opnemen (stap 4) ----------
 // Start: 1 maat voortellen, dan meeklikken en opnemen tot het eind van het nummer

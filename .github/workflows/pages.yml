@@ -27,6 +27,8 @@ jobs:
           node-version: 22
       - name: Test slagherkenning
         run: node tests/run.mjs
+      - name: Test grepen
+        run: node tests/grips.mjs
       - name: Site samenstellen
         run: |
           mkdir -p _site
