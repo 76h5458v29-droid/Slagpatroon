@@ -145,8 +145,9 @@ function renderHead(song, tpl = false) {
 }
 
 // 'Repeat of': alleen de naam op een lijntje, bij meer keer "2 x" erachter.
-// Slotstrepen vanaf x (rechterrand): eindstreep dun + dik, of dubbele dunne streep.
-const END = { thin: 0.17, thick: 0.95, thickW: 0.7, dbl: 0.8 };   // mm
+// Slotstrepen vanaf x (rechterrand): eindstreep dun + dik, of dubbele dunne streep. Dun is
+// even dik als een gewone maatstreep. Vier tekens op één regel passen nog net op de pagina.
+const END = { thin: BAR, thick: 1.1, thickW: 1.0, dbl: 0.85 };   // mm
 const END_W = END.thick + END.thickW / 2;   // breedte vanaf de dunne streep
 function endBar(x, y1, y2) {
   return line(x, y1, x, y2, END.thin) + line(x + END.thick, y1, x + END.thick, y2, END.thickW);

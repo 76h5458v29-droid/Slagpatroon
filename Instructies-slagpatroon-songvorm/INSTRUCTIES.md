@@ -90,6 +90,7 @@ Er staat géén puntjesregel meer boven een grid.
   - er staat geen aantal ("3x") bij: de haken zeggen al hoe vaak;
   - staan er pijltjes boven de regel, dan staat de haak boven de pijltjes.
 - **Slotstrepen** rechts van de laatste maat van een deel (niet op de lege template):
+  - dunne streep: even dik als een maatstreep (1 pt); dikke streep: 1,0 mm. Geldt ook voor herhalingstekens;
   - eind van een deel zonder herhaling: dubbele dunne streep;
   - eind van het nummer: eindstreep (dun + dik);
   - bij een herhaling staat er alleen :‖, ook aan het eind van het nummer: dat teken is zelf al dun + dik;
