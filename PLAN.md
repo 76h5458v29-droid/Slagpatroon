@@ -125,7 +125,7 @@ Het blad is A4 staand: 197 mm bruikbare breedte en marges van 10 / 6,5 / 7 / 6,5
   - Templates en voorbeelden opnieuw gemaakt; alle nog 1 pagina.
 - **16e even groot als 8e (step 3e):** `cellW` is altijd 5,57 mm; `barsPerRow(res)` (model) geeft 4 maten per regel bij 8e en 2 bij 16e; `layoutBlocks` en de lege template (8 regels van 2 maten bij 16e) gebruiken dat.
 - **Undo:** knop in de topbalk (ook Ctrl/Cmd+Z buiten invoervelden). Geldt voor alles wat via `update()` gaat: vakjes, accenten, akkoorden én Settings en Song form. Typen in één veld binnen 1,5 s is één stap (`update(changes, key)`). Max. 200 stappen, alleen in het geheugen (weg na herladen).
-- **Knijpen (step 6g):** twee vingers op het blad, 100–400%, traploos. `touch-action: pan-x pan-y` zet de browserzoom op het blad uit; tijdens het knijpen een transform, bij loslaten `setZoom` met hetzelfde punt onder de vingers.
+- **Knijpen (step 6g):** twee vingers op het blad, 100–400%, traploos. `touch-action: pan-x pan-y` zet de browserzoom op het blad uit; tijdens het knijpen een transform, bij loslaten `setZoom`. De transform houdt zich aan de schuifgrenzen (`pinchPos`, step 6h) en alle maten op het blad schalen mee (`--u`), anders verspringt het blad bij loslaten.
 - **Zoom:** 400% toegevoegd, voor 16e-vakjes op de iPhone (bij 200% ca. 10 px breed, bij 400% ca. 20 px).
 - **Pdf:** gecontroleerd dat ↓ ↑ x, accenten en akkoorden goed in de pdf komen; klikvlakken worden niet afgedrukt.
 - **Code:** alles in `js/app.js` (sectie "vakjes en akkoorden aantikken" en "undo"); pop-up `#chord-dialog` in `index.html`.
@@ -242,7 +242,7 @@ Het blad is A4 staand: 197 mm bruikbare breedte en marges van 10 / 6,5 / 7 / 6,5
 
 | Bestand | Inhoud |
 | --- | --- |
-| `index.html` | App: Settings, Song form, pop-up Add part, zoom, blad (`#sheet`). Versielabel in het menu Help (nu `step 6g`). |
+| `index.html` | App: Settings, Song form, pop-up Add part, zoom, blad (`#sheet`). Versielabel in het menu Help (nu `step 6h`). |
 | `template.html` | Printbare lege template of voorbeeld (zie §2). |
 | `css/app.css` | Opmaak app, smalle schermen, print-CSS (`@page`), template-pagina (`body.tpl`). |
 | `js/app.js` | UI-logica: Settings, Song form, Add part, opslag, zoom, tekenen van het blad. |

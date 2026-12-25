@@ -1009,40 +1009,53 @@ function setZoom(z) {
   try { localStorage.setItem(ZOOM_KEY, String(z)); } catch (e) { /* */ }
 }
 // Knijpen met twee vingers. Tijdens het knijpen schaalt alleen een transform (vloeiend);
-// bij loslaten wordt het de echte zoom en blijft het punt tussen de vingers op zijn plek.
+// bij loslaten wordt het de echte zoom. De transform houdt zich aan dezelfde grenzen als
+// het schuiven (randen, midden van het scherm), zodat er bij loslaten niets verspringt.
 const wrap = $('sheet-wrap');
 let pinch = null;
 const spread = t => Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY);
 const mid = t => ({ x: (t[0].clientX + t[1].clientX) / 2, y: (t[0].clientY + t[1].clientY) / 2 });
+const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
 wrap.addEventListener('touchstart', e => {
   if (e.touches.length !== 2) { if (pinch) endPinch(); return; }
   cancelPress();                                          // geen tik of lange druk
   if (e.cancelable) e.preventDefault();
-  const m = mid(e.touches), r = sheet.getBoundingClientRect();
-  // ankerpunt: plek op de pagina onder de vingers
-  const page = [...sheet.querySelectorAll('.page')].find(p => p.getBoundingClientRect().bottom > m.y) || sheet;
-  const pr = page.getBoundingClientRect();
-  pinch = { d0: Math.max(1, spread(e.touches)), z0: zoomNow, z: zoomNow, m0: m, m, r, page,
-    fx: (m.x - pr.left) / pr.width, fy: (m.y - pr.top) / pr.height };
+  const m = mid(e.touches), r = sheet.getBoundingClientRect(), w = wrap.getBoundingClientRect();
+  pinch = { d0: Math.max(1, spread(e.touches)), z0: zoomNow, z: zoomNow, m, frame: 0,
+    // plek op het blad onder de vingers, en de maten bij het begin
+    ax: m.x - r.left, ay: m.y - r.top, w0: r.width, h0: r.height, wrapL: w.left, wrapW: w.width,
+    left: r.left, sx: wrap.scrollLeft, top: r.top + window.scrollY, vh: window.innerHeight };
+  sheet.style.transformOrigin = '0 0';
+  sheet.style.willChange = 'transform';
 }, { passive: false });
 wrap.addEventListener('touchmove', e => {
   if (!pinch || e.touches.length !== 2) return;
   if (e.cancelable) e.preventDefault();
-  const { d0, z0, m0, r } = pinch, m = mid(e.touches);
-  pinch.m = m;
-  pinch.z = Math.min(ZOOM_MAX, Math.max(ZOOM_MIN, z0 * spread(e.touches) / d0));
-  const k = pinch.z / z0;
-  sheet.style.transformOrigin = '0 0';
-  sheet.style.transform = `translate(${m.x - r.left - (m0.x - r.left) * k}px, ${m.y - r.top - (m0.y - r.top) * k}px) scale(${k})`;
+  pinch.m = mid(e.touches);
+  pinch.z = clamp(pinch.z0 * spread(e.touches) / pinch.d0, ZOOM_MIN, ZOOM_MAX);
+  if (!pinch.frame) pinch.frame = requestAnimationFrame(() => { if (pinch) { pinch.frame = 0; drawPinch(); } });   // één keer per beeldje
 }, { passive: false });
+// Waar de linkerbovenhoek van het blad op het scherm hoort bij de huidige zoom.
+function pinchPos() {
+  const p = pinch, k = p.z / p.z0, W = p.w0 * k, H = p.h0 * k;
+  const left = W <= p.wrapW ? p.wrapL + (p.wrapW - W) / 2 : clamp(p.m.x - p.ax * k, p.wrapL + p.wrapW - W, p.wrapL);
+  return { k, left, top: clamp(p.m.y - p.ay * k, Math.min(p.top, p.vh - H), p.top) };
+}
+function drawPinch() {
+  const p = pinch, { k, left, top } = pinchPos();
+  // plek zonder transform; de browser kan intussen nog wat doorgeschoven zijn
+  const x0 = p.left - (wrap.scrollLeft - p.sx), y0 = p.top - window.scrollY;
+  sheet.style.transform = `translate(${left - x0}px, ${top - y0}px) scale(${k})`;
+}
 function endPinch() {
-  const { z, m, page, fx, fy } = pinch;
+  const p = pinch, { left, top } = pinchPos();
+  cancelAnimationFrame(p.frame);
   pinch = null;
-  sheet.style.transform = '';
-  setZoom(Math.round(z * 100) / 100);
-  const p = page.getBoundingClientRect();
-  wrap.scrollLeft += p.left + fx * p.width - m.x;
-  window.scrollBy({ top: p.top + fy * p.height - m.y, behavior: 'instant' });
+  sheet.style.transform = sheet.style.willChange = '';
+  setZoom(Math.round(p.z * 1000) / 1000);
+  const r = sheet.getBoundingClientRect();
+  wrap.scrollLeft += r.left - left;
+  window.scrollBy({ top: r.top - top, behavior: 'instant' });
 }
 for (const t of ['touchend', 'touchcancel']) wrap.addEventListener(t, e => { if (pinch && e.touches.length < 2) endPinch(); });
 // oudere iOS-versies: de eigen paginazoom van Safari op het blad uitzetten
