@@ -212,19 +212,19 @@ Het blad is A4 staand: 197 mm bruikbare breedte en marges van 10 / 6,5 / 7 / 6,5
 - `layoutBlocks` zet `end: true` op het laatste blok. `renderGrid`: laatste regel van een part zonder herhaling → `doubleBar`, bij `end` → `endBar`; bij herhaling alleen :‖. `renderName`: bij `end` een kleine eindstreep achter de naam (breedte geschat in Verdana).
 - De lege template is niet gewijzigd. De voorbeeld-pdf's en -png's in de instructiemap hebben de strepen nog niet; opnieuw maken zoals in §6 (Verdana nodig).
 
-## 2k. Volta (step 5g, op verzoek van de gebruiker)
+## 2k. Volta (step 5g en 5h, op verzoek van de gebruiker)
 
-- **Data:** `part.end1` (laatste maten binnen Bars) en `part.end2` (extra maten na :‖), 0 = geen. Alleen geldig bij een origineel met Bars ≥ 2 en Repeats ≥ 2 (`canHaveEndings`; `normalizeSong` zet ze anders op 0). Opslag: Bars maten, dan end2 maten; lengte altijd via `totalBars(p)`.
-- **Bars wijzigen:** `changePart` schuift beide eindes met inhoud mee.
-- **Opmaak:** `layoutBlocks` geeft per regel `repEnd` (hier :‖), `lastRow` (slotstreep) en `col` (beginkolom in maten). Haken in `renderGrid`; geen extra regelhoogte.
-- **Spelen:** `playOrder`: het laatste einde alleen de laatste keer. Losse herhalingen direct na elkaar tellen samen (behalve verses). Herkenning telt per maat, dus elk einde krijgt eigen stemmen.
-- **Bediening:** menu Form, regel onder het part (`drawEndings`).
+- **Data:** `part.endings` = null of `[{ bars, on: [keren] }, …]`, 2 tot en met Repeats eindes. Einde 1 = laatste maten binnen Bars; de andere zijn extra maten erachter. Lengte altijd via `totalBars(p)`, maten per einde via `endingRanges(p)`. `cleanEndings` controleert (elke keer precies één keer, laatste keer bij het laatste einde) en valt anders terug op `defaultPasses`. Het oude formaat `end1`/`end2` (5g) wordt omgezet.
+- **Wijzigen:** `changePart` schuift de inhoud mee bij een andere lengte van Bars of een einde, en bij verwijderen van een einde (`old`).
+- **Opmaak:** `layoutBlocks` geeft per regel `repEnd` (:‖), `count` ("3x"), `lastRow` (slotstreep) en `col` (beginkolom in maten). Haken in `renderGrid`; geen extra regelhoogte.
+- **Spelen:** `playOrder` kiest per keer het einde. Losse herhalingen direct na elkaar tellen samen (behalve verses); hun laatste keer krijgt het laatste einde.
+- **Bediening:** menu Form, regels onder het part (`drawEndings`).
 
 ## 3. Bestanden (aangemaakt in stap 1; in stap 2 gewijzigd: `render.js`, `model.js`, `app.css`, `index.html`, INSTRUCTIES.md, README, PLAN)
 
 | Bestand | Inhoud |
 | --- | --- |
-| `index.html` | App: Settings, Song form, pop-up Add part, zoom, blad (`#sheet`). Versielabel in het menu Help (nu `step 5g`). |
+| `index.html` | App: Settings, Song form, pop-up Add part, zoom, blad (`#sheet`). Versielabel in het menu Help (nu `step 5h`). |
 | `template.html` | Printbare lege template of voorbeeld (zie §2). |
 | `css/app.css` | Opmaak app, smalle schermen, print-CSS (`@page`), template-pagina (`body.tpl`). |
 | `js/app.js` | UI-logica: Settings, Song form, Add part, opslag, zoom, tekenen van het blad. |
@@ -336,7 +336,7 @@ Eén per keer bouwen en laten testen. Voorgestelde volgorde:
 
 1. **Maatherhaling (%)**: een maat die de vorige maat herhaalt. Raakt vakjes, `playOrder` en de herkenning (telt mee bij de maat die herhaald wordt).
 2. **Opmaat**: onvolledige maat vóór maat 1. Raakt de telling, het voortellen en de herkenning.
-3. **D.S., D.C., Coda en Fine**: sprongen in het nummer. Raakt vooral `playOrder` en het lopende part tijdens opnemen. Bij Fine een eindstreep.
+3. **D.S., D.C., Coda en Fine**: sprongen in het nummer (al Fine en al Coda). Voorstel aan de gebruiker: teken kiezen door boven een maat te tikken; Coda als eigen part; na een sprong geen herhalingen en het laatste einde. Raakt vooral `playOrder` en het lopende part tijdens opnemen. Bij Fine een eindstreep.
 
 ### Stap 8 – Afronding
 

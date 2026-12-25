@@ -83,11 +83,17 @@ main { padding: 0; margin: 0; }
   background-position: calc(100% - 14px) 52%, calc(100% - 9px) 52%; background-size: 5px 5px; background-repeat: no-repeat; }
 .part-row input[data-k=name] { margin-top: 5px; }
 .part-row input:disabled { background: #eee; color: #666; }
-.endings { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; font-size: 14px; color: #555; }
+.endings { grid-column: 1 / -1; font-size: 14px; color: #555; }
 .endings[hidden] { display: none; }
-.endings label { display: flex; align-items: center; gap: 6px; white-space: nowrap; }
+.ending { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; padding: 4px 0 4px 10px; border-left: 3px solid var(--accent); margin-bottom: 4px; }
+.ending b { min-width: 34px; color: #111; }
+.ending label { display: flex; align-items: center; gap: 6px; }
 .part-row .endings input { width: 46px; padding: 5px; text-align: center; }
 .endings button { padding: 6px 10px; font-size: 14px; }
+.passes { display: flex; flex-wrap: wrap; gap: 4px; }
+.passes button { min-width: 34px; padding: 6px 0; }
+.passes button.on { background: var(--accent); color: #fff; border-color: var(--accent); }
+.passes button:disabled { opacity: .3; }
 .repeat-name { padding: 8px 2px; font-style: italic; overflow-wrap: anywhere; }
 .repeat-src { padding: 2px 2px 4px; color: #555; font-size: 14px; }
 .part-row select[data-k=src] { margin-top: 2px; }

@@ -1,5 +1,5 @@
 // Hoofdscript: instellingen, song form, opslag en weergave. UI-teksten in het Engels.
-import { defaultSong, normalizeSong, newId, PART_NAMES, CUSTOM_NAME_MAX, partLabel as labelOf, variantLabel, canMove, repeatSources, NOTE_LETTERS, ACCIDENTALS, CHORD_TYPES, CHORD_EXT_MAX, chordString, parseChord, fillCycle, guideMap, changePart, canHaveEndings, endingLabels, markLimit, shownGuideAt, withGuides, isStroke, ANN_TYPES, ANN_SPAN, ANN_LABEL, cellsPerBar, playOrder, guideAt, defaultGuide, allDownGuide, hasArrows, isFirstBar } from './model.js?v=dev';
+import { defaultSong, normalizeSong, newId, PART_NAMES, CUSTOM_NAME_MAX, partLabel as labelOf, variantLabel, canMove, repeatSources, NOTE_LETTERS, ACCIDENTALS, CHORD_TYPES, CHORD_EXT_MAX, chordString, parseChord, fillCycle, guideMap, changePart, canHaveEndings, endingRanges, defaultPasses, markLimit, shownGuideAt, withGuides, isStroke, ANN_TYPES, ANN_SPAN, ANN_LABEL, cellsPerBar, playOrder, guideAt, defaultGuide, allDownGuide, hasArrows, isFirstBar } from './model.js?v=dev';
 import { runTake, measureLatency, beatsPerBar, audioSupported } from './audio.js?v=dev';
 import { recognizeTake } from './recognize.js?v=dev';
 import { renderSheet } from './render.js?v=dev';
@@ -160,8 +160,9 @@ function drawParts() {
     }
     for (const k of ['bars', 'times']) {
       row.querySelector(`[data-k=${k}]`).addEventListener('change', e => {
-        // Repeats 1 of Bars 1: geen volta meer; vraag het als het laatste einde is ingevuld
-        if (endingFilled(i) && Number(e.target.value) < 2 && !confirm('This removes the endings and what is filled in there. Continue?')) {
+        // minder Repeats dan eindes (of Bars 1): dan vervallen de laatste eindes
+        const n = Number(e.target.value), keep = n < 2 ? 0 : k === 'times' ? n : Infinity;
+        if (endingFilled(i, Math.max(1, keep)) && !confirm('This removes one or more endings and what is filled in there. Continue?')) {
           e.target.value = song.parts[i][k];
           return;
         }
@@ -194,36 +195,63 @@ function setPart(i, changes, key = null) {
   update(changePart(song, i, changes), key);
 }
 
-// Volta (1e en laatste einde): alleen bij een eigen grid met Repeats en Bars 2 of meer.
-function endingFilled(i) {
-  const p = song.parts[i];
-  if (!p.end2) return false;
-  const from = p.bars * cellsPerBar(song.ts, song.res);
-  return song.cells[p.id].slice(from).some(c => c.d) || song.chords[p.id].slice(from).some(Boolean) ||
-    song.marks[p.id].some(m => m.i >= from);
+// Volta: alleen bij een eigen grid met Repeats en Bars 2 of meer. Per einde het aantal
+// maten en bij welke keren het hoort.
+function endingFilled(i, from = 1, to = Infinity) {   // staat er iets in einde from t/m to?
+  const p = song.parts[i], cpb = cellsPerBar(song.ts, song.res);
+  return endingRanges(p).some((r, k) => {
+    if (k < from || k > to) return false;
+    const a = r.from * cpb, b = r.to * cpb;
+    return song.cells[p.id].slice(a, b).some(c => c.d) || song.chords[p.id].slice(a, b).some(Boolean) ||
+      song.marks[p.id].some(m => m.i >= a && m.i < b);
+  });
 }
 function drawEndings(i, box) {
   const p = song.parts[i];
   box.hidden = !canHaveEndings(p);
-  if (box.hidden) { box.innerHTML = ''; return; }
-  if (!p.end2) {
-    box.innerHTML = '<button type="button">+ Endings (volta)</button>';
-    box.firstChild.addEventListener('click', () => { setPart(i, { end1: 1, end2: 1 }); drawEndings(i, box); });
-    return;
-  }
-  const lab = endingLabels(p.times);
-  box.innerHTML = `<span>Ending bars</span>
-    <label>${lab.first} <input type="number" inputmode="numeric" min="1" max="${p.bars - 1}" data-e="end1" aria-label="Bars in ending ${lab.first}" value="${p.end1}"></label>
-    <label>${lab.last} <input type="number" inputmode="numeric" min="1" max="16" data-e="end2" aria-label="Bars in ending ${lab.last}" value="${p.end2}"></label>
-    <button type="button" aria-label="Remove endings">✕</button>`;
-  for (const inp of box.querySelectorAll('input')) inp.addEventListener('change', () => {
-    setPart(i, { [inp.dataset.e]: Math.max(1, Number(inp.value) || 1) });
-    inp.value = song.parts[i][inp.dataset.e];
+  box.innerHTML = '';
+  if (box.hidden) return;
+  const ends = p.endings || [];
+  const set = list => { setPart(i, { endings: list }); drawEndings(i, box); };
+  const count = ends.length;
+  box.innerHTML = endingRanges(p).map((r, k) => `
+    <div class="ending">
+      <b>${r.label}</b>
+      <label>Bars <input type="number" inputmode="numeric" min="1" max="${k ? 16 : p.bars - 1}" data-k="${k}" aria-label="Bars in ending ${r.label}" value="${ends[k].bars}"></label>
+      ${k ? `<button type="button" data-del="${k}" aria-label="Remove ending ${r.label}">✕</button>` : ''}
+      ${p.times > count ? `<span class="passes" role="group" aria-label="Played on times">${Array.from({ length: p.times }, (_, q) => {
+        const on = ends[k].on.includes(q + 1), owner = ends.find(e => e.on.includes(q + 1));
+        const fixed = !on && (q + 1 === p.times || owner.on.length < 2);
+        return `<button type="button" data-e="${k}" data-q="${q + 1}" class="${on ? 'on' : ''}" aria-pressed="${on}"${fixed ? ' disabled' : ''}>${q + 1}</button>`;
+      }).join('')}</span>` : ''}
+    </div>`).join('') + (count < p.times ? `<button type="button" data-add>${count ? '+ Ending' : '+ Endings (volta)'}</button>` : '');
+  const add = box.querySelector('[data-add]');
+  if (add) add.addEventListener('click', () => {
+    const list = count ? [...ends, { bars: ends[count - 1].bars }] : [{ bars: 1 }, { bars: 1 }];
+    const on = defaultPasses(list.length, p.times);
+    set(list.map((e, k) => ({ bars: e.bars, on: on[k] })));
   });
-  box.querySelector('button').addEventListener('click', () => {
-    if (endingFilled(i) && !confirm(`Ending ${lab.last} has filled-in cells. Remove the endings?`)) return;
-    setPart(i, { end1: 0, end2: 0 });
-    drawEndings(i, box);
+  for (const inp of box.querySelectorAll('input')) inp.addEventListener('change', () => {
+    const k = Number(inp.dataset.k), max = Number(inp.max);
+    const bars = Math.min(max, Math.max(1, Math.round(Number(inp.value)) || 1));
+    // alleen het veld bijwerken: opnieuw tekenen zou de focus van het volgende veld weghalen
+    setPart(i, { endings: song.parts[i].endings.map((e, j) => (j === k ? { ...e, bars } : e)) });
+    inp.value = song.parts[i].endings[k].bars;
+  });
+  for (const b of box.querySelectorAll('[data-del]')) b.addEventListener('click', () => {
+    const k = Number(b.dataset.del);
+    if (endingFilled(i, k, k) && !confirm('This ending has filled-in cells. Remove it?')) return;
+    const cur = song.parts[i].endings;
+    if (cur.length === 2) { set(null); return; }
+    const list = cur.map((e, j) => ({ bars: e.bars, old: j })).filter(e => e.old !== k);
+    const on = defaultPasses(list.length, p.times);
+    set(list.map((e, j) => ({ ...e, on: on[j] })));
+  });
+  for (const b of box.querySelectorAll('[data-q]')) b.addEventListener('click', () => {
+    const k = Number(b.dataset.e), q = Number(b.dataset.q);
+    const cur = song.parts[i].endings;
+    if (cur[k].on.includes(q)) return;                    // verplaatsen doe je bij het andere einde
+    set(cur.map((e, j) => ({ ...e, on: j === k ? [...e.on, q] : e.on.filter(x => x !== q) })));
   });
 }
 function movePart(i, dir) {
@@ -684,8 +712,9 @@ async function record(mode) {
         const part = song.parts[o.partIndex];
         const pass = part.times > 1 ? ` (${o.pass + 1}/${part.times})` : '';
         const own = song.parts.find(p => p.id === o.ownerId);
-        const where = o.barInPart < own.bars ? `bar ${o.barInPart + 1}/${own.bars}`
-          : `last ending, bar ${o.barInPart - own.bars + 1}/${own.end2}`;
+        const end = endingRanges(own).find((r, k) => k > 0 && o.barInPart >= r.from && o.barInPart < r.to);
+        const where = end ? `ending ${end.label} bar ${o.barInPart - end.from + 1}/${end.to - end.from}`
+          : `bar ${o.barInPart + 1}/${own.bars}`;
         $('rec-where').textContent = `${partLabel(part)}${pass} · ${where}`;
         highlight(o.ownerId, o.barInPart);
       },

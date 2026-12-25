@@ -2,7 +2,7 @@
 // Eenheden in mm; elk blok (kop, grid-regel, naamregel) is een eigen SVG met
 // dezelfde breedte, zodat scherm en afdruk (A4 staand) gelijk zijn.
 import {
-  cellsPerBar, countLabels, isBeatLabel, beamGroupSize, layoutBlocks, paginate, parseChord, barsPerRow, shownGuideAt, totalBars, endingLabels, defaultGuide, hasArrows,
+  cellsPerBar, countLabels, isBeatLabel, beamGroupSize, layoutBlocks, paginate, parseChord, barsPerRow, shownGuideAt, endingRanges, defaultGuide, hasArrows,
 } from './model.js?v=dev';
 import { TS_DIGITS } from './glyphs.js?v=dev';
 import { verdanaWidth } from './verdana.js?v=dev';
@@ -314,14 +314,13 @@ function renderGrid(song, blk) {
     const room = PAGE_W - xE + 1.0;
     if (wOf(fs) > room) fs = Math.max(6 * PT, fs * room / wOf(fs));
     const right = Math.min(xE + (REP.dot + REP.thick) / 2 + wOf(fs) / 2, PAGE_W);
-    fg += text(right, yT - 0.97, t, fs, { anchor: 'end', bold: true });
+    if (blk.count) fg += text(right, yT - 0.97, t, fs, { anchor: 'end', bold: true });
   }
 
-  // volta: haak boven de maten; het 1e einde sluit bij :‖, het laatste einde blijft open
-  if (part.end2) {
-    const lab = endingLabels(part.times), a1 = part.bars - part.end1;
+  // volta: haak boven de maten; dicht bij :‖, het laatste einde blijft open
+  if (part.endings) {
     const yb = yC - (blk.arrows || blk.firstGrid ? 2.9 : 0.4), yt = yb - 2.8;
-    for (const [from, to, t, closed] of [[a1, part.bars, lab.first, true], [part.bars, totalBars(part), lab.last, false]]) {
+    for (const { from, to, label: t, rep: closed } of endingRanges(part)) {
       const bs = blk.bars.filter(b => b >= from && b < to);
       if (!bs.length) continue;
       const xa = xOf((bs[0] - blk.bars[0]) * cpb), end = closed && bs[bs.length - 1] === to - 1;
@@ -334,7 +333,7 @@ function renderGrid(song, blk) {
 
   // Eind van een part zonder herhaling: dubbele dunne streep; eind van het nummer:
   // eindstreep. Een :‖ is zelf al dun + dik en vervangt beide. Niet op de lege template.
-  if (song.parts && blk.lastRow && (!rep || part.end2)) fg += (blk.end ? endBar : doubleBar)(xE, yC, yB);
+  if (song.parts && blk.lastRow && (!rep || !blk.repEnd)) fg += (blk.end ? endBar : doubleBar)(xE, yC, yB);
 
   return svg(gridH(blk),
     `<g class="bg">${bg}</g><g class="grid">${grid}</g><g class="fg">${fg}</g><g class="hits">${hits}</g>`,
@@ -479,7 +478,7 @@ export function renderTemplate(ts, res) {
   const blocks = names.map((name, n) => ({
     type: 'grid', label: name, partIndex: n, bars: Array.from({ length: barsPerRow(res) }, (_, k) => k),
     part: { id: 't' + n, name, times: 1, xText: n > 0 ? '...x' : '' },
-    firstRow: true, repEnd: true, lastRow: true, firstGrid: n === 0, arrows: n === 0,
+    firstRow: true, repEnd: true, count: true, lastRow: true, firstGrid: n === 0, arrows: n === 0,
   }));
   return blocksHtml(song, blocks, true);
 }

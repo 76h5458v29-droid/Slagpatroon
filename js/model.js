@@ -36,27 +36,73 @@ export function habitDir(indexInBar) {
 // Boven de allereerste maat staan standaard noten en neer-op-pijltjes. Elders zet de
 // gebruiker per vakje een pijltje (of een hele maat neer-op). Een pijltje geldt voor
 // dat vakje van de maat tot er op die plek in een latere maat een ander pijltje staat.
-// Volta: end1 = laatste maten van het part (1e einde, vóór :‖), end2 = extra maten na :‖
-// (laatste einde). Opslag per part: eerst Bars maten, daarna de end2 maten. 0 = geen volta.
-export const totalBars = p => p.bars + (p.end2 || 0);
+// Volta: part.endings = null of [{ bars, on: [keren] }, ...] (2 of meer eindes).
+// Het 1e einde zijn de laatste maten van Bars; de andere komen er als extra maten achter
+// (opslag per part: eerst Bars maten, dan einde 2, einde 3, ...). Elke keer spelen hoort bij
+// precies één einde; de laatste keer altijd bij het laatste einde.
+export const totalBars = p => p.bars + (p.endings || []).slice(1).reduce((n, e) => n + e.bars, 0);
 export const canHaveEndings = p => !p.repeatOf && p.bars >= 2 && p.times >= 2;
-// Opschrift van de haken: 2x = '1.' en '2.'; 3x = '1. 2.' en '3.'; meer = '1.–3.' en '4.'
-export function endingLabels(times) {
-  const first = times === 2 ? '1.' : times === 3 ? '1. 2.' : `1.–${times - 1}.`;
-  return { first, last: `${times}.` };
+// Standaardverdeling: elk einde één keer, wat over is gaat naar het 1e einde.
+export function defaultPasses(count, times) {
+  const first = times - count + 1;
+  return Array.from({ length: count }, (_, k) => (k ? [first + k] : Array.from({ length: first }, (_, j) => j + 1)));
 }
-// Een part wijzigen. Verandert Bars bij een part met volta, dan verschuiven beide eindes
-// (met inhoud) mee; de maten ervoor worden langer of korter.
+function cleanEndings(p) {
+  let list = p.endings;
+  if (!list && p.end1 && p.end2) list = [{ bars: p.end1 }, { bars: p.end2 }];   // formaat van step 5g
+  if (!Array.isArray(list) || !canHaveEndings(p)) return null;
+  list = list.slice(0, p.times);
+  if (list.length < 2) return null;
+  const all = list.flatMap(e => e.on || []);
+  const ok = all.length === p.times && new Set(all).size === p.times && all.every(q => q >= 1 && q <= p.times) &&
+    list.every(e => e.on && e.on.length) && list[list.length - 1].on.includes(p.times);
+  const std = defaultPasses(list.length, p.times);
+  return list.map((e, k) => ({
+    bars: clampInt(e.bars, 1, k ? 16 : p.bars - 1, 1),
+    on: ok ? [...e.on].sort((a, b) => a - b) : std[k],
+  }));
+}
+// Opschrift van een haak: '1.', '1. 2.', '1.–3.', '1. 3.'
+export function endingLabel(on) {
+  const out = [];
+  for (let i = 0; i < on.length;) {
+    let j = i;
+    while (on[j + 1] === on[j] + 1) j++;
+    if (j - i >= 2) out.push(`${on[i]}.–${on[j]}.`); else for (let k = i; k <= j; k++) out.push(`${on[k]}.`);
+    i = j + 1;
+  }
+  return out.join(' ');
+}
+// Maten [from, to) per einde. rep: na dit einde staat :‖ (er volgt nog een keer).
+export function endingRanges(p) {
+  let at = p.bars;
+  return (p.endings || []).map((e, k) => {
+    const from = k ? at : p.bars - e.bars, to = from + e.bars;
+    if (k) at = to;
+    return { from, to, label: endingLabel(e.on), rep: e.on.some(q => q < p.times) };
+  });
+}
+// Een part wijzigen. Bij een volta schuift de inhoud van de eindes mee als Bars of de
+// lengte van een einde verandert, of als er een einde tussenuit gaat (endings[k].old =
+// het oude nummer van dat einde).
 export function changePart(song, i, changes) {
   const p = song.parts[i];
   const parts = song.parts.map((q, j) => (j === i ? { ...q, ...changes } : q));
-  if (!('bars' in changes) || !p.end2) return { parts };
+  if (!p.endings || !('bars' in changes || 'endings' in changes)) return { parts };
   const cpb = cellsPerBar(song.ts, Number(song.res));
-  const to = clampInt(changes.bars, 1, 64, p.bars), e1 = Math.min(p.end1, Math.max(1, to - 1));
+  const old = endingRanges(p), e = p.endings[0].bars;
+  const to = clampInt('bars' in changes ? changes.bars : p.bars, 1, 64, p.bars), e1 = Math.min(e, Math.max(1, to - 1));
   const src = [];                                        // nieuwe maat -> oude maat (-1 = leeg)
-  for (let b = 0; b < to - e1; b++) src.push(b < p.bars - p.end1 ? b : -1);
-  for (let b = 0; b < e1; b++) src.push(p.bars - e1 + b);
-  for (let b = 0; b < p.end2; b++) src.push(p.bars + b);
+  if (to === p.bars) for (let b = 0; b < to; b++) src.push(b);
+  else {
+    for (let b = 0; b < to - e1; b++) src.push(b < p.bars - e ? b : -1);
+    for (let b = 0; b < e1; b++) src.push(p.bars - e1 + b);
+  }
+  const ends = 'endings' in changes ? changes.endings || [] : p.endings;
+  ends.slice(1).forEach((x, k) => {
+    const o = old[x.old ?? k + 1];
+    for (let b = 0; b < x.bars; b++) src.push(o && b < o.to - o.from ? o.from + b : -1);
+  });
   const move = (arr, empty) => src.flatMap(b => Array.from({ length: cpb }, (_, j) => (b < 0 ? empty() : arr[b * cpb + j])));
   const at = b => src.indexOf(b);
   const g = {};
@@ -196,8 +242,11 @@ export const ANN_SPAN = ['pm', 'ring', 'cresc', 'dim', 'rit'];          // met l
 export const ANN_TYPES = ['pm', 'ring', 'cresc', 'dim', 'p', 'mp', 'mf', 'f', 'rit', 'atempo'];
 export const ANN_LABEL = { pm: 'PM', ring: 'let ring', cresc: 'cresc. <', dim: 'dim. >', p: 'p', mp: 'mp', mf: 'mf', f: 'f', rit: 'rit.', atempo: 'a tempo' };
 
-// Een aanwijzing uit het 1e einde loopt niet door in het laatste einde.
-export const markLimit = (p, cpb, i) => (i < p.bars * cpb ? p.bars : totalBars(p)) * cpb;
+// Een aanwijzing uit het ene einde loopt niet door in het volgende.
+export function markLimit(p, cpb, i) {
+  const r = endingRanges(p).find(x => i < x.to * cpb);
+  return (r ? r.to : totalBars(p)) * cpb;
+}
 
 export function defaultSong() {
   return normalizeSong({
@@ -232,8 +281,7 @@ export function normalizeSong(song) {
     bars: clampInt(p.bars, 1, 64, 4),
     times: clampInt(p.times, 1, 16, 1),
     repeatOf: p.repeatOf || null,
-    end1: clampInt(p.end1, 0, 63, 0),
-    end2: clampInt(p.end2, 0, 16, 0),
+    endings: p.endings || null, end1: p.end1, end2: p.end2,
   }));
   // Oud formaat (vinkje 'repeat'): koppelen aan het eerdere deel met dezelfde naam.
   raw.forEach((p, i) => {
@@ -244,13 +292,9 @@ export function normalizeSong(song) {
   });
   // 'Repeat of': naam en maten komen van het originele part.
   for (const p of s.parts) {
-    if (!p.repeatOf) {
-      const on = canHaveEndings(p) && p.end1 && p.end2;
-      p.end1 = on ? Math.min(p.end1, p.bars - 1) : 0;
-      if (!on) p.end2 = 0;
-      continue;
-    }
-    p.end1 = p.end2 = 0;       // de volta staat bij het origineel
+    p.endings = cleanEndings(p);   // bij een herhaling null: de volta staat bij het origineel
+    delete p.end1; delete p.end2;
+    if (!p.repeatOf) continue;
     const src = s.parts.find(q => q.id === p.repeatOf && !q.repeatOf);
     if (!src) { p.repeatOf = null; continue; }
     p.name = src.name; p.bars = src.bars;
@@ -393,9 +437,9 @@ function clampInt(v, min, max, def) {
 }
 
 // Blokken op het blad, in de volgorde van het nummer.
-// grid: { type:'grid', part, label, partIndex, bars:[barInPart...], firstRow, repEnd, lastRow, col, firstGrid, arrows }
-// repEnd: hier staat :‖; lastRow: laatste regel van het part (met volta: het laatste einde);
-// col: beginkolom in maten (het laatste einde staat zo mogelijk recht onder het 1e)
+// grid: { type:'grid', part, label, partIndex, bars:[barInPart...], firstRow, repEnd, count, lastRow, col, firstGrid, arrows }
+// repEnd: hier staat :‖; count: met '2x' erboven; lastRow: laatste regel van het part;
+// col: beginkolom in maten (de andere eindes staan zo mogelijk recht onder het 1e)
 // name: { type:'name', srcId, label, times, ref }  (ref: '= Verse 1' bij een verse)  ('Repeat of': alleen de naam, met "2x" bij meer keer, behalve bij een verse;
 //        losse herhalingen van hetzelfde part direct na elkaar worden samengevoegd)
 export function layoutBlocks(song) {
@@ -414,16 +458,23 @@ export function layoutBlocks(song) {
     }
     const per = barsPerRow(song.res);
     const rows = [];
-    for (let b = 0; b < part.bars; b += per) rows.push({ b, to: Math.min(part.bars, b + per), col: 0 });
-    const col = part.end2 ? Math.max(0, Math.min((part.bars - part.end1) % per, per - part.end2)) : 0;
-    for (let b = part.bars; b < totalBars(part); b += per) rows.push({ b, to: Math.min(totalBars(part), b + per), col });
+    const ends = endingRanges(part);
+    const add = (from, to, col, rep, count) => {
+      for (let b = from; b < to; b += per) {
+        const end = b + per >= to;
+        rows.push({ b, to: Math.min(to, b + per), col, repEnd: end && rep, count: end && count });
+      }
+    };
+    add(0, part.bars, 0, true, true);
+    // elk volgend einde op een eigen regel
+    for (const r of ends.slice(1)) add(r.from, r.to, Math.max(0, Math.min(ends[0].from % per, per - (r.to - r.from))), r.rep, false);
     for (const row of rows) {
       const { b } = row;
       const bars = [];
       for (let k = b; k < row.to; k++) bars.push(k);
       blocks.push({
         type: 'grid', part, label, partIndex, bars,
-        firstRow: b === 0, repEnd: row.to === part.bars, lastRow: row === rows[rows.length - 1], col: row.col, firstGrid,
+        firstRow: b === 0, repEnd: row.repEnd, count: row.count, lastRow: row === rows[rows.length - 1], col: row.col, firstGrid,
         // ruimte boven de regel voor pijltjes (de noten staan alleen bij firstGrid)
         arrows: bars.some(k => hasArrows(shownGuideAt(song, part.id, k))),
       });
@@ -458,15 +509,21 @@ export function playOrder(song) {
   song.parts.forEach((part, partIndex) => {
     const ownerId = cellOwner(song.parts, partIndex).id;
     const own = song.parts.find(p => p.id === ownerId);
-    // Volta: elke keer het 1e einde, de laatste keer het laatste einde. Losse herhalingen
-    // direct na elkaar staan op het blad als één regel ('Chorus 2x') en tellen samen.
-    const next = song.parts[partIndex + 1];
-    const goesOn = Boolean(part.repeatOf && next && next.repeatOf === part.repeatOf && !isVerse(own.name));
+    // Volta: elke keer het einde dat bij die keer hoort. Losse herhalingen direct na elkaar
+    // staan op het blad als één regel ('Chorus 2x') en tellen samen; hun laatste keer krijgt
+    // altijd het laatste einde.
+    const same = k => Boolean(part.repeatOf && !isVerse(own.name) && song.parts[k] && song.parts[k].repeatOf === part.repeatOf);
+    let before = 0;
+    for (let k = partIndex - 1; same(k); k--) before += song.parts[k].times;
+    const goesOn = same(partIndex + 1);
+    const ends = endingRanges(own);
     for (let pass = 0; pass < part.times; pass++) {
-      const last = Boolean(own.end2) && pass === part.times - 1 && !goesOn;
-      const to = last ? own.bars - own.end1 : own.bars;
+      const last = part.repeatOf ? pass === part.times - 1 && !goesOn : pass === own.times - 1;
+      const q = last ? own.times : Math.min(before + pass + 1, own.times - 1);
+      const r = ends.length ? ends[own.endings.findIndex(e => e.on.includes(q))] : null;
+      const to = r ? ends[0].from : own.bars;
       for (let b = 0; b < to; b++) out.push({ partIndex, ownerId, pass, barInPart: b });
-      if (last) for (let b = own.bars; b < totalBars(own); b++) out.push({ partIndex, ownerId, pass, barInPart: b });
+      if (r) for (let b = r.from; b < r.to; b++) out.push({ partIndex, ownerId, pass, barInPart: b });
     }
   });
   return out;

@@ -83,9 +83,11 @@ Er staat géén puntjesregel meer boven een grid.
   - :‖ rechts van de laatste regel van het deel, het gespiegelde ‖: en even dicht tegen het grid (dikke + dunne streep + 2 puntjes);
   - het aantal (bijv. **2x**, 8 pt, vet) boven het rechter herhalingsteken. Past het bij 4 maten niet binnen de breedte, dan schuift het naar links en wordt het zo nodig iets kleiner.
 - Grids die niet herhaald worden: geen herhalingstekens en geen `x`.
-- **Volta (1e en 2e einde)**, alleen bij een deel dat herhaald wordt:
-  - haak met "1." boven de laatste maten vóór :‖, dicht aan beide kanten; haak met "2." boven het laatste einde, rechts open. Bij 3x "1. 2." en "3.";
-  - het laatste einde staat op een eigen regel na :‖, zo mogelijk recht onder het 1e einde, en krijgt de slotstreep van het deel;
+- **Volta (twee of meer eindes)**, alleen bij een deel dat herhaald wordt:
+  - haak met de keren erin ("1.", "1. 2.", "1.–3.", "1. 3.") boven de maten van elk einde;
+  - het 1e einde staat vóór :‖; elk volgend einde op een eigen regel, zo mogelijk recht onder het 1e;
+  - volgt er na een einde nog een keer, dan eindigt het met :‖ en is de haak dicht; anders blijft de haak rechts open en krijgt het de slotstreep van het deel;
+  - het aantal ("3x") staat alleen bij het eerste :‖;
   - staan er pijltjes boven de regel, dan staat de haak boven de pijltjes.
 - **Slotstrepen** rechts van de laatste maat van een deel (niet op de lege template):
   - eind van een deel zonder herhaling: dubbele dunne streep;
