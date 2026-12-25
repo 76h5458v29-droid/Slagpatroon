@@ -368,6 +368,15 @@ function delPart(i) {
   drawParts();
 }
 
+// Invoerveld in een pop-up: pas zichtbaar na een tik op zijn knop. Een iPad zet bij het
+// openen van een pop-up de focus op het eerste zichtbare invoerveld, en dan springt het
+// toetsenbord meteen open. Zet dus nooit een zichtbaar tekstveld in een pop-up.
+function showField(btn, box, on, input = box) {
+  box.hidden = !on;
+  btn.setAttribute('aria-expanded', String(on));
+  if (on) input.focus(); else input.blur();
+}
+
 // pop-up 'Add part'
 const dlg = $('add-dialog');
 $('add-choices').innerHTML = PART_NAMES.map(n => `<button type="button" data-name="${n}">${n}</button>`).join('');
@@ -384,9 +393,11 @@ $('add-custom-form').addEventListener('submit', e => {
   const n = $('add-custom').value.trim();
   if (n) addPart({ name: n });
 });
+$('add-other').addEventListener('click', () => showField($('add-other'), $('add-custom-form'), $('add-custom-form').hidden, $('add-custom')));
 $('add-cancel').addEventListener('click', () => dlg.close());
 $('add-part').addEventListener('click', () => {
   $('add-custom').value = '';
+  showField($('add-other'), $('add-custom-form'), false, $('add-custom'));
   // Elk grid een eigen knop: bij meer grids met dezelfde naam kies je zelf welke
   // herhaald wordt (Verse 1, Verse 4; Chorus 1, Chorus 2). Nooit automatisch.
   const originals = song.parts.filter(p => !p.repeatOf);
@@ -705,6 +716,8 @@ function drawPick() {
   on('[data-bass]', 'bass', pick.bass);
   on('[data-bassacc]', 'bassacc', pick.bassAcc);
   for (const b of chordDlg.querySelectorAll('[data-bassacc]')) b.disabled = !pick.bass;
+  $('chord-other').classList.toggle('on', custom);
+  $('chord-other').textContent = custom ? `Other type: ${pick.ext}` : 'Other type…';
   $('chord-preview').textContent = pickString(pick);
   $('chord-ok').disabled = !pick.root;
 }
@@ -716,6 +729,7 @@ function openChord(pid, i) {
     ? { root: c.root[0], acc: c.root[1] || '', ext: c.ext, bass: c.bass ? c.bass[0] : '', bassAcc: c.bass ? c.bass[1] || '' : '' }
     : { root: '', acc: '', ext: '', bass: '', bassAcc: '' };
   $('chord-ext-input').value = CHORD_TYPES.includes(pick.ext) ? '' : pick.ext;
+  showField($('chord-other'), $('chord-ext-input'), false);
   $('chord-clear').disabled = !cur;
   drawPick();
   openDlg(chordDlg);
@@ -735,12 +749,13 @@ chordDlg.addEventListener('click', e => {
   const d = b.dataset;
   if ('root' in d) pick.root = d.root;
   else if ('acc' in d) pick.acc = pick.acc === d.acc ? '' : d.acc;          // nog eens tikken = uit
-  else if ('ext' in d) { pick.ext = d.ext; $('chord-ext-input').value = ''; }
+  else if ('ext' in d) { pick.ext = d.ext; $('chord-ext-input').value = ''; showField($('chord-other'), $('chord-ext-input'), false); }
   else if ('bass' in d) { pick.bass = pick.bass === d.bass ? '' : d.bass; if (!pick.bass) pick.bassAcc = ''; }   // nog eens tikken = geen basnoot
   else if ('bassacc' in d) pick.bassAcc = pick.bassAcc === d.bassacc ? '' : d.bassacc;
   else return;
   drawPick();
 });
+$('chord-other').addEventListener('click', () => showField($('chord-other'), $('chord-ext-input'), $('chord-ext-input').hidden));
 $('chord-ext-input').addEventListener('input', e => {
   const v = e.target.value.trim().replace(/#/g, '♯').slice(0, CHORD_EXT_MAX);
   pick.ext = v;

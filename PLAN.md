@@ -44,7 +44,8 @@ Een statische webapp die via de microfoon hoort welk slagpatroon iemand op gitaa
 - **Kolommen:** Part, Bars, Repeats en de knoppen ↑ ↓ ✕.
 - **Part:** dropdown met Intro, Verse, Pre-chorus, Chorus, Post-chorus, Bridge, Interlude, Solo, Instrumental, Outro (in deze volgorde, ook in Add part) en "Custom…". Custom… opent een invulveld van maximaal 20 tekens.
 - **Repeats:** hoe vaak het part achter elkaar gespeeld wordt. Bij 2 of meer: ‖: links van de eerste regel, :‖ rechts van de laatste regel en "Nx" (vet) boven het rechter teken.
-- **Add part:** een pop-up met de vaste namen, een eigen naam, en onder het kopje **Repeat of** de parts die al in het nummer staan.
+- **Invoervelden in pop-ups (step 6c):** altijd achter een knop (`showField`): Other type… bij een akkoord, Custom name… bij Add part. Anders opent het toetsenbord op een iPad meteen.
+- **Add part:** een pop-up met de vaste namen, een eigen naam (knop Custom name…), en onder het kopje **Repeat of** de parts die al in het nummer staan.
   - Een "Repeat of" (↻ in de lijst) krijgt geen grid. Bars ligt vast (gelijk aan het origineel).
   - Voor verses staat er één knop "Verse": standaard een herhaling van het vorige verse met grid. In de lijst kies je daarna met "= Verse N" welke versie herhaald wordt (dropdown bij meer kandidaten; geldt ook voor andere namen met meer varianten).
 - **Volgorde:** een "Repeat of" kan nooit boven zijn origineel komen (ook na een gekozen versie); ↑ en ↓ zijn dan uitgeschakeld.
@@ -234,7 +235,7 @@ Het blad is A4 staand: 197 mm bruikbare breedte en marges van 10 / 6,5 / 7 / 6,5
 
 | Bestand | Inhoud |
 | --- | --- |
-| `index.html` | App: Settings, Song form, pop-up Add part, zoom, blad (`#sheet`). Versielabel in het menu Help (nu `step 6b`). |
+| `index.html` | App: Settings, Song form, pop-up Add part, zoom, blad (`#sheet`). Versielabel in het menu Help (nu `step 6c`). |
 | `template.html` | Printbare lege template of voorbeeld (zie §2). |
 | `css/app.css` | Opmaak app, smalle schermen, print-CSS (`@page`), template-pagina (`body.tpl`). |
 | `js/app.js` | UI-logica: Settings, Song form, Add part, opslag, zoom, tekenen van het blad. |

@@ -126,7 +126,10 @@ dialog h3 { margin: 0 0 10px; font-size: 17px; }
 dialog h4 { margin: 16px 0 8px; font-size: 14px; color: #444; }
 .choices { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 .choices button { overflow-wrap: anywhere; }
-.custom { display: flex; gap: 8px; margin-top: 12px; }
+.custom { display: flex; gap: 8px; margin-top: 8px; }
+.custom[hidden], .ext-input[hidden] { display: none; }
+.other-btn { width: 100%; margin-top: 8px; padding: 8px; }
+.other-btn.on { background: var(--accent); color: #fff; border-color: var(--accent); }
 .custom input { flex: 1; min-width: 0; padding: 7px 8px; border: 1px solid #bbb; border-radius: 6px; }
 .cancel { margin-top: 14px; width: 100%; }
 

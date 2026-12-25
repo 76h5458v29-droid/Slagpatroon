@@ -99,7 +99,7 @@
         <li>Above a cell, tap: arrow down → up → none (first cell of an empty bar: whole bar down up). Filled-in strokes turn with it.</li>
         <li>Hold above a bar: % (same as previous bar), all down, down up, remove.</li>
       </ul>
-      <p class="hint">Slagpatroon · <span class="version">step 6b</span></p>
+      <p class="hint">Slagpatroon · <span class="version">step 6c</span></p>
     </div>
   </header>
 
@@ -113,7 +113,8 @@
     <dialog id="add-dialog" class="no-print">
       <h3>Add part</h3>
       <div id="add-choices" class="choices"></div>
-      <form id="add-custom-form" class="custom">
+      <button type="button" id="add-other" class="other-btn" aria-expanded="false" aria-controls="add-custom-form">Custom name…</button>
+      <form id="add-custom-form" class="custom" hidden>
         <input id="add-custom" type="text" placeholder="Custom name" maxlength="20" autocomplete="off">
         <button type="submit">Add</button>
       </form>
@@ -132,7 +133,8 @@
       <div id="chord-acc" class="choices notes row7 accs"></div>
       <h4>Type</h4>
       <div id="chord-exts" class="choices notes"></div>
-      <input id="chord-ext-input" class="ext-input" type="text" maxlength="10" placeholder="Other type, e.g. 6, 9, 7sus4, m7♭5" autocomplete="off" autocapitalize="off" spellcheck="false">
+      <button type="button" id="chord-other" class="other-btn" aria-expanded="false" aria-controls="chord-ext-input">Other type…</button>
+      <input id="chord-ext-input" hidden aria-label="Other type" class="ext-input" type="text" maxlength="10" placeholder="e.g. 6, 9, 7sus4, m7♭5" autocomplete="off" autocapitalize="off" spellcheck="false">
       <h4>Bass note (optional)</h4>
       <div id="chord-basses" class="choices notes row7"></div>
       <h4>Accidentals</h4>
