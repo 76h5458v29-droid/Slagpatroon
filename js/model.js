@@ -437,11 +437,10 @@ function clampInt(v, min, max, def) {
 }
 
 // Blokken op het blad, in de volgorde van het nummer.
-// grid: { type:'grid', part, label, partIndex, bars:[barInPart...], firstRow, repEnd, count, lastRow, col, firstGrid, arrows }
-// repEnd: hier staat :‖; count: met '2x' erboven; lastRow: laatste regel van het part;
-// col: beginkolom in maten (de andere eindes staan zo mogelijk recht onder het 1e)
-// name: { type:'name', srcId, label, times, ref }  (ref: '= Verse 1' bij een verse)  ('Repeat of': alleen de naam, met "2x" bij meer keer, behalve bij een verse;
-//        losse herhalingen van hetzelfde part direct na elkaar worden samengevoegd)
+// grid: { type:'grid', part, label, partIndex, bars:[barInPart...], firstRow, lastRow, firstGrid, arrows }
+// Alle maten van een part, ook de eindes van een volta, lopen door; een nieuwe regel
+// begint pas als de vorige vol is.
+
 export function layoutBlocks(song) {
   const blocks = [];
   let firstGrid = true;
@@ -457,24 +456,13 @@ export function layoutBlocks(song) {
       return;
     }
     const per = barsPerRow(song.res);
-    const rows = [];
-    const ends = endingRanges(part);
-    const add = (from, to, col, rep, count) => {
-      for (let b = from; b < to; b += per) {
-        const end = b + per >= to;
-        rows.push({ b, to: Math.min(to, b + per), col, repEnd: end && rep, count: end && count });
-      }
-    };
-    add(0, part.bars, 0, true, true);
-    // elk volgend einde op een eigen regel
-    for (const r of ends.slice(1)) add(r.from, r.to, Math.max(0, Math.min(ends[0].from % per, per - (r.to - r.from))), r.rep, false);
-    for (const row of rows) {
-      const { b } = row;
+    const total = totalBars(part);
+    for (let b = 0; b < total; b += per) {
       const bars = [];
-      for (let k = b; k < row.to; k++) bars.push(k);
+      for (let k = b; k < Math.min(total, b + per); k++) bars.push(k);
       blocks.push({
         type: 'grid', part, label, partIndex, bars,
-        firstRow: b === 0, repEnd: row.repEnd, count: row.count, lastRow: row === rows[rows.length - 1], col: row.col, firstGrid,
+        firstRow: b === 0, lastRow: b + per >= total, firstGrid,
         // ruimte boven de regel voor pijltjes (de noten staan alleen bij firstGrid)
         arrows: bars.some(k => hasArrows(shownGuideAt(song, part.id, k))),
       });

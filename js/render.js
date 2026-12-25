@@ -2,7 +2,7 @@
 // Eenheden in mm; elk blok (kop, grid-regel, naamregel) is een eigen SVG met
 // dezelfde breedte, zodat scherm en afdruk (A4 staand) gelijk zijn.
 import {
-  cellsPerBar, countLabels, isBeatLabel, beamGroupSize, layoutBlocks, paginate, parseChord, barsPerRow, shownGuideAt, endingRanges, defaultGuide, hasArrows,
+  cellsPerBar, countLabels, isBeatLabel, beamGroupSize, layoutBlocks, paginate, parseChord, barsPerRow, shownGuideAt, totalBars, endingRanges, defaultGuide, hasArrows,
 } from './model.js?v=dev';
 import { TS_DIGITS } from './glyphs.js?v=dev';
 import { verdanaWidth } from './verdana.js?v=dev';
@@ -17,7 +17,9 @@ const L = 12;                // linkerkolom (maatsoort, ‖:); de naam staat erb
 const NAME_MAX = L - 0.5;
 const S = 5.57;              // hoogte van een rij; 8e-vakje vierkant
 // Herhalingstekens (vanaf de rand van het grid): puntjes, dunne en dikke streep.
-const REP = { dot: 2.03, thin: 2.71, thick: 3.32 };
+// Herhalingsteken: even hoog als de eindstreep en met dezelfde dun + dik; de puntjes staan
+// in het vakje van de tellenrij, 0,8 mm van de streep.
+const REP_DOT = 0.8, REP_DY = 0.95, REP_R = 0.32;
 const TOP_EXTRA = 7.3;       // ruimte voor noten en pijltjes boven de eerste maat
 const ARROW_EXTRA = 2.2;     // extra ruimte boven een regel met alleen pijltjes
 // Akkoord in Roboto Condensed Bold, krappe letterafstand (CHORD_LS em). CHORD_FS zo
@@ -145,6 +147,7 @@ function renderHead(song, tpl = false) {
 // 'Repeat of': alleen de naam op een lijntje, bij meer keer "2 x" erachter.
 // Slotstrepen vanaf x (rechterrand): eindstreep dun + dik, of dubbele dunne streep.
 const END = { thin: 0.17, thick: 0.95, thickW: 0.7, dbl: 0.8 };   // mm
+const END_W = END.thick + END.thickW / 2;   // breedte vanaf de dunne streep
 function endBar(x, y1, y2) {
   return line(x, y1, x, y2, END.thin) + line(x + END.thick, y1, x + END.thick, y2, END.thickW);
 }
@@ -217,13 +220,20 @@ function renderGrid(song, blk) {
   const group = beamGroupSize(ts, res);
   const w = cellW(res);
   const N = blk.bars.length * cpb;
-  const x0 = L + (blk.col || 0) * cpb * w, xE = x0 + N * w;
+  const x0 = L;
+  // Na welke maten staat :‖ ? Midden in een regel (volta) schuift de rest iets op, zodat
+  // het teken eigen ruimte heeft.
+  const ends = song.parts ? endingRanges(part) : [];
+  const rep = part.times > 1 || Boolean(part.xText);
+  const lastBar = song.parts ? totalBars(part) - 1 : N / cpb - 1;
+  const repAfter = b => (ends.length ? ends.some(r => r.rep && b === r.to - 1) : rep && b === lastBar);
+  const shift = blk.bars.map((_, k) => blk.bars.slice(0, k).filter(repAfter).length * END_W);
   const extra = topExtra(blk);
   // pijltjes per maat van deze regel (null = geen pijltjes boven die maat)
   const gpat = k => (song.parts ? shownGuideAt(song, part.id, k) : (blk.firstGrid && k === 0 ? defaultGuide(cpb) : null));
   const yC = GAP + extra, yT = yC + S, yF = yT + S, yB = yF + S;
-  const rep = part.times > 1 || Boolean(part.xText);
-  const xOf = i => x0 + i * w;
+  const xOf = i => x0 + i * w + shift[Math.min(blk.bars.length - 1, Math.floor(i / cpb))];
+  const xE = xOf(N);
 
   let bg = '', grid = '', fg = '', hits = '';
 
@@ -242,10 +252,13 @@ function renderGrid(song, blk) {
 
   // rijlijnen
   for (const y of [yC, yT, yF, yB]) grid += line(x0, y, xE, y, THIN);
-  // vakjeslijnen, dik vóór elke 1
-  for (let i = 0; i <= N; i++) {
-    grid += line(xOf(i), yC, xOf(i), yB, (i % cpb === 0 && i < N) ? BAR : THIN);
+  // vakjeslijnen, dik vóór elke 1; naast een herhalingsteken doet dat teken dienst als lijn
+  for (let i = 0; i < N; i++) {
+    const k = i / cpb;
+    if (Number.isInteger(k) && ((k > 0 && repAfter(blk.bars[k - 1])) || (k === 0 && rep && blk.firstRow))) continue;
+    grid += line(xOf(i), yC, xOf(i), yB, i % cpb === 0 ? BAR : THIN);
   }
+  grid += line(xE, yC, xE, yB, THIN);
 
   blk.bars.forEach((barInPart, bi) => {
     for (let j = 0; j < cpb; j++) {
@@ -295,45 +308,44 @@ function renderGrid(song, blk) {
     fg += tsDigit(num, cx, yT + 1.35, h) + tsDigit(den, cx, yB - 1.35 - h, h);
   }
 
-  // herhalingstekens: ‖: links van de eerste regel, :‖ rechts van de laatste (gespiegeld)
-  const yBot = yB - 0.6;
+  // herhalingstekens: ‖: links van de eerste regel, :‖ na elke maat waar je teruggaat
+  const dots = x => dot(x, yT + S / 2 - REP_DY) + dot(x, yT + S / 2 + REP_DY);
   if (rep && blk.firstRow) {
-    fg += line(x0 - REP.thick, yT, x0 - REP.thick, yBot, 0.38) + line(x0 - REP.thin, yT, x0 - REP.thin, yBot, 0.17);
-    fg += dot(x0 - REP.dot, yF - 1.42) + dot(x0 - REP.dot, yF + 1.42);
+    fg += line(x0 - END.thick, yC, x0 - END.thick, yB, END.thickW) + line(x0, yC, x0, yB, END.thin) + dots(x0 + REP_DOT);
   }
-  if (rep && blk.repEnd) {
-    fg += dot(xE + REP.dot, yF - 1.42) + dot(xE + REP.dot, yF + 1.42);
-    fg += line(xE + REP.thin, yT, xE + REP.thin, yBot, 0.17) + line(xE + REP.thick, yT, xE + REP.thick, yBot, 0.38);
-    // aantal boven het teken; past het niet binnen de pagina, dan naar links
-    // Past het niet binnen 197 mm, dan rechts uitlijnen op de paginarand en zo nodig
-    // kleiner (tot 6 pt), zodat het hooguit 1 mm boven het laatste vakje uitsteekt.
-    // vet en zonder spatie: "2x"; vet is ca. 10% breder dan de Verdana-tabel
+  blk.bars.forEach((b, k) => {
+    if (!repAfter(b)) return;
+    const x = xOf((k + 1) * cpb - 1) + w;
+    fg += endBar(x, yC, yB) + dots(x - REP_DOT);
+    if (ends.length || b !== lastBar) return;             // volta: het aantal staat in de haak
+    // aantal boven het teken, vet en zonder spatie; past het niet, dan kleiner (tot 6 pt)
     const t = part.xText || `${part.times}x`;
     const wOf = size => verdanaWidth(t, size) * BOLD_W;
-    let fs = NAME_FS;
-    const room = PAGE_W - xE + 1.0;
-    if (wOf(fs) > room) fs = Math.max(6 * PT, fs * room / wOf(fs));
-    const right = Math.min(xE + (REP.dot + REP.thick) / 2 + wOf(fs) / 2, PAGE_W);
-    if (blk.count) fg += text(right, yT - 0.97, t, fs, { anchor: 'end', bold: true });
-  }
+    const room = PAGE_W - x;
+    const fs = wOf(NAME_FS) > room ? Math.max(6 * PT, NAME_FS * room / wOf(NAME_FS)) : NAME_FS;
+    fg += text(Math.min(x + 0.1 + wOf(fs), PAGE_W), yC - 0.97, t, fs, { anchor: 'end', bold: true });
+  });
 
   // volta: haak boven de maten; dicht bij :‖, het laatste einde blijft open
   if (part.endings) {
     const yb = yC - (blk.arrows || blk.firstGrid ? 2.9 : 0.4), yt = yb - 2.8;
-    for (const { from, to, label: t, rep: closed } of endingRanges(part)) {
+    ends.forEach(({ from, to, label: t, rep: closed }, n) => {
       const bs = blk.bars.filter(b => b >= from && b < to);
-      if (!bs.length) continue;
-      const xa = xOf((bs[0] - blk.bars[0]) * cpb), end = closed && bs[bs.length - 1] === to - 1;
-      const xb = xOf((bs[bs.length - 1] - blk.bars[0] + 1) * cpb) + (end ? REP.thick : 0);
+      if (!bs.length) return;
+      const k0 = bs[0] - blk.bars[0], k1 = bs[bs.length - 1] - blk.bars[0];
+      const end = closed && bs[bs.length - 1] === to - 1;
+      const xa = xOf(k0 * cpb), xb = xOf((k1 + 1) * cpb - 1) + w + (end ? 0.6 : 0);
       fg += line(xa, yt, xb, yt, 0.2);
       if (bs[0] === from) fg += line(xa, yt, xa, yb, 0.2) + text(xa + 0.8, yt + 2.3, t, 7 * PT);
       if (end) fg += line(xb, yt, xb, yb, 0.2);
-    }
+      // aantal keren rechts in de haak van het 1e einde
+      if (end && n === 0) fg += text(xb - 0.7, yt + 2.3, `${part.times}x`, 7 * PT, { anchor: 'end', bold: true });
+    });
   }
 
   // Eind van een part zonder herhaling: dubbele dunne streep; eind van het nummer:
   // eindstreep. Een :‖ is zelf al dun + dik en vervangt beide. Niet op de lege template.
-  if (song.parts && blk.lastRow && (!rep || !blk.repEnd)) fg += (blk.end ? endBar : doubleBar)(xE, yC, yB);
+  if (song.parts && blk.lastRow && !repAfter(lastBar)) fg += (blk.end ? endBar : doubleBar)(xE, yC, yB);
 
   return svg(gridH(blk),
     `<g class="bg">${bg}</g><g class="grid">${grid}</g><g class="fg">${fg}</g><g class="hits">${hits}</g>`,
@@ -447,7 +459,7 @@ function annSvg(m, a, b, first, last, xOf, w, yB, o0, o1) {
   return out;
 }
 
-const dot = (x, y) => `<circle cx="${f(x)}" cy="${f(y)}" r="0.235"/>`;
+const dot = (x, y) => `<circle cx="${f(x)}" cy="${f(y)}" r="${REP_R}"/>`;
 
 // Hele blad.
 // blankHead: kop met puntjes in plaats van BPM (voor het voorbeeld).
@@ -478,7 +490,7 @@ export function renderTemplate(ts, res) {
   const blocks = names.map((name, n) => ({
     type: 'grid', label: name, partIndex: n, bars: Array.from({ length: barsPerRow(res) }, (_, k) => k),
     part: { id: 't' + n, name, times: 1, xText: n > 0 ? '...x' : '' },
-    firstRow: true, repEnd: true, count: true, lastRow: true, firstGrid: n === 0, arrows: n === 0,
+    firstRow: true, lastRow: true, firstGrid: n === 0, arrows: n === 0,
   }));
   return blocksHtml(song, blocks, true);
 }

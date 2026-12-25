@@ -79,15 +79,15 @@ Er staat géén puntjesregel meer boven een grid.
 - **Voorbeeld 2** (`Slagpatroon-4-4-8e-voorbeeld-2`): Intro, Verse 1 (grid), Chorus 1 (grid), Verse 2 + 3 (= Verse 1), Pre-chorus 1 (grid), Chorus 1 **2x**, Pre-chorus 1, Verse 4 (grid), Pre-chorus 2 (grid), Chorus 2 (grid), Verse 5 (grid), Verse 6 (= Verse 4).
 - **Maatsoort** (bijv. 4/4, groot en vet): alleen bij het eerste grid, links naast tellenrij en lege rij.
 - **Herhalingstekens**, alleen bij een deel dat herhaald wordt:
-  - ‖: links naast tellenrij en lege rij van de eerste regel van het deel;
-  - :‖ rechts van de laatste regel van het deel, het gespiegelde ‖: en even dicht tegen het grid (dikke + dunne streep + 2 puntjes);
-  - het aantal (bijv. **2x**, 8 pt, vet) boven het rechter herhalingsteken. Past het bij 4 maten niet binnen de breedte, dan schuift het naar links en wordt het zo nodig iets kleiner.
+  - ‖: links van de eerste regel, :‖ rechts van de laatste maat;
+  - even hoog als het hele grid en met dezelfde dunne en dikke streep als de eindstreep; de twee puntjes staan in het vakje van de tellenrij naast de streep;
+  - het aantal (bijv. **2x**, 8 pt, vet) boven het rechter herhalingsteken, zo nodig iets kleiner.
 - Grids die niet herhaald worden: geen herhalingstekens en geen `x`.
 - **Volta (twee of meer eindes)**, alleen bij een deel dat herhaald wordt:
   - haak met de keren erin ("1.", "1. 2.", "1.–3.", "1. 3.") boven de maten van elk einde;
-  - het 1e einde staat vóór :‖; elk volgend einde op een eigen regel, zo mogelijk recht onder het 1e;
+  - het 1e einde staat vóór :‖; elk volgend einde sluit er direct op aan. Een nieuwe regel begint pas als de vorige vol is;
   - volgt er na een einde nog een keer, dan eindigt het met :‖ en is de haak dicht; anders blijft de haak rechts open en krijgt het de slotstreep van het deel;
-  - het aantal ("3x") staat alleen bij het eerste :‖;
+  - het aantal ("3x") staat alleen in de haak van het 1e einde, rechts;
   - staan er pijltjes boven de regel, dan staat de haak boven de pijltjes.
 - **Slotstrepen** rechts van de laatste maat van een deel (niet op de lege template):
   - eind van een deel zonder herhaling: dubbele dunne streep;
