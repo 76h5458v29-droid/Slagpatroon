@@ -141,8 +141,7 @@ function gripList(song) {
     const x = Math.floor(n / rows) * GRIP_COL, r = n % rows, yr = y + (r + 1) * GRIP_LH;
     const xs = s => x + GRIP_NAME + (s + 0.5) * GRIP_W;
     if (r === 0) STRINGS.forEach((s, k) => { b += text(xs(k), y, s, 7 * PT, { anchor: 'middle', bold: true }); });
-    const { main, sup, bass } = chordRuns(name, 3.5, 3.5 * CHORD_SUP);
-    const all = [...main, ...sup, ...bass];
+    const all = lineRuns(name, 3.5);
     b += runsSvg(scaleRuns(all, Math.min(1, (GRIP_NAME - 1) / runsW(all))), x, yr);
     const g = gripFor(song, name);
     for (let s = 0; s < 6; s++) b += text(xs(s), yr, g ? (g[s] < 0 ? 'x' : String(g[s])) : '.', fs, { anchor: 'middle' });
@@ -493,6 +492,11 @@ function chordRuns(str, fr, fs) {
     sup: supRuns(minor ? ext.slice(1) : ext, fs, up),
     bass: bass ? [{ t: '/', size: fs, rise: up, mus: false, dx: 0 }, ...noteRuns(bass, fs, up)] : [],
   };
+}
+// Akkoord voluit op één regel: alles even groot op dezelfde hoogte ('Em7', 'F♯m7♭5/A').
+function lineRuns(str, size) {
+  return str.split(/([♯♭])/).filter(Boolean).map(t =>
+    (/[♯♭]/.test(t) ? accRun(t, size * CHORD_ACC, 0) : { t, size, rise: 0, mus: false, dx: 0 }));
 }
 const runW = r => (r.mus ? (r.t === '♯' ? SHARP : FLAT).adv * r.size : (rcWidth(r.t) + CHORD_LS * [...r.t].length) * r.size) + r.dx;
 const runsW = rs => rs.reduce((w, r) => w + runW(r), 0);
