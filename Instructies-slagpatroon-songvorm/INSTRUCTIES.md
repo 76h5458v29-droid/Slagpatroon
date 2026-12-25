@@ -83,6 +83,11 @@ Er staat géén puntjesregel meer boven een grid.
   - :‖ rechts van de laatste regel van het deel, het gespiegelde ‖: en even dicht tegen het grid (dikke + dunne streep + 2 puntjes);
   - het aantal (bijv. **2x**, 8 pt, vet) boven het rechter herhalingsteken. Past het bij 4 maten niet binnen de breedte, dan schuift het naar links en wordt het zo nodig iets kleiner.
 - Grids die niet herhaald worden: geen herhalingstekens en geen `x`.
+- **Slotstrepen** rechts van de laatste maat van een deel (niet op de lege template):
+  - eind van een deel zonder herhaling: dubbele dunne streep;
+  - eind van het nummer: eindstreep (dun + dik);
+  - bij een herhaling staat er alleen :‖, ook aan het eind van het nummer: dat teken is zelf al dun + dik;
+  - eindigt het nummer met een naamregel zonder grid, dan staat er een kleine eindstreep achter de naam.
 
 ## Akkoorden
 
@@ -176,4 +181,4 @@ Volgorde in het voorbeeld:
 
 ## Bewust niet
 
-Legenda of uitlegregel op de pagina, maatnummers, volta's, voettekst, 2/4 of 12/8.
+Legenda of uitlegregel op de pagina, maatnummers, voettekst, 2/4 of 12/8.

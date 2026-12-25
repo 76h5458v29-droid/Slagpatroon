@@ -207,11 +207,16 @@ Het blad is A4 staand: 197 mm bruikbare breedte en marges van 10 / 6,5 / 7 / 6,5
 - **Scroll:** `keepInPlace` houdt het aangetikte vakje op zijn plek als een regel hoger of lager wordt.
 - **Herkenning:** de richting komt uit de pijltjes die boven de maat staan, ook de automatische.
 
+## 2j. Slotstrepen (step 5f, op verzoek van de gebruiker)
+
+- `layoutBlocks` zet `end: true` op het laatste blok. `renderGrid`: laatste regel van een part zonder herhaling → `doubleBar`, bij `end` → `endBar`; bij herhaling alleen :‖. `renderName`: bij `end` een kleine eindstreep achter de naam (breedte geschat in Verdana).
+- De lege template is niet gewijzigd. De voorbeeld-pdf's en -png's in de instructiemap hebben de strepen nog niet; opnieuw maken zoals in §6 (Verdana nodig).
+
 ## 3. Bestanden (aangemaakt in stap 1; in stap 2 gewijzigd: `render.js`, `model.js`, `app.css`, `index.html`, INSTRUCTIES.md, README, PLAN)
 
 | Bestand | Inhoud |
 | --- | --- |
-| `index.html` | App: Settings, Song form, pop-up Add part, zoom, blad (`#sheet`). Versielabel in het menu Help (nu `step 5e`). |
+| `index.html` | App: Settings, Song form, pop-up Add part, zoom, blad (`#sheet`). Versielabel in het menu Help (nu `step 5f`). |
 | `template.html` | Printbare lege template of voorbeeld (zie §2). |
 | `css/app.css` | Opmaak app, smalle schermen, print-CSS (`@page`), template-pagina (`body.tpl`). |
 | `js/app.js` | UI-logica: Settings, Song form, Add part, opslag, zoom, tekenen van het blad. |
@@ -316,6 +321,15 @@ Zie §2c.
 - **Richting uit het geluid:** bij een neerslag klinken de lage snaren net eerder dan de hoge, bij een opslag andersom. Vergelijk het inzetmoment in een lage band (80–300 Hz) met dat in een hoge band (1,5–5 kHz).
 - **Bij twijfel:** gebruik de gewoonte (`habitDir`: om en om per vakje, neer op het eerste vakje van de maat, zoals de pijltjes in de template) en markeer het vakje als onzeker.
 - **Herhalingen samenvoegen:** de gebruiker speelt alle herhalingen. Per vakje telt de meerderheid over de herhalingen (Repeats en Repeat of); vakjes die per herhaling verschillen worden onzeker.
+
+### Notatie-uitbreidingen (gekozen door de gebruiker, 25 dec 2026; nog niet gebouwd)
+
+Eén per keer bouwen en laten testen. Voorgestelde volgorde:
+
+1. **Maatherhaling (%)**: een maat die de vorige maat herhaalt. Raakt vakjes, `playOrder` en de herkenning (telt mee bij de maat die herhaald wordt).
+2. **1e en 2e einde (volta)**: per part met Repeats 2 of meer; haak boven de maten. Raakt het datamodel, `playOrder` en de hoogte van een regel.
+3. **Opmaat**: onvolledige maat vóór maat 1. Raakt de telling, het voortellen en de herkenning.
+4. **D.S., D.C., Coda en Fine**: sprongen in het nummer. Raakt vooral `playOrder` en het lopende part tijdens opnemen. Bij Fine een eindstreep.
 
 ### Stap 8 – Afronding
 

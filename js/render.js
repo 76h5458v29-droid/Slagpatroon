@@ -143,6 +143,15 @@ function renderHead(song, tpl = false) {
 }
 
 // 'Repeat of': alleen de naam op een lijntje, bij meer keer "2 x" erachter.
+// Slotstrepen vanaf x (rechterrand): eindstreep dun + dik, of dubbele dunne streep.
+const END = { thin: 0.17, thick: 0.95, thickW: 0.7, dbl: 0.8 };   // mm
+function endBar(x, y1, y2) {
+  return line(x, y1, x, y2, END.thin) + line(x + END.thick, y1, x + END.thick, y2, END.thickW);
+}
+function doubleBar(x, y1, y2) {
+  return line(x, y1, x, y2, END.thin) + line(x + END.dbl, y1, x + END.dbl, y2, END.thin);
+}
+
 function renderName(blk) {
   // lijntje op dezelfde plek als bij een grid (bovenkant akkoordrij), daaronder één
   // rij ruimte, zodat naamregels en grids hetzelfde ritme houden
@@ -152,7 +161,12 @@ function renderName(blk) {
   if (blk.times > 1) t += ` <tspan font-weight="bold">${blk.times}x</tspan>`;
   if (blk.ref) t += ` (${esc(blk.ref)})`;
   const b = `<text x="0" y="${f(y - 0.95)}" font-size="${f(NAME_FS)}" xml:space="preserve">${t}</text>` + line(0, y, L, y, 0.5 * PT);
-  return svg(NAME_H, b, 'blk-name');
+  if (!blk.end) return svg(NAME_H, b, 'blk-name');
+  // het nummer eindigt met deze naamregel: het lijntje loopt door tot een kleine eindstreep
+  const w = verdanaWidth(blk.label + (blk.ref ? ` (${blk.ref})` : ''), NAME_FS) +
+    (blk.times > 1 ? verdanaWidth(` ${blk.times}x`, NAME_FS) * BOLD_W : 0);
+  const x = Math.min(Math.max(L, w + 1.5), PAGE_W - END.thick - END.thickW / 2);
+  return svg(NAME_H, b + line(L, y, x, y, 0.5 * PT) + endBar(x, y - 3.6, y), 'blk-name');
 }
 
 // Deelnaam (8 pt) op een lijntje op hoogte y; het lijntje sluit aan op de bovenste
@@ -302,6 +316,10 @@ function renderGrid(song, blk) {
     const right = Math.min(xE + (REP.dot + REP.thick) / 2 + wOf(fs) / 2, PAGE_W);
     fg += text(right, yT - 0.97, t, fs, { anchor: 'end', bold: true });
   }
+
+  // Eind van een part zonder herhaling: dubbele dunne streep; eind van het nummer:
+  // eindstreep. Een :‖ is zelf al dun + dik en vervangt beide. Niet op de lege template.
+  if (song.parts && blk.lastRow && !rep) fg += (blk.end ? endBar : doubleBar)(xE, yC, yB);
 
   return svg(gridH(blk),
     `<g class="bg">${bg}</g><g class="grid">${grid}</g><g class="fg">${fg}</g><g class="hits">${hits}</g>`,

@@ -378,6 +378,8 @@ export function layoutBlocks(song) {
       firstGrid = false;
     }
   });
+  // laatste blok: daar eindigt het nummer (eindstreep)
+  if (blocks.length) blocks[blocks.length - 1].end = true;
   return blocks;
 }
 
