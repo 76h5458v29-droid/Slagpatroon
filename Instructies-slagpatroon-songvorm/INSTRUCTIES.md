@@ -29,8 +29,8 @@ Online: https://claude.ai/artifact/GfvFNe7vRn1gBZAYEzvAZZ (pagina Slagpatroon-te
 - A4 staand. Lettertype Tahoma.
 - Marges: boven 1 cm, onder 0,7 cm, links en rechts ca. 0,65 cm.
 - Kop, drie regels:
-  - links een puntjesregel voor de titel (ingevuld: titel vet); rechts **BPM:** met puntjes;
-  - links een puntjesregel voor de artiest (ingevuld: artiest); rechts **Capo:** met puntjes;
+  - midden op de pagina een puntjesregel voor de titel (ingevuld: titel vet); rechts **BPM:** met puntjes;
+  - midden op de pagina een puntjesregel voor de artiest (ingevuld: artiest); rechts **Capo:** met puntjes;
   - alleen de twee aanvinkvakjes ☐ straight ☐ shuffle / swing, rechts uitgelijnd op de rechter paginarand (géén label "Feel:").
   - De labels BPM en Capo staan onder elkaar uitgelijnd, de puntjes ook.
 

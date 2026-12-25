@@ -120,32 +120,36 @@ function restSvg(cx, top, bot, res) {
 const HEAD_LH = 6.35, HEAD_Y1 = 4.6;
 const HEAD_H = HEAD_Y1 + 2 * HEAD_LH + 2.1;
 
-// Akkoordenlijst onder titel en artiest: naam en per snaar het fret, met de snaarnamen
-// erboven. Vier onder elkaar, dan verder in de volgende kolom; bij meer dan vier
-// kolommen worden de kolommen langer.
-const GRIP_LH = 4.4, GRIP_NAME = 15, GRIP_W = 4, GRIP_COL = 45, GRIP_COLS = 4, GRIP_ROWS = 4;
+// Akkoordenlijst linksboven: naam en per snaar het fret, met de snaarnamen erboven. Acht
+// onder elkaar, dan verder in de volgende kolom. Kolom 1 en 2 staan links van de titel;
+// kolom 3 en 4 beginnen onder titel, artiest en de vakjes straight / shuffle. Bij meer dan
+// 32 akkoorden worden de kolommen langer.
+const GRIP_LH = 4.4, GRIP_NAME = 12.5, GRIP_W = 3.8, GRIP_COL = 38, GRIP_COLS = 4, GRIP_ROWS = 8;
+const GRIP_TOP = HEAD_Y1, GRIP_LOW = HEAD_Y1 + 2 * HEAD_LH + 5;
 function gripLayout(song) {
-  const names = usedChords(song);
+  const names = song.parts ? usedChords(song) : [];
   const rows = Math.max(GRIP_ROWS, Math.ceil(names.length / GRIP_COLS));
   const cols = Math.ceil(names.length / rows);
-  // de vierde kolom komt onder de vakjes straight / shuffle; dan begint de lijst lager
-  const y = HEAD_Y1 + 2 * HEAD_LH + (cols > 3 ? 5 : 0);
-  return { names, rows, y, h: names.length ? y + Math.min(rows, names.length) * GRIP_LH + 3 : HEAD_H };
+  const yOf = col => (col < 2 ? GRIP_TOP : GRIP_LOW);
+  let h = HEAD_H;
+  for (let c = 0; c < cols; c++) h = Math.max(h, yOf(c) + Math.min(rows, names.length - c * rows) * GRIP_LH + 3);
+  // linkerrand van de ruimte voor titel en artiest
+  return { names, rows, yOf, h, left: Math.min(cols, 2) * GRIP_COL };
 }
-const headHeight = song => (song.parts ? gripLayout(song).h : HEAD_H);
+const headHeight = song => gripLayout(song).h;
 function gripList(song) {
-  const { names, rows, y } = gripLayout(song);
+  const { names, rows, yOf } = gripLayout(song);
   const fs = 8 * PT;
   let b = '';
   names.forEach((name, n) => {
-    const x = Math.floor(n / rows) * GRIP_COL, r = n % rows, yr = y + (r + 1) * GRIP_LH;
+    const col = Math.floor(n / rows), x = col * GRIP_COL, r = n % rows, y = yOf(col), yr = y + (r + 1) * GRIP_LH;
     const xs = s => x + GRIP_NAME + (s + 0.5) * GRIP_W;
     if (r === 0) STRINGS.forEach((s, k) => { b += text(xs(k), y, s, 7 * PT, { anchor: 'middle', bold: true }); });
     const all = lineRuns(name, 3.5);
     b += runsSvg(scaleRuns(all, Math.min(1, (GRIP_NAME - 1) / runsW(all))), x, yr);
     const g = gripFor(song, name);
     for (let s = 0; s < 6; s++) b += text(xs(s), yr, g ? (g[s] < 0 ? 'x' : String(g[s])) : '.', fs, { anchor: 'middle' });
-    b += `<rect class="grip-hit" data-chord="${esc(name)}" x="${f(x)}" y="${f(yr - GRIP_LH + 1.1)}" width="${f(GRIP_COL - 3)}" height="${f(GRIP_LH)}"/>`;
+    b += `<rect class="grip-hit" data-chord="${esc(name)}" x="${f(x)}" y="${f(yr - GRIP_LH + 1.1)}" width="${f(GRIP_COL - 2)}" height="${f(GRIP_LH)}"/>`;
   });
   return b;
 }
@@ -165,9 +169,18 @@ function renderHead(song, tpl = false) {
   const xLab = PAGE_W - 30, xVal = PAGE_W - 16;
   const dots = '.'.repeat(52);
   let b = '';
-  b += song.title ? text(0, y1, song.title, fs, { bold: true }) : text(0, y1, dots, fs);
+  // titel en artiest midden op de pagina; is daar door de akkoorden of een lange titel geen
+  // plaats voor, dan schuiven ze op en krimpen ze zo nodig
+  const left = gripLayout(song).left, right = xLab - 4;
+  const wOf = (t, bold) => verdanaWidth(t, fs) * (bold ? BOLD_W : 1);
+  const title = song.title || dots, artist = song.artist || dots, bold = Boolean(song.title);
+  // beide op dezelfde hartlijn
+  const half = Math.min(right - left, Math.max(wOf(title, bold), wOf(artist))) / 2;
+  const xc = Math.min(Math.max(PAGE_W / 2, left + half), right - half);
+  const centered = (t, y, b2) => text(xc, y, t, fs * Math.min(1, (right - left) / wOf(t, b2)), { anchor: 'middle', bold: b2 });
+  b += centered(title, y1, bold);
   b += text(xLab, y1, 'BPM:', fs, { bold: true }) + text(xVal, y1, tpl ? '........' : String(song.bpm), fs);
-  b += song.artist ? text(0, y2, song.artist, fs) : text(0, y2, dots, fs);
+  b += centered(artist, y2, false);
   b += text(xLab, y2, 'Capo:', fs, { bold: true }) + text(xVal, y2, song.capo || '...', fs);
   const box = (x, on) => `<rect x="${f(x)}" y="${f(y3 - 2.45)}" width="2.5" height="2.5" fill="none" stroke="#000" stroke-width="0.2"/>` +
     (on ? `<path d="M${f(x + 0.5)} ${f(y3 - 1.2)} L${f(x + 1.1)} ${f(y3 - 0.45)} L${f(x + 2.1)} ${f(y3 - 2.1)}" stroke="#000" stroke-width="0.35" fill="none"/>` : '');
@@ -175,7 +188,7 @@ function renderHead(song, tpl = false) {
   const x0 = PAGE_W - (24.2 + verdanaWidth('shuffle / swing', fs));
   b += box(x0, song.feel === 'straight') + text(x0 + 3.4, y3, 'straight', fs);
   b += box(x0 + 20.8, song.feel === 'shuffle') + text(x0 + 24.2, y3, 'shuffle / swing', fs);
-  if (song.parts) b += gripList(song);
+  b += gripList(song);
   return svg(headHeight(song), b, 'blk-head');
 }
 
