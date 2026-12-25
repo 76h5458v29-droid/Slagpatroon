@@ -19,43 +19,47 @@ body {
 }
 input, select, button { font-family: var(--font); font-size: 16px; }
 
+/* Topbalk: alleen icoonknoppen; elke knop opent een menu eronder (of doet direct iets) */
 .topbar {
-  position: sticky; top: 0; z-index: 30;
-  display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 8px;
-  padding: 8px 14px; padding-top: max(8px, env(safe-area-inset-top));
-  background: #222; color: #fff;
+  position: sticky; top: 0; z-index: 30; background: #222; color: #fff;
+  padding: 4px; padding-top: max(4px, env(safe-area-inset-top));
 }
-.app-name { font-weight: bold; font-size: 18px; }
-.version { font-size: 12px; opacity: .6; text-align: right; }
-
-/* Settings: knop midden in de topbalk, met uitklapmenu eronder */
-.ico { width: 20px; height: 20px; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.tools { display: flex; justify-content: center; gap: 2px; max-width: 620px; margin: 0 auto; }
+.tools button {
+  flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 3px;
+  padding: 6px 0; font-size: 11px; line-height: 1.2; background: none; color: #fff; border-color: transparent;
+}
+.tools button[aria-expanded=true] { background: var(--accent); }
+.tools button:disabled { opacity: .4; }
+.ico { width: 22px; height: 22px; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .ico text { fill: currentColor; stroke: none; font: bold 12px var(--font); }
-#settings-btn { display: flex; align-items: center; gap: 8px; background: #3a3a3a; color: #fff; border-color: #666; }
-#settings-btn[aria-expanded=true] { background: var(--accent); border-color: var(--accent); }
-.caret { border: 5px solid transparent; border-top-color: currentColor; border-bottom: 0; }
-[aria-expanded=true] > .caret { transform: rotate(180deg); }
-.settings-menu {
+.menu {
   position: absolute; top: 100%; left: 50%; transform: translateX(-50%);
   width: min(calc(100vw - 16px), 480px); margin: 6px 0 0; color: #111;
   max-height: calc(100vh - 80px); max-height: calc(100dvh - 80px - env(safe-area-inset-top));
   overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch;
   box-shadow: 0 8px 28px rgba(0,0,0,.35);
 }
-.settings-menu[hidden] { display: none; }
-.settings-menu .field { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); align-items: center; gap: 8px; margin: 0; padding: 5px 0; border-bottom: 1px solid #eee; }
-.settings-menu .field label, .settings-menu h3 { display: flex; align-items: center; gap: 10px; margin-bottom: 0; font-size: 15px; color: #111; }
-.settings-menu h3 { margin: 14px 0 8px; }
-.settings-menu label .ico, .settings-menu h3 .ico { color: var(--accent); }
+.menu[hidden] { display: none; }
+.menu h2 { margin: 2px 0 8px; font-size: 16px; }
+.zooms { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
+.zooms button { padding: 10px 0; font-size: 15px; }
+.zooms button.on { background: var(--accent); color: #fff; border-color: var(--accent); }
+.help { margin: 0; padding-left: 18px; font-size: 14px; line-height: 1.45; }
+.help li { margin-bottom: 6px; }
 
-main { padding: 12px; max-width: 1100px; margin: 0 auto; }
+/* het A4-blad is de hele app */
+main { padding: 0; margin: 0; }
+
+.menu .field { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); align-items: center; gap: 8px; margin: 0; padding: 5px 0; border-bottom: 1px solid #eee; }
+.menu .field label { display: flex; align-items: center; gap: 10px; margin-bottom: 0; font-size: 15px; color: #111; }
+.menu label .ico { color: var(--accent); }
+
 
 .panel {
   background: #fff; border: 1px solid var(--line); border-radius: 8px;
   padding: 10px 14px; margin-bottom: 12px;
 }
-.panel summary { font-weight: bold; cursor: pointer; padding: 4px 0; }
-.panel h3 { font-size: 15px; margin: 16px 0 6px; }
 
 .field { margin: 8px 0; }
 .field label { display: block; font-size: 13px; color: #555; margin-bottom: 3px; }
@@ -116,11 +120,6 @@ button:active { background: #e6e6e6; }
 #add-part { margin-top: 8px; }
 .hint { font-size: 13px; color: #666; margin: 8px 0 2px; }
 
-.toolbar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 8px; font-size: 14px; }
-.toolbar select { padding: 4px 6px; }
-.tb-right { margin-left: auto; display: flex; gap: 8px; }
-#undo:disabled { opacity: .4; }
-.sheet-hint { margin: 0 0 8px; }
 /* akkoord kiezen */
 .choices.notes { grid-template-columns: repeat(auto-fill, minmax(50px, 1fr)); gap: 5px; }
 .choices.notes button { padding: 7px 2px; font-weight: bold; font-size: 15px; }
@@ -155,14 +154,14 @@ button:active { background: #e6e6e6; }
 .dlg-btns button { flex: 1; }
 
 #sheet-wrap {
-  background: #d9d9d9; border: 1px solid var(--line); border-radius: 8px;
+  background: #d9d9d9; min-height: calc(100vh - 60px);
   overflow-x: auto; -webkit-overflow-scrolling: touch;
 }
 .sheet {
   font-family: var(--font);
-  padding: 12px;
-  width: calc(var(--zoom, 1) * 100%);
-  min-width: 100%;
+  padding: 6px;
+  width: calc(var(--zoom, 1) * min(100%, 1100px));
+  margin: 0 auto;
 }
 /* Op het scherm: elke pagina een A4-vel (210 × 297) met de marges in % van de breedte
    (10 / 6,5 / 7 / 6,5 mm), zodat de 197 × 280 mm binnen het vel op schaal blijft. */
@@ -188,8 +187,8 @@ button:active { background: #e6e6e6; }
   body { background: #fff; }
   .no-print { display: none !important; }
   main { padding: 0; max-width: none; }
-  #sheet-wrap { border: 0; border-radius: 0; overflow: visible; }
-  .sheet { padding: 0; width: 197mm !important; min-width: 0; }
+  #sheet-wrap { min-height: 0; overflow: visible; }
+  .sheet { padding: 0; margin: 0; width: 197mm !important; min-width: 0; }
   #sheet-wrap { background: none; }
   /* paginering gebeurt in render.js; hier alleen de paginagrens na elke pagina */
   .page { aspect-ratio: auto; padding: 0; box-shadow: none; width: 197mm; }
@@ -203,7 +202,7 @@ button:active { background: #e6e6e6; }
 body.tpl { background: #fff; }
 body.tpl main { padding: 0; max-width: none; }
 body.tpl #sheet-wrap { border: 0; border-radius: 0; background: #fff; }
-body.tpl .sheet { width: 210mm; min-width: 0; padding: 0; }
+body.tpl .sheet { margin: 0; width: 210mm; min-width: 0; padding: 0; }
 body.tpl .page { box-shadow: none; }
 body.tpl .page-no { display: none; }
 @media print { body.tpl .sheet { width: 197mm; } }

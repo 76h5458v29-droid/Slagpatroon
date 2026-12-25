@@ -22,8 +22,8 @@ Zie `PLAN.md` voor details, keuzes en de resterende stappen.
 De app en het blad zijn in het Engels.
 
 1. Open de app: https://76h5458v29-droid.github.io/Slagpatroon/
-2. Tik bovenin op **Settings** (uitklapmenu) en vul Title, Artist, Time signature, Resolution, Tempo (BPM), Feel en Capo in.
-3. Zet bij **Song form** de parts in de volgorde van het nummer. Een nieuw nummer begint leeg; met **Add part** voeg je ze één voor één toe:
+2. Alles staat onder de knoppen bovenin; het A4-blad vult de rest van het scherm. Tik op **Settings** en vul Title, Artist, Time signature, Resolution, Tempo (BPM), Feel en Capo in.
+3. Zet bij **Form** (Song form) de parts in de volgorde van het nummer. Een nieuw nummer begint leeg; met **Add part** voeg je ze één voor één toe:
    - **Part**: kies Intro, Verse, Pre-chorus, Chorus, Post-chorus, Bridge, Interlude, Solo, Instrumental, Outro of *Custom…* om zelf een naam te typen.
    - **Bars**: lengte van het part. Per regel staan 4 maten (bij 16e 2, want de vakjes zijn even groot als bij 8e); langer loopt door op de volgende regel.
    - **Repeats**: hoe vaak het part achter elkaar gespeeld wordt. Bij 2 of meer komen er herhalingstekens om het hele part, met het aantal (vet, zonder spatie, bijv. "3x") boven het rechter teken.
@@ -41,9 +41,9 @@ De app en het blad zijn in het Engels.
    - boven de eerste maat staan noten en daaronder pijltjes (standaard ↓↑↓↑). Tik boven een vakje: neer → op → leeg (eerste vakje van een maat zonder pijltjes: hele maat neer-op). Lang indrukken boven een maat: **Down up**, **All down** of **Remove all arrows**. Een pijltje geldt op die plek in de maat tot er later op dezelfde plek een ander staat; bij het herkennen van een opname bepaalt het de richting;
    - **Undo** maakt de laatste wijzigingen ongedaan (ook in Settings en Song form), stap voor stap;
    - scrollen telt niet als tik. Gebruik bij 16e op de iPhone zoom 300% of 400%.
-7. Met **Make PDF / Print** maak je direct een pdf of print je het blad, ook met lege grids (opnemen is niet nodig). Op de iPhone: in het printvenster Delen → Bewaar in Bestanden.
+7. Met **PDF** maak je direct een pdf of print je het blad, ook met lege grids (opnemen is niet nodig). Op de iPhone: in het printvenster Delen → Bewaar in Bestanden.
 8. Met **Zoom** maak je het blad groter. Op de iPhone kun je het blad dan horizontaal verschuiven.
-9. Opnemen (paneel **Record**; vul eerst Tempo (BPM) in):
+9. Opnemen (menu **Record**; vul eerst Tempo (BPM) in):
    - gebruik een bekabelde koptelefoon, zodat de klik niet in de opname komt;
    - **Calibrate** (eenmalig per apparaat/koptelefoon): na 1 maat voortellen sla je 2 maten lang op elke klik aan. De gemeten vertraging wordt op dit apparaat bewaard. Bluetooth geeft 150–250 ms vertraging;
    - **● Start**: 1 maat voortellen, daarna klikt de metronoom mee en neemt de app op tot het eind van het nummer (met alle Repeats en herhalingen). Onderin zie je part, maat en tel; de lopende maat licht op in het blad. **■ Stop** breekt af;

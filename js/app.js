@@ -68,20 +68,26 @@ document.addEventListener('keydown', e => {
 });
 
 // ---------- settings ----------
-// Uitklapmenu onder de knop in de topbalk. Sluit met de knop, Escape of een tik ernaast;
-// een tik in een pop-up (Add part) telt niet als ernaast.
-function toggleSettings(open) {
-  $('settings').hidden = !open;
-  $('settings-btn').setAttribute('aria-expanded', String(open));
+// Menu's onder de knoppen in de topbalk; hooguit één open. Sluit met de knop, Escape
+// of een tik ernaast; een tik in een pop-up (Add part) telt niet als ernaast.
+const menuBtns = [...document.querySelectorAll('[data-menu]')];
+const menuOpen = () => menuBtns.find(b => !$(b.dataset.menu).hidden);
+function showMenu(id) {   // id leeg = alles dicht
+  for (const b of menuBtns) {
+    const on = b.dataset.menu === id;
+    $(b.dataset.menu).hidden = !on;
+    b.setAttribute('aria-expanded', String(on));
+  }
 }
-$('settings-btn').addEventListener('click', () => toggleSettings($('settings').hidden));
+for (const b of menuBtns) b.addEventListener('click', () => showMenu($(b.dataset.menu).hidden ? b.dataset.menu : ''));
 document.addEventListener('pointerdown', e => {
-  if (!$('settings').hidden && !e.target.closest('.settings-wrap, dialog')) toggleSettings(false);
+  if (menuOpen() && !e.target.closest('.menu, [data-menu], dialog')) showMenu('');
 });
 document.addEventListener('keydown', e => {
-  if (e.key !== 'Escape' || $('settings').hidden || document.querySelector('dialog[open]')) return;
-  toggleSettings(false);
-  $('settings-btn').focus();
+  const b = menuOpen();
+  if (e.key !== 'Escape' || !b || document.querySelector('dialog[open]')) return;
+  showMenu('');
+  b.focus();
 });
 
 function fillSettings() {
@@ -570,6 +576,7 @@ async function record(mode) {
   const bars = mode === 'cal' ? 2 : order.length;
   const ctrl = new AbortController();
   take = { abort: () => ctrl.abort() };
+  showMenu('');   // blad vrij tijdens het spelen
   document.body.classList.add('recording');
   $('rec-live').hidden = false;
   $('rec-start').disabled = $('rec-cal').disabled = true;
@@ -625,6 +632,7 @@ async function record(mode) {
     document.body.classList.remove('recording');
     $('rec-live').hidden = true;
     $('rec-start').disabled = $('rec-cal').disabled = false;
+    showMenu('record');   // hier staat het resultaat
   }
 }
 // Herkenning in een Web Worker (scherm blijft reageren); lukt dat niet, dan hier.
@@ -683,10 +691,13 @@ window.addEventListener('afterprint', () => { if (oldTitle) document.title = old
 
 function setZoom(z) {
   $('sheet').style.setProperty('--zoom', z);
-  $('zoom').value = String(z);
+  for (const b of $('zoom').children) b.classList.toggle('on', Number(b.dataset.zoom) === z);
   try { localStorage.setItem(ZOOM_KEY, String(z)); } catch (e) { /* */ }
 }
-$('zoom').addEventListener('change', e => setZoom(Number(e.target.value)));
+$('zoom').addEventListener('click', e => {
+  const b = e.target.closest('[data-zoom]');
+  if (b) { setZoom(Number(b.dataset.zoom)); showMenu(''); }
+});
 
 // start
 function loadFonts() {

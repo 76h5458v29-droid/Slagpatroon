@@ -123,7 +123,7 @@ Het blad is A4 staand: 197 mm bruikbare breedte en marges van 10 / 6,5 / 7 / 6,5
   - Panelen (akkoord, aanwijzing, Marks): een klik telt pas na een `pointerdown` ín het paneel (`armOnPress`); akkoord- en aanwijzingspaneel openen bij het `click`-event van de tik.
   - Templates en voorbeelden opnieuw gemaakt; alle nog 1 pagina.
 - **16e even groot als 8e (step 3e):** `cellW` is altijd 5,57 mm; `barsPerRow(res)` (model) geeft 4 maten per regel bij 8e en 2 bij 16e; `layoutBlocks` en de lege template (8 regels van 2 maten bij 16e) gebruiken dat.
-- **Undo:** knop in de werkbalk (ook Ctrl/Cmd+Z buiten invoervelden). Geldt voor alles wat via `update()` gaat: vakjes, accenten, akkoorden én Settings en Song form. Typen in één veld binnen 1,5 s is één stap (`update(changes, key)`). Max. 200 stappen, alleen in het geheugen (weg na herladen).
+- **Undo:** knop in de topbalk (ook Ctrl/Cmd+Z buiten invoervelden). Geldt voor alles wat via `update()` gaat: vakjes, accenten, akkoorden én Settings en Song form. Typen in één veld binnen 1,5 s is één stap (`update(changes, key)`). Max. 200 stappen, alleen in het geheugen (weg na herladen).
 - **Zoom:** 400% toegevoegd, voor 16e-vakjes op de iPhone (bij 200% ca. 10 px breed, bij 400% ca. 20 px).
 - **Pdf:** gecontroleerd dat ↓ ↑ x, accenten en akkoorden goed in de pdf komen; klikvlakken worden niet afgedrukt.
 - **Code:** alles in `js/app.js` (sectie "vakjes en akkoorden aantikken" en "undo"); pop-up `#chord-dialog` in `index.html`.
@@ -149,7 +149,7 @@ Het blad is A4 staand: 197 mm bruikbare breedte en marges van 10 / 6,5 / 7 / 6,5
 
 ## 2d. Wat in stap 4 is gedaan (metronoom en opnemen)
 
-- **Paneel Record** (bovenaan de pagina): knoppen **● Start** en **Calibrate**, advies (bekabelde koptelefoon; Bluetooth 150–250 ms vertraging; audio blijft in het geheugen), de gemeten vertraging en het resultaat van de laatste opname.
+- **Paneel Record** (menu in de topbalk): knoppen **● Start** en **Calibrate**, advies (bekabelde koptelefoon; Bluetooth 150–250 ms vertraging; audio blijft in het geheugen), de gemeten vertraging en het resultaat van de laatste opname.
 - **`js/audio.js`:** `runTake({ bpm, ts, bars, countIn, onTick, signal })`. Eén `AudioContext` (`latencyHint: 'interactive'`) voor klik én opname. Microfoon via `getUserMedia` met `echoCancellation`, `noiseSuppression` en `autoGainControl` uit. Opname via AudioWorklet `js/recorder-worklet.js` (blokken van 2048 samples met `currentFrame`, dus dezelfde klok als de klik). De worklet hangt via een gain van 0 aan de uitgang, anders draait hij niet overal.
   - Klik: sinus 1320 Hz, eerste tel 1760 Hz, 40 ms; vooruit gepland (lookahead 200 ms, timer 25 ms).
   - Tellen per maat (`beatsPerBar`): 4/4 → 4, 3/4 → 3, 6/8 → 2 (gepunteerde kwart; BPM is dan in gepunteerde kwarten).
@@ -191,17 +191,18 @@ Het blad is A4 staand: 197 mm bruikbare breedte en marges van 10 / 6,5 / 7 / 6,5
 - **Opmaak:** `layoutBlocks` zet `arrows` op een regel met pijltjes. Extra ruimte (`topExtra`): eerste grid `TOP_EXTRA` 7,3 mm, regel met pijltjes `ARROW_EXTRA` 2,2 mm, anders 0. Deelnaam krimpt tot L bij noten of pijltjes boven de eerste maat van de regel.
 - **Bediening:** één klikvlak per vakje (`hit-arrow`, hele ruimte boven de akkoordrij). Tik: eerste vakje van een lege maat → hele maat neer-op; anders `.` → D → U → `.` (`tapArrow`). Lang indrukken of rechtsklik: `#guide-dialog` voor de hele maat. Vervangt `hit-guide-add` en `hit-guide`.
 
-## 2h. Settings als uitklapmenu (step 5c, op verzoek van de gebruiker)
+## 2h. A4 als hele app, menu's in de topbalk (step 5c en 5d, op verzoek van de gebruiker)
 
-- **Knop Settings** midden in de topbalk; de topbalk blijft in beeld bij scrollen. Het menu eronder bevat alle velden, elk met een eigen icoon (inline SVG), en Song form met Add part.
-- **Sluiten:** knop, Escape of een tik naast het menu. Een tik in de pop-up Add part sluit het menu niet. Bij het openen van de app is het menu dicht.
-- Het menu scrolt zelf als het hoger is dan het scherm. Record staat nog als paneel op de pagina.
+- **Pagina:** alleen de topbalk en het A4-blad. De topbalk blijft in beeld bij scrollen.
+- **Knoppen (icoon met label):** Settings, Form (Song form met Add part), Record, Zoom en Help (uitleg over tikken en de versie) openen elk een menu; Undo en PDF werken direct.
+- **Menu's:** hooguit één open; bij het openen van de app alles dicht. Sluiten met de knop, Escape of een tik ernaast. Een tik in de pop-up Add part sluit het menu niet. Een menu scrolt zelf als het te hoog is.
+- **Opnemen:** het menu sluit bij Start en Calibrate en gaat na afloop weer open met het resultaat.
 
 ## 3. Bestanden (aangemaakt in stap 1; in stap 2 gewijzigd: `render.js`, `model.js`, `app.css`, `index.html`, INSTRUCTIES.md, README, PLAN)
 
 | Bestand | Inhoud |
 | --- | --- |
-| `index.html` | App: Settings, Song form, pop-up Add part, zoom, blad (`#sheet`). Versielabel in de topbalk (nu `step 5c`). |
+| `index.html` | App: Settings, Song form, pop-up Add part, zoom, blad (`#sheet`). Versielabel in het menu Help (nu `step 5d`). |
 | `template.html` | Printbare lege template of voorbeeld (zie §2). |
 | `css/app.css` | Opmaak app, smalle schermen, print-CSS (`@page`), template-pagina (`body.tpl`). |
 | `js/app.js` | UI-logica: Settings, Song form, Add part, opslag, zoom, tekenen van het blad. |

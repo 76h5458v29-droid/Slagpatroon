@@ -9,11 +9,17 @@
 </head>
 <body>
   <header class="topbar no-print">
-    <span class="app-name">Slagpatroon</span>
-    <div class="settings-wrap">
-      <button id="settings-btn" type="button" aria-expanded="false" aria-controls="settings"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="3"/><circle cx="8" cy="17" r="3"/></svg>Settings<span class="caret" aria-hidden="true"></span></button>
-      <div id="settings" class="panel settings-menu" role="group" aria-label="Settings" hidden>
-
+    <nav class="tools" aria-label="Menu">
+      <button type="button" data-menu="settings" aria-expanded="false" aria-controls="settings"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="3"/><circle cx="8" cy="17" r="3"/></svg><span>Settings</span></button>
+      <button type="button" data-menu="form" aria-expanded="false" aria-controls="form"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h12M9 12h12M9 18h12"/><path d="M4 6h.01M4 12h.01M4 18h.01" stroke-width="3"/></svg><span>Form</span></button>
+      <button type="button" data-menu="record" aria-expanded="false" aria-controls="record"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4" fill="currentColor"/></svg><span>Record</span></button>
+      <button type="button" data-menu="zoom-menu" aria-expanded="false" aria-controls="zoom-menu"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21M10.5 7.5v6M7.500 10.5h6"/></svg><span>Zoom</span></button>
+      <button type="button" data-menu="help" aria-expanded="false" aria-controls="help"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.500 9.500c0-3.500 5-3.200 5 0 0 2-2.500 2-2.500 4M12 17h.01"/></svg><span>Help</span></button>
+      <button type="button" id="undo" disabled><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5 4 9l4 4M4 9h10a5.500 5.500 0 0 1 0 11H9"/></svg><span>Undo</span></button>
+      <button type="button" id="make-pdf"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 9V3h10v6M7 18H4V9h16v9h-3M7 14h10v7H7z"/></svg><span>PDF</span></button>
+    </nav>
+    <div id="settings" class="panel menu" role="group" aria-label="Settings" hidden>
+      <h2>Settings</h2>
       <div class="field">
         <label for="title"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg>Title</label>
         <input id="title" type="text" placeholder="Song title" autocomplete="off">
@@ -54,21 +60,17 @@
           <label for="capo"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 2v20M12 2v20M16 2v20"/><rect x="4" y="9" width="16" height="5" rx="2.500" fill="currentColor"/></svg>Capo</label>
           <input id="capo" type="text" inputmode="numeric" placeholder="–" autocomplete="off">
         </div>
-
-      <h3><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h12M9 12h12M9 18h12"/><path d="M4 6h.01M4 12h.01M4 18h.01" stroke-width="3"/></svg>Song form</h3>
+    </div>
+    <div id="form" class="panel menu" role="group" aria-label="Song form" hidden>
+      <h2>Song form</h2>
       <div class="parts-head" aria-hidden="true"><span>Part</span><span>Bars</span><span>Repeats</span><span></span></div>
       <div id="parts" class="parts"></div>
       <button id="add-part" type="button">Add part</button>
       <p class="hint">Repeats = how many times the part is played in a row (2 or more gives repeat signs and "2x").
         ↻ = repeat of an earlier part: only its name is printed, no grid. A repeat always stays below its original.</p>
     </div>
-    </div>
-    <span class="version">step 5c</span>
-  </header>
-
-  <main>
-    <details id="record" class="panel no-print" open>
-      <summary>Record</summary>
+    <div id="record" class="panel menu" role="group" aria-label="Record" hidden>
+      <h2>Record</h2>
       <p class="hint">Use wired headphones, so the click does not end up in the recording. Bluetooth adds 150–250 ms delay: calibrate first.
         The recording stays on this device, in memory only, and is never saved or sent.</p>
       <div class="rec-btns">
@@ -77,8 +79,26 @@
       </div>
       <p id="rec-latency" class="rec-info"></p>
       <p id="rec-result" class="rec-info"></p>
-    </details>
+    </div>
+    <div id="zoom-menu" class="panel menu" role="group" aria-label="Zoom" hidden>
+      <h2>Zoom</h2>
+      <div id="zoom" class="zooms"><button type="button" data-zoom="1">100%</button><button type="button" data-zoom="1.5">150%</button><button type="button" data-zoom="2">200%</button><button type="button" data-zoom="3">300%</button><button type="button" data-zoom="4">400%</button></div>
+    </div>
+    <div id="help" class="panel menu" role="group" aria-label="Help" hidden>
+      <h2>Help</h2>
+      <ul class="help">
+        <li>Bottom row, tap: ↓ ↑ x R rest empty.</li>
+        <li>Hold (or right-click): accent &gt;, staccato/choke ·, fermata.</li>
+        <li>Below the grid, tap: direction (PM, let ring, cresc., dim., p–f, rit., a tempo).</li>
+        <li>Top row, tap: chord.</li>
+        <li>Above a cell, tap: arrow down → up → none (first cell of an empty bar: whole bar down up).</li>
+        <li>Hold above a bar: all down / down up / remove.</li>
+      </ul>
+      <p class="hint">Slagpatroon · <span class="version">step 5d</span></p>
+    </div>
+  </header>
 
+  <main>
     <div id="rec-live" class="rec-live no-print" hidden>
       <div class="rec-pos"><span id="rec-where"></span><span id="rec-beat" class="rec-beat"></span></div>
       <div class="rec-meter"><span id="rec-level"></span></div>
@@ -154,23 +174,6 @@
       <p id="marks-note" class="hint">Accent and staccato need a stroke (↓ ↑ x R).</p>
       <div class="dlg-btns"><button type="button" id="mk-done" class="primary">Done</button></div>
     </dialog>
-
-    <div class="toolbar no-print">
-      <label>Zoom
-        <select id="zoom">
-          <option value="1">100%</option>
-          <option value="1.5">150%</option>
-          <option value="2">200%</option>
-          <option value="3">300%</option>
-          <option value="4">400%</option>
-        </select>
-      </label>
-      <span class="tb-right">
-        <button id="undo" type="button" disabled>Undo</button>
-        <button id="make-pdf" type="button">Make PDF / Print</button>
-      </span>
-    </div>
-    <p class="hint no-print sheet-hint">Bottom row, tap: ↓ ↑ x R rest empty. Hold (or right-click): accent &gt;, staccato/choke ·, fermata. Below the grid, tap: direction (PM, let ring, cresc., dim., p–f, rit., a tempo). Top row, tap: chord. Above a cell, tap: arrow down → up → none (first cell of an empty bar: whole bar down up). Hold above a bar: all down / down up / remove.</p>
 
     <section id="sheet-wrap">
       <div id="sheet" class="sheet"></div>
