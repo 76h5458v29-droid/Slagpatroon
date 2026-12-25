@@ -10,7 +10,7 @@
 //    tweede van elk paar op 2/3). Ligt een aanslag ver tussen twee vakjes in, dan is
 //    het vakje onzeker (u).
 // 4. Per vakje van het grid: meerderheid over de herhalingen (Repeats, Repeat of).
-import { cellsPerBar, guideMap, shownGuideAt, playOrder } from './model.js?v=dev';
+import { cellsPerBar, totalBars, guideMap, shownGuideAt, playOrder } from './model.js?v=dev';
 
 export const CLICK_FREQS = [1320, 1760];
 
@@ -208,7 +208,7 @@ export function recognizeTake(take, song) {
   for (const part of song.parts) {
     if (part.repeatOf || !votes[part.id]) continue;
     // null = dit vakje is niet gespeeld (opname eerder gestopt): niets veranderen
-    cells[part.id] = Array.from({ length: part.bars * cpb }, (_, idx) => {
+    cells[part.id] = Array.from({ length: totalBars(part) * cpb }, (_, idx) => {
       const e = votes[part.id][idx];
       if (!e) return null;
       const on = e.hit * 2 >= e.n && e.hit > 0;

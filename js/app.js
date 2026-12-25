@@ -1,5 +1,5 @@
 // Hoofdscript: instellingen, song form, opslag en weergave. UI-teksten in het Engels.
-import { defaultSong, normalizeSong, newId, PART_NAMES, CUSTOM_NAME_MAX, partLabel as labelOf, variantLabel, canMove, repeatSources, NOTE_LETTERS, ACCIDENTALS, CHORD_TYPES, CHORD_EXT_MAX, chordString, parseChord, fillCycle, guideMap, shownGuideAt, withGuides, isStroke, ANN_TYPES, ANN_SPAN, ANN_LABEL, cellsPerBar, playOrder, guideAt, defaultGuide, allDownGuide, hasArrows, isFirstBar } from './model.js?v=dev';
+import { defaultSong, normalizeSong, newId, PART_NAMES, CUSTOM_NAME_MAX, partLabel as labelOf, variantLabel, canMove, repeatSources, NOTE_LETTERS, ACCIDENTALS, CHORD_TYPES, CHORD_EXT_MAX, chordString, parseChord, fillCycle, guideMap, changePart, canHaveEndings, endingLabels, markLimit, shownGuideAt, withGuides, isStroke, ANN_TYPES, ANN_SPAN, ANN_LABEL, cellsPerBar, playOrder, guideAt, defaultGuide, allDownGuide, hasArrows, isFirstBar } from './model.js?v=dev';
 import { runTake, measureLatency, beatsPerBar, audioSupported } from './audio.js?v=dev';
 import { recognizeTake } from './recognize.js?v=dev';
 import { renderSheet } from './render.js?v=dev';
@@ -140,7 +140,9 @@ function drawParts() {
         <button type="button" data-act="up" aria-label="Move up"${canMove(song.parts, i, -1) ? '' : ' disabled'}>↑</button>
         <button type="button" data-act="down" aria-label="Move down"${canMove(song.parts, i, 1) ? '' : ' disabled'}>↓</button>
         <button type="button" data-act="del" aria-label="Delete">✕</button>
-      </div>`;
+      </div>
+      <div class="endings"></div>`;
+    drawEndings(i, row.querySelector('.endings'));
     row.querySelector('[data-k=bars]').value = p.bars;
     row.querySelector('[data-k=times]').value = p.times;
     const srcSel = row.querySelector('[data-k=src]');
@@ -158,9 +160,15 @@ function drawParts() {
     }
     for (const k of ['bars', 'times']) {
       row.querySelector(`[data-k=${k}]`).addEventListener('change', e => {
+        // Repeats 1 of Bars 1: geen volta meer; vraag het als het laatste einde is ingevuld
+        if (endingFilled(i) && Number(e.target.value) < 2 && !confirm('This removes the endings and what is filled in there. Continue?')) {
+          e.target.value = song.parts[i][k];
+          return;
+        }
         setPart(i, { [k]: e.target.value });
         if (k === 'times' && song.parts[i].repeatOf) drawParts();
         else e.target.value = song.parts[i][k];
+        drawEndings(i, row.querySelector('.endings'));
       });
     }
     row.querySelector('[data-act=up]').addEventListener('click', () => movePart(i, -1));
@@ -183,7 +191,40 @@ function srcPicker(i) {
 }
 
 function setPart(i, changes, key = null) {
-  update({ parts: song.parts.map((p, j) => j === i ? { ...p, ...changes } : p) }, key);
+  update(changePart(song, i, changes), key);
+}
+
+// Volta (1e en laatste einde): alleen bij een eigen grid met Repeats en Bars 2 of meer.
+function endingFilled(i) {
+  const p = song.parts[i];
+  if (!p.end2) return false;
+  const from = p.bars * cellsPerBar(song.ts, song.res);
+  return song.cells[p.id].slice(from).some(c => c.d) || song.chords[p.id].slice(from).some(Boolean) ||
+    song.marks[p.id].some(m => m.i >= from);
+}
+function drawEndings(i, box) {
+  const p = song.parts[i];
+  box.hidden = !canHaveEndings(p);
+  if (box.hidden) { box.innerHTML = ''; return; }
+  if (!p.end2) {
+    box.innerHTML = '<button type="button">+ Endings (volta)</button>';
+    box.firstChild.addEventListener('click', () => { setPart(i, { end1: 1, end2: 1 }); drawEndings(i, box); });
+    return;
+  }
+  const lab = endingLabels(p.times);
+  box.innerHTML = `<span>Ending bars</span>
+    <label>${lab.first} <input type="number" inputmode="numeric" min="1" max="${p.bars - 1}" data-e="end1" aria-label="Bars in ending ${lab.first}" value="${p.end1}"></label>
+    <label>${lab.last} <input type="number" inputmode="numeric" min="1" max="16" data-e="end2" aria-label="Bars in ending ${lab.last}" value="${p.end2}"></label>
+    <button type="button" aria-label="Remove endings">✕</button>`;
+  for (const inp of box.querySelectorAll('input')) inp.addEventListener('change', () => {
+    setPart(i, { [inp.dataset.e]: Math.max(1, Number(inp.value) || 1) });
+    inp.value = song.parts[i][inp.dataset.e];
+  });
+  box.querySelector('button').addEventListener('click', () => {
+    if (endingFilled(i) && !confirm(`Ending ${lab.last} has filled-in cells. Remove the endings?`)) return;
+    setPart(i, { end1: 0, end2: 0 });
+    drawEndings(i, box);
+  });
 }
 function movePart(i, dir) {
   // Een 'Repeat of' blijft onder zijn origineel.
@@ -471,7 +512,7 @@ function openAnn(pid, i) {
   drawAnn();
   openDlg(annDlg);
 }
-const annMax = () => song.cells[annAt.pid].length - annAt.i;
+const annMax = () => markLimit(song.parts.find(p => p.id === annAt.pid), cellsPerBar(song.ts, song.res), annAt.i) - annAt.i;
 $('ann-types').addEventListener('click', e => {
   const b = e.target.closest('[data-ann]');
   if (!b) return;
@@ -642,7 +683,10 @@ async function record(mode) {
         const o = order[pos.bar];
         const part = song.parts[o.partIndex];
         const pass = part.times > 1 ? ` (${o.pass + 1}/${part.times})` : '';
-        $('rec-where').textContent = `${partLabel(part)}${pass} · bar ${o.barInPart + 1}/${part.bars}`;
+        const own = song.parts.find(p => p.id === o.ownerId);
+        const where = o.barInPart < own.bars ? `bar ${o.barInPart + 1}/${own.bars}`
+          : `last ending, bar ${o.barInPart - own.bars + 1}/${own.end2}`;
+        $('rec-where').textContent = `${partLabel(part)}${pass} · ${where}`;
         highlight(o.ownerId, o.barInPart);
       },
     });

@@ -212,11 +212,19 @@ Het blad is A4 staand: 197 mm bruikbare breedte en marges van 10 / 6,5 / 7 / 6,5
 - `layoutBlocks` zet `end: true` op het laatste blok. `renderGrid`: laatste regel van een part zonder herhaling → `doubleBar`, bij `end` → `endBar`; bij herhaling alleen :‖. `renderName`: bij `end` een kleine eindstreep achter de naam (breedte geschat in Verdana).
 - De lege template is niet gewijzigd. De voorbeeld-pdf's en -png's in de instructiemap hebben de strepen nog niet; opnieuw maken zoals in §6 (Verdana nodig).
 
+## 2k. Volta (step 5g, op verzoek van de gebruiker)
+
+- **Data:** `part.end1` (laatste maten binnen Bars) en `part.end2` (extra maten na :‖), 0 = geen. Alleen geldig bij een origineel met Bars ≥ 2 en Repeats ≥ 2 (`canHaveEndings`; `normalizeSong` zet ze anders op 0). Opslag: Bars maten, dan end2 maten; lengte altijd via `totalBars(p)`.
+- **Bars wijzigen:** `changePart` schuift beide eindes met inhoud mee.
+- **Opmaak:** `layoutBlocks` geeft per regel `repEnd` (hier :‖), `lastRow` (slotstreep) en `col` (beginkolom in maten). Haken in `renderGrid`; geen extra regelhoogte.
+- **Spelen:** `playOrder`: het laatste einde alleen de laatste keer. Losse herhalingen direct na elkaar tellen samen (behalve verses). Herkenning telt per maat, dus elk einde krijgt eigen stemmen.
+- **Bediening:** menu Form, regel onder het part (`drawEndings`).
+
 ## 3. Bestanden (aangemaakt in stap 1; in stap 2 gewijzigd: `render.js`, `model.js`, `app.css`, `index.html`, INSTRUCTIES.md, README, PLAN)
 
 | Bestand | Inhoud |
 | --- | --- |
-| `index.html` | App: Settings, Song form, pop-up Add part, zoom, blad (`#sheet`). Versielabel in het menu Help (nu `step 5f`). |
+| `index.html` | App: Settings, Song form, pop-up Add part, zoom, blad (`#sheet`). Versielabel in het menu Help (nu `step 5g`). |
 | `template.html` | Printbare lege template of voorbeeld (zie §2). |
 | `css/app.css` | Opmaak app, smalle schermen, print-CSS (`@page`), template-pagina (`body.tpl`). |
 | `js/app.js` | UI-logica: Settings, Song form, Add part, opslag, zoom, tekenen van het blad. |
@@ -327,9 +335,8 @@ Zie §2c.
 Eén per keer bouwen en laten testen. Voorgestelde volgorde:
 
 1. **Maatherhaling (%)**: een maat die de vorige maat herhaalt. Raakt vakjes, `playOrder` en de herkenning (telt mee bij de maat die herhaald wordt).
-2. **1e en 2e einde (volta)**: per part met Repeats 2 of meer; haak boven de maten. Raakt het datamodel, `playOrder` en de hoogte van een regel.
-3. **Opmaat**: onvolledige maat vóór maat 1. Raakt de telling, het voortellen en de herkenning.
-4. **D.S., D.C., Coda en Fine**: sprongen in het nummer. Raakt vooral `playOrder` en het lopende part tijdens opnemen. Bij Fine een eindstreep.
+2. **Opmaat**: onvolledige maat vóór maat 1. Raakt de telling, het voortellen en de herkenning.
+3. **D.S., D.C., Coda en Fine**: sprongen in het nummer. Raakt vooral `playOrder` en het lopende part tijdens opnemen. Bij Fine een eindstreep.
 
 ### Stap 8 – Afronding
 
