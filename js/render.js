@@ -317,19 +317,17 @@ function renderGrid(song, blk) {
     if (!repAfter(b)) return;
     const x = xOf((k + 1) * cpb - 1) + w;
     fg += endBar(x, yC, yB) + dots(x - REP_DOT);
-    if (ends.length || b !== lastBar) return;             // volta: het aantal staat in de haak
-    // aantal boven het teken, vet en zonder spatie; past het niet, dan kleiner (tot 6 pt)
-    const t = part.xText || `${part.times}x`;
-    const wOf = size => verdanaWidth(t, size) * BOLD_W;
-    const room = PAGE_W - x;
-    const fs = wOf(NAME_FS) > room ? Math.max(6 * PT, NAME_FS * room / wOf(NAME_FS)) : NAME_FS;
-    fg += text(Math.min(x + 0.1 + wOf(fs), PAGE_W), yC - 0.97, t, fs, { anchor: 'end', bold: true });
+    if (ends.length || b !== lastBar) return;             // volta: de haken zeggen al hoe vaak
+    // aantal midden boven het teken, zelfde opmaak als de cijfers van een volta
+    const t = part.xText || `${part.times}x`, fs = 7 * PT, wT = verdanaWidth(t, fs);
+    const left = Math.min(Math.max(x + END.thick / 2 - wT / 2, x - 1.3), PAGE_W - wT);
+    fg += text(left, yC - 0.9, t, fs);
   });
 
   // volta: haak boven de maten; dicht bij :‖, het laatste einde blijft open
   if (part.endings) {
     const yb = yC - (blk.arrows || blk.firstGrid ? 2.9 : 0.4), yt = yb - 2.8;
-    ends.forEach(({ from, to, label: t, rep: closed }, n) => {
+    ends.forEach(({ from, to, label: t, rep: closed }) => {
       const bs = blk.bars.filter(b => b >= from && b < to);
       if (!bs.length) return;
       const k0 = bs[0] - blk.bars[0], k1 = bs[bs.length - 1] - blk.bars[0];
@@ -338,8 +336,6 @@ function renderGrid(song, blk) {
       fg += line(xa, yt, xb, yt, 0.2);
       if (bs[0] === from) fg += line(xa, yt, xa, yb, 0.2) + text(xa + 0.8, yt + 2.3, t, 7 * PT);
       if (end) fg += line(xb, yt, xb, yb, 0.2);
-      // aantal keren rechts in de haak van het 1e einde
-      if (end && n === 0) fg += text(xb - 0.7, yt + 2.3, `${part.times}x`, 7 * PT, { anchor: 'end', bold: true });
     });
   }
 

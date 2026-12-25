@@ -75,19 +75,19 @@ Er staat géén puntjesregel meer boven een grid.
   - Een verse zonder grid verwijst altijd naar het herhaalde grid, met het eerste nummer van dat grid: "Verse 4 (= Verse 1)", ook als dat grid "Verse 1 + 2" heet. Wordt de herhaling zelf vaker gespeeld: "Verse 4 + 5 (= Verse 1)".
   - **Alle andere delen** (Intro, Pre-chorus, Chorus, Post-chorus, Bridge, Interlude, Solo, Instrumental, Outro en eigen namen): zolang er één variant (grid) is, geen nummer; een herhaling heet dan gewoon "Chorus". Komt er een afwijkende variant (nieuw grid), dan pas nummeren: de eerste variant wordt "Chorus 1", de nieuwe "Chorus 2", enzovoort. Een herhaling krijgt het nummer van de variant die herhaald wordt. Achter de naam blijft het aantal staan, bijv. "Chorus 1 **2x**", "Solo **2x**".
   - **Welk grid wordt herhaald:** heeft het deel maar één eerder grid, dan verwijst de herhaling daarnaar. Zijn er meerdere eerdere grids met die naam, dan kies je bij het toevoegen verplicht welke (in de app een knop per grid); nooit automatisch de vorige.
-- **Herhalingsaantal:** altijd zonder spatie en vet: **2x** (niet "2 x"). Bij het herhalingsteken altijd; achter de naam bij alle delen behalve verses ("Chorus 1 **2x**").
+- **Herhalingsaantal:** altijd zonder spatie: 2x (niet "2 x"). Boven het herhalingsteken niet vet, en niet bij een volta; achter de naam vet, bij alle delen behalve verses ("Chorus 1 **2x**").
 - **Voorbeeld 2** (`Slagpatroon-4-4-8e-voorbeeld-2`): Intro, Verse 1 (grid), Chorus 1 (grid), Verse 2 + 3 (= Verse 1), Pre-chorus 1 (grid), Chorus 1 **2x**, Pre-chorus 1, Verse 4 (grid), Pre-chorus 2 (grid), Chorus 2 (grid), Verse 5 (grid), Verse 6 (= Verse 4).
 - **Maatsoort** (bijv. 4/4, groot en vet): alleen bij het eerste grid, links naast tellenrij en lege rij.
 - **Herhalingstekens**, alleen bij een deel dat herhaald wordt:
   - ‖: links van de eerste regel, :‖ rechts van de laatste maat;
   - even hoog als het hele grid en met dezelfde dunne en dikke streep als de eindstreep; de twee puntjes staan in het vakje van de tellenrij naast de streep;
-  - het aantal (bijv. **2x**, 8 pt, vet) boven het rechter herhalingsteken, zo nodig iets kleiner.
+  - het aantal (bijv. 2x, 7 pt, niet vet, zelfde opmaak als de cijfers van een volta) midden boven het rechter herhalingsteken; niet bij een volta.
 - Grids die niet herhaald worden: geen herhalingstekens en geen `x`.
 - **Volta (twee of meer eindes)**, alleen bij een deel dat herhaald wordt:
   - haak met de keren erin ("1.", "1. 2.", "1.–3.", "1. 3.") boven de maten van elk einde;
   - het 1e einde staat vóór :‖; elk volgend einde sluit er direct op aan. Een nieuwe regel begint pas als de vorige vol is;
   - volgt er na een einde nog een keer, dan eindigt het met :‖ en is de haak dicht; anders blijft de haak rechts open en krijgt het de slotstreep van het deel;
-  - het aantal ("3x") staat alleen in de haak van het 1e einde, rechts;
+  - er staat geen aantal ("3x") bij: de haken zeggen al hoe vaak;
   - staan er pijltjes boven de regel, dan staat de haak boven de pijltjes.
 - **Slotstrepen** rechts van de laatste maat van een deel (niet op de lege template):
   - eind van een deel zonder herhaling: dubbele dunne streep;
@@ -168,13 +168,13 @@ Zie `Slagpatroon-4-4-8e-voorbeeld`.
 - Een deel dat al eerder voorkwam en hetzelfde is (bijv. de tweede Verse of Chorus) krijgt geen grid. Alleen de naam staat op een lijntje, met dezelfde tussenruimte als de grids, zodat het geheel even rustig oogt.
 - Zo'n naamregel ziet eruit als de bovenkant van een grid: naam op het lijntje, daaronder één rij ruimte.
 - Wordt zo'n herhaald deel meer keer achter elkaar gespeeld, dan staat er één naamregel met het aantal (8 pt, vet) achter de naam, bijv. "Chorus **2x**". Ook losse herhalingen van hetzelfde deel direct na elkaar worden samengevoegd tot één regel met het totaal. Uitzondering: verses worden niet samengevoegd, want elk verse heeft een eigen nummer.
-- Herhalingstekens en het aantal alleen bij een deel dat herhaald wordt (in het voorbeeld alleen Verse 1 + 2, **2x**).
+- Herhalingstekens en het aantal alleen bij een deel dat herhaald wordt (in het voorbeeld alleen Verse 1 + 2, 2x).
 - Geen lege grids aan het eind.
 
 Volgorde in het voorbeeld:
 
 1. **Intro:** grid van 2 maten, met maatsoort, pijltjes en noten boven maat 1.
-2. **Verse 1 + 2:** grid van 4 maten met ‖: :‖ en **2x**.
+2. **Verse 1 + 2:** grid van 4 maten met ‖: :‖ en 2x.
 3. **Chorus:** grid van 4 maten.
 4. **Verse 3 (= Verse 1):** alleen de naam met verwijzing.
 5. **Chorus:** alleen de naam (één variant, dus geen nummer).

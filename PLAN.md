@@ -216,7 +216,7 @@ Het blad is A4 staand: 197 mm bruikbare breedte en marges van 10 / 6,5 / 7 / 6,5
 
 - **Data:** `part.endings` = null of `[{ bars, on: [keren] }, …]`, 2 tot en met Repeats eindes. Einde 1 = laatste maten binnen Bars; de andere zijn extra maten erachter. Lengte altijd via `totalBars(p)`, maten per einde via `endingRanges(p)`. `cleanEndings` controleert (elke keer precies één keer, laatste keer bij het laatste einde) en valt anders terug op `defaultPasses`. Het oude formaat `end1`/`end2` (5g) wordt omgezet.
 - **Wijzigen:** `changePart` schuift de inhoud mee bij een andere lengte van Bars of een einde, en bij verwijderen van een einde (`old`).
-- **Opmaak (step 5i):** alle maten lopen door, ook de eindes; nieuwe regel pas als de vorige vol is. `repAfter(maat)` in `renderGrid` bepaalt waar :‖ staat; midden in een regel schuiven de maten erna 1,3 mm op. Haken zonder extra regelhoogte, met het aantal ("3x") in de haak van het 1e einde.
+- **Opmaak (step 5i):** alle maten lopen door, ook de eindes; nieuwe regel pas als de vorige vol is. `repAfter(maat)` in `renderGrid` bepaalt waar :‖ staat; midden in een regel schuiven de maten erna 1,3 mm op. Haken zonder extra regelhoogte. Aantal ("3x") alleen zonder volta, midden boven :‖, 7 pt niet vet (step 5j).
 - **Herhalingstekens (step 5i):** gridhoogte, dezelfde streepmaten als `endBar`, puntjes in het vakje van de tellenrij (vervangt de maten in §2).
 - **Spelen:** `playOrder` kiest per keer het einde. Losse herhalingen direct na elkaar tellen samen (behalve verses); hun laatste keer krijgt het laatste einde.
 - **Bediening:** menu Form, regels onder het part (`drawEndings`).
@@ -225,7 +225,7 @@ Het blad is A4 staand: 197 mm bruikbare breedte en marges van 10 / 6,5 / 7 / 6,5
 
 | Bestand | Inhoud |
 | --- | --- |
-| `index.html` | App: Settings, Song form, pop-up Add part, zoom, blad (`#sheet`). Versielabel in het menu Help (nu `step 5i`). |
+| `index.html` | App: Settings, Song form, pop-up Add part, zoom, blad (`#sheet`). Versielabel in het menu Help (nu `step 5j`). |
 | `template.html` | Printbare lege template of voorbeeld (zie §2). |
 | `css/app.css` | Opmaak app, smalle schermen, print-CSS (`@page`), template-pagina (`body.tpl`). |
 | `js/app.js` | UI-logica: Settings, Song form, Add part, opslag, zoom, tekenen van het blad. |
