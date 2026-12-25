@@ -2,7 +2,7 @@
 // Eenheden in mm; elk blok (kop, grid-regel, naamregel) is een eigen SVG met
 // dezelfde breedte, zodat scherm en afdruk (A4 staand) gelijk zijn.
 import {
-  cellsPerBar, countLabels, isBeatLabel, beamGroupSize, layoutBlocks, paginate, parseChord, barsPerRow, guideAt, defaultGuide, hasArrows,
+  cellsPerBar, countLabels, isBeatLabel, beamGroupSize, layoutBlocks, paginate, parseChord, barsPerRow, shownGuideAt, defaultGuide, hasArrows,
 } from './model.js?v=dev';
 import { TS_DIGITS } from './glyphs.js?v=dev';
 import { verdanaWidth } from './verdana.js?v=dev';
@@ -206,7 +206,7 @@ function renderGrid(song, blk) {
   const x0 = L, xE = L + N * w;
   const extra = topExtra(blk);
   // pijltjes per maat van deze regel (null = geen pijltjes boven die maat)
-  const gpat = k => (song.parts ? guideAt(song, part.id, k) : (blk.firstGrid && k === 0 ? defaultGuide(cpb) : null));
+  const gpat = k => (song.parts ? shownGuideAt(song, part.id, k) : (blk.firstGrid && k === 0 ? defaultGuide(cpb) : null));
   const yC = GAP + extra, yT = yC + S, yF = yT + S, yB = yF + S;
   const rep = part.times > 1 || Boolean(part.xText);
   const xOf = i => x0 + i * w;

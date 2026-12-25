@@ -133,6 +133,7 @@ Er staat géén puntjesregel meer boven een grid.
   - 6/8: 8e per 3, 16e per 6.
 - Getekende noten staan alleen boven de allereerste maat; nergens anders.
 - Variatie: boven elk vakje kan een los pijltje (neer of op) gezet worden, of boven een maat een heel patroon (neer-op of alles neer). Een pijltje geldt voor die plek in de maat tot er in een latere maat op dezelfde plek een ander pijltje staat. Zonder variatie geldt overal neer-op.
+- Wijken ingevulde slagen (↓/↑) in een maat af van het geldende patroon, dan staat de hele maat zoals ingevuld erboven; de maat erna krijgt weer het geldende patroon. Boven maat 1 verandert alleen het afwijkende pijltje.
 - Ruimte boven een grid-regel: met de noten (eerste maat) 0,73 cm extra; met alleen pijltjes 0,22 cm extra; zonder pijltjes niets extra.
 - In de app, tik boven een vakje:
   - eerste vakje van een maat zonder pijltjes: de hele maat neer-op;

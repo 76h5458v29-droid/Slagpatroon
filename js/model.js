@@ -69,6 +69,58 @@ export function guideMap(song) {
   return out;
 }
 
+// Richting van een ingevulde slag als pijltje, of null (leeg, x, R, rust).
+const strokeArrow = c => (c && c.d === 'down' ? 'D' : c && c.d === 'up' ? 'U' : null);
+// Pijltjes die boven elke maat staan: { [partId]: [string | null per maat] }.
+// Eigen pijltjes (song.guides), plus automatisch: wijkt een ingevulde ↓/↑ af van de
+// geldende richting, dan staat de hele maat erboven zoals ingevuld, en de maat erna krijgt
+// weer het geldende patroon. Boven maat 1 verandert alleen het afwijkende pijltje.
+// Wordt berekend, niet bewaard. Een maat met alleen puntjes in guides blijft zonder pijltjes.
+const shownCache = new WeakMap();   // song-objecten worden nooit gewijzigd, alleen vervangen
+export function shownGuides(song) {
+  if (shownCache.has(song)) return shownCache.get(song);
+  const cpb = cellsPerBar(song.ts, Number(song.res));
+  const base = guideMap(song), out = {};
+  let prevDev = false;
+  for (const p of song.parts) {
+    if (p.repeatOf) continue;
+    const cells = (song.cells || {})[p.id] || [];
+    out[p.id] = base[p.id].map((dirs, b) => {
+      const own = guideAt(song, p.id, b);
+      if (own && !hasArrows(own)) { prevDev = false; return null; }
+      const played = dirs.split('').map((d, j) => strokeArrow(cells[b * cpb + j]) || d);
+      const dev = played.some((d, j) => d !== dirs[j]);
+      const full = !isFirstBar(song, p.id, b) && (dev || prevDev);
+      prevDev = dev;
+      if (full) return played.join('');
+      return own ? played.map((d, j) => (d !== dirs[j] ? d : own[j])).join('') : null;
+    });
+  }
+  shownCache.set(song, out);
+  return out;
+}
+export const shownGuideAt = (song, partId, bar) => (shownGuides(song)[partId] || [])[bar] || null;
+
+// Nieuwe pijltjes invoeren; ingevulde slagen draaien mee. Een ↓/↑ die de oude richting
+// volgde, volgt de nieuwe, in alle maten waar die geldt; een afwijkende slag blijft staan.
+// force = { pid, bar, pat }: in die maat krijgen slagen onder een D/U altijd die richting.
+export function withGuides(song, guides, force = null) {
+  const cpb = cellsPerBar(song.ts, Number(song.res));
+  const before = guideMap(song), after = guideMap({ ...song, guides });
+  const cells = {};
+  for (const [pid, arr] of Object.entries(song.cells)) {
+    cells[pid] = arr.map((c, i) => {
+      const cur = strokeArrow(c);
+      if (!cur || !before[pid]) return c;
+      const b = Math.floor(i / cpb), j = i % cpb;
+      let to = cur === before[pid][b][j] ? after[pid][b][j] : cur;
+      if (force && force.pid === pid && force.bar === b && /[DU]/.test(force.pat[j])) to = force.pat[j];
+      return to === cur ? c : { ...c, d: to === 'U' ? 'up' : 'down' };
+    });
+  }
+  return { guides, cells };
+}
+
 // Aantal vakjes per balk in de ritmenotatie.
 export function beamGroupSize(ts, res) {
   if (ts === '4/4') return 4;            // 8e: per 2 tellen, 16e: per tel
@@ -99,6 +151,8 @@ export function newId() {
 //    basnoot) | 'rest' (rustteken, bewust stil)
 // a: accent (>), s: staccato/choke (·), f: fermate, u: onzeker
 export const FILL_CYCLE = [null, 'down', 'up', 'mute', 'root', 'rest'];
+// Tikvolgorde: de slag van het pijltje erboven komt eerst.
+export const fillCycle = arrow => (arrow === 'U' ? [null, 'up', 'down', ...FILL_CYCLE.slice(3)] : FILL_CYCLE);
 export const isStroke = d => d === 'down' || d === 'up' || d === 'mute' || d === 'root';
 export function emptyCell() { return { d: null, a: false, s: false, f: false, u: false }; }
 
@@ -319,7 +373,7 @@ export function layoutBlocks(song) {
         type: 'grid', part, label, partIndex, bars,
         firstRow: b === 0, lastRow: b + per >= part.bars, firstGrid,
         // ruimte boven de regel voor pijltjes (de noten staan alleen bij firstGrid)
-        arrows: bars.some(k => hasArrows(guideAt(song, part.id, k))),
+        arrows: bars.some(k => hasArrows(shownGuideAt(song, part.id, k))),
       });
       firstGrid = false;
     }

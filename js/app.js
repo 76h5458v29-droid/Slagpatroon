@@ -1,5 +1,5 @@
 // Hoofdscript: instellingen, song form, opslag en weergave. UI-teksten in het Engels.
-import { defaultSong, normalizeSong, newId, PART_NAMES, CUSTOM_NAME_MAX, partLabel as labelOf, variantLabel, canMove, repeatSources, NOTE_LETTERS, ACCIDENTALS, CHORD_TYPES, CHORD_EXT_MAX, chordString, parseChord, FILL_CYCLE, isStroke, ANN_TYPES, ANN_SPAN, ANN_LABEL, cellsPerBar, playOrder, guideAt, defaultGuide, allDownGuide, hasArrows, isFirstBar } from './model.js?v=dev';
+import { defaultSong, normalizeSong, newId, PART_NAMES, CUSTOM_NAME_MAX, partLabel as labelOf, variantLabel, canMove, repeatSources, NOTE_LETTERS, ACCIDENTALS, CHORD_TYPES, CHORD_EXT_MAX, chordString, parseChord, fillCycle, guideMap, shownGuideAt, withGuides, isStroke, ANN_TYPES, ANN_SPAN, ANN_LABEL, cellsPerBar, playOrder, guideAt, defaultGuide, allDownGuide, hasArrows, isFirstBar } from './model.js?v=dev';
 import { runTake, measureLatency, beatsPerBar, audioSupported } from './audio.js?v=dev';
 import { recognizeTake } from './recognize.js?v=dev';
 import { renderSheet } from './render.js?v=dev';
@@ -246,7 +246,7 @@ function drawSheet() {
 }
 
 // ---------- vakjes en akkoorden aantikken ----------
-// Onderste rij, kort tikken: ↓ → ↑ → x → R → rustteken → leeg. Lang indrukken (500 ms,
+// Onderste rij, kort tikken: eerst de slag van het pijltje erboven, dan de andere → x → R → rustteken → leeg. Lang indrukken (500 ms,
 // of rechtsklik): paneel met accent, staccato/choke en fermate. Regel onder het grid:
 // tik = aanwijzing kiezen. Akkoordrij: tik = akkoordpaneel. Scrollen telt niet als tik.
 const LONG_MS = 500, MOVE_PX = 10;
@@ -257,12 +257,31 @@ function setCell(pid, i, fn) {
   if (!arr || !arr[i]) return;
   update({ cells: { ...song.cells, [pid]: arr.map((c, j) => (j === i ? fn(c) : c)) } });
 }
+// Een regel wordt hoger of lager als er pijltjes bij komen of verdwijnen: scroll mee,
+// zodat het aangetikte vakje onder de vinger blijft.
+function keepInPlace(pid, i, fn) {
+  const top = () => {
+    const el = $('sheet').querySelector(`.hit-fill[data-part="${pid}"][data-i="${i}"]`);
+    return el ? el.getBoundingClientRect().top : 0;
+  };
+  const t0 = top();
+  fn();
+  const dy = top() - t0;
+  if (Math.abs(dy) > 0.5) window.scrollBy({ top: dy, behavior: 'instant' });
+}
+// geldende richting (D/U) boven een vakje, los van wat er is ingevuld
+function dirAt(pid, i) {
+  const cpb = cellsPerBar(song.ts, song.res);
+  return guideMap(song)[pid][Math.floor(i / cpb)][i % cpb];
+}
 function cycleCell(pid, i) {
-  setCell(pid, i, c => {
-    const d = FILL_CYCLE[(FILL_CYCLE.indexOf(c.d) + 1) % FILL_CYCLE.length];
+  if (!cellOf(pid, i)) return;
+  const cycle = fillCycle(dirAt(pid, i));
+  keepInPlace(pid, i, () => setCell(pid, i, c => {
+    const d = cycle[(cycle.indexOf(c.d) + 1) % cycle.length];
     // accent en staccato horen bij een slag; bij rust of leeg vervallen ze
     return { ...c, d, a: isStroke(d) && c.a, s: isStroke(d) && c.s, f: Boolean(d) && c.f, u: false };
-  });
+  }));
 }
 const cellOf = (pid, i) => (song.cells[pid] || [])[i];
 
@@ -337,23 +356,47 @@ function openDlg(dlg) {
 // Boven de eerste maat standaard neer-op. Tik boven een vakje: neer → op → leeg. Tik
 // boven het eerste vakje van een maat zonder pijltjes: de hele maat neer-op. Lang
 // indrukken (of rechtsklik): paneel voor de hele maat.
-function setGuide(pid, bar, pat) {
+// Ingevulde slagen draaien mee (withGuides).
+function guidesWith(pid, bar, pat) {
   const g = { ...((song.guides || {})[pid] || {}) };
-  // boven de eerste maat 'geen pijltjes' bewaren als puntjes (anders komt neer-op terug)
-  if (!hasArrows(pat)) pat = isFirstBar(song, pid, bar) ? '.'.repeat(cellsPerBar(song.ts, song.res)) : null;
   if (pat) g[bar] = pat; else delete g[bar];
   const guides = { ...(song.guides || {}) };
   if (Object.keys(g).length) guides[pid] = g; else delete guides[pid];
-  update({ guides });
+  return guides;
+}
+const noArrows = () => '.'.repeat(cellsPerBar(song.ts, song.res));
+function setGuide(pid, bar, pat, force = pat) {
+  const removeAll = !pat;
+  // boven de eerste maat 'geen pijltjes' bewaren als puntjes (anders komt neer-op terug)
+  if (!hasArrows(pat)) pat = isFirstBar(song, pid, bar) ? noArrows() : null;
+  const f = hasArrows(force) ? { pid, bar, pat: force } : null;
+  let ch = withGuides(song, guidesWith(pid, bar, pat), f);
+  // Remove all arrows bij een maat met automatische pijltjes: ook dan puntjes bewaren
+  if (removeAll && shownGuideAt({ ...song, ...ch }, pid, bar)) ch = withGuides(song, guidesWith(pid, bar, noArrows()), f);
+  keepInPlace(pid, bar * cellsPerBar(song.ts, song.res), () => update(ch));
 }
 const NEXT_ARROW = { '.': 'D', D: 'U', U: '.' };
 function tapArrow(pid, i) {
   const cpb = cellsPerBar(song.ts, song.res);
   const bar = Math.floor(i / cpb), j = i % cpb;
-  const pat = guideAt(song, pid, bar);
-  if (!hasArrows(pat) && j === 0) { setGuide(pid, bar, defaultGuide(cpb)); return; }
-  const cur = pat || '.'.repeat(cpb);
-  setGuide(pid, bar, cur.slice(0, j) + NEXT_ARROW[cur[j]] + cur.slice(j + 1));
+  const shown = shownGuideAt(song, pid, bar);
+  if (!shown && j === 0) { setGuide(pid, bar, defaultGuide(cpb)); return; }
+  const own = guideAt(song, pid, bar) || noArrows();
+  const at = ch => own.slice(0, j) + ch + own.slice(j + 1);
+  const only = ch => noArrows().slice(0, j) + ch + noArrows().slice(j + 1);
+  const s = shown ? shown[j] : '.';
+  const whole = !isFirstBar(song, pid, bar) && shown && shown !== own && !shown.includes('.');
+  if (s !== '.' && (whole || s !== own[j])) {
+    // automatisch pijltje: omdraaien; een eigen pijltje is alleen nodig als het geldende
+    // patroon die richting niet al geeft
+    const to = s === 'D' ? 'U' : 'D';
+    if (to === dirAt(pid, i)) { setGuide(pid, bar, own, only(to)); return; }
+    const carried = guideMap({ ...song, guides: guidesWith(pid, bar, at('.')) })[pid][bar][j];
+    setGuide(pid, bar, at(whole && carried === to ? '.' : to), only(to));
+    return;
+  }
+  const next = NEXT_ARROW[s];
+  setGuide(pid, bar, at(next), only(next));
 }
 const guideDlg = $('guide-dialog');
 armOnPress(guideDlg);

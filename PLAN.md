@@ -198,11 +198,20 @@ Het blad is A4 staand: 197 mm bruikbare breedte en marges van 10 / 6,5 / 7 / 6,5
 - **Menu's:** hooguit één open; bij het openen van de app alles dicht. Sluiten met de knop, Escape of een tik ernaast. Een tik in de pop-up Add part sluit het menu niet. Een menu scrolt zelf als het te hoog is.
 - **Opnemen:** het menu sluit bij Start en Calibrate en gaat na afloop weer open met het resultaat.
 
+## 2i. Slagen en pijltjes volgen elkaar (step 5e, op verzoek van de gebruiker)
+
+- **Tikvolgorde:** `fillCycle(richting)`: eerst de slag van het geldende pijltje, dan de andere, x, R, rust, leeg.
+- **Automatische pijltjes:** `shownGuides(song)` berekent wat boven elke maat staat; niets extra opgeslagen. Afwijkende ↓/↑ → hele maat zoals ingevuld; de maat erna weer het geldende patroon; boven maat 1 alleen het afwijkende pijltje. Ze gelden alleen voor die maat (`guideMap` kijkt alleen naar `song.guides`).
+- **Zelf een pijltje wijzigen:** `withGuides` draait slagen mee die de oude richting volgden, in alle maten waar het pijltje geldt; afwijkende slagen in andere maten blijven staan.
+- **Remove all arrows** bij een maat met automatische pijltjes bewaart puntjes: die maat blijft leeg.
+- **Scroll:** `keepInPlace` houdt het aangetikte vakje op zijn plek als een regel hoger of lager wordt.
+- **Herkenning:** de richting komt uit de pijltjes die boven de maat staan, ook de automatische.
+
 ## 3. Bestanden (aangemaakt in stap 1; in stap 2 gewijzigd: `render.js`, `model.js`, `app.css`, `index.html`, INSTRUCTIES.md, README, PLAN)
 
 | Bestand | Inhoud |
 | --- | --- |
-| `index.html` | App: Settings, Song form, pop-up Add part, zoom, blad (`#sheet`). Versielabel in het menu Help (nu `step 5d`). |
+| `index.html` | App: Settings, Song form, pop-up Add part, zoom, blad (`#sheet`). Versielabel in het menu Help (nu `step 5e`). |
 | `template.html` | Printbare lege template of voorbeeld (zie §2). |
 | `css/app.css` | Opmaak app, smalle schermen, print-CSS (`@page`), template-pagina (`body.tpl`). |
 | `js/app.js` | UI-logica: Settings, Song form, Add part, opslag, zoom, tekenen van het blad. |

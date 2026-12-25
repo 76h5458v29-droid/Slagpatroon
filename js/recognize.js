@@ -10,7 +10,7 @@
 //    tweede van elk paar op 2/3). Ligt een aanslag ver tussen twee vakjes in, dan is
 //    het vakje onzeker (u).
 // 4. Per vakje van het grid: meerderheid over de herhalingen (Repeats, Repeat of).
-import { cellsPerBar, guideMap, playOrder } from './model.js?v=dev';
+import { cellsPerBar, guideMap, shownGuideAt, playOrder } from './model.js?v=dev';
 
 export const CLICK_FREQS = [1320, 1760];
 
@@ -215,7 +215,9 @@ export function recognizeTake(take, song) {
       const u = Boolean(on && e.u * 2 >= e.hit);
       if (on) strokes++;
       if (u) uncertain++;
-      const dir = guides[part.id][Math.floor(idx / cpb)][idx % cpb] === 'U' ? 'up' : 'down';
+      const bar = Math.floor(idx / cpb), above = shownGuideAt(song, part.id, bar);
+      const a = above && above[idx % cpb] !== '.' ? above[idx % cpb] : guides[part.id][bar][idx % cpb];
+      const dir = a === 'U' ? 'up' : 'down';
       return { d: on ? dir : null, a: false, s: false, f: false, u };
     });
   }
