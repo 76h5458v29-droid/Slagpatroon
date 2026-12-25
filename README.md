@@ -22,7 +22,7 @@ Zie `PLAN.md` voor details, keuzes en de resterende stappen.
 De app en het blad zijn in het Engels.
 
 1. Open de app: https://76h5458v29-droid.github.io/Slagpatroon/
-2. Vul bij **Settings** Title, Artist, Time signature, Resolution, Tempo (BPM), Feel en Capo in.
+2. Tik bovenin op **Settings** (uitklapmenu) en vul Title, Artist, Time signature, Resolution, Tempo (BPM), Feel en Capo in.
 3. Zet bij **Song form** de parts in de volgorde van het nummer. Een nieuw nummer begint leeg; met **Add part** voeg je ze één voor één toe:
    - **Part**: kies Intro, Verse, Pre-chorus, Chorus, Post-chorus, Bridge, Interlude, Solo, Instrumental, Outro of *Custom…* om zelf een naam te typen.
    - **Bars**: lengte van het part. Per regel staan 4 maten (bij 16e 2, want de vakjes zijn even groot als bij 8e); langer loopt door op de volgende regel.

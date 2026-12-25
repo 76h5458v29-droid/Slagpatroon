@@ -149,7 +149,7 @@ Het blad is A4 staand: 197 mm bruikbare breedte en marges van 10 / 6,5 / 7 / 6,5
 
 ## 2d. Wat in stap 4 is gedaan (metronoom en opnemen)
 
-- **Paneel Record** (onder Settings): knoppen **● Start** en **Calibrate**, advies (bekabelde koptelefoon; Bluetooth 150–250 ms vertraging; audio blijft in het geheugen), de gemeten vertraging en het resultaat van de laatste opname.
+- **Paneel Record** (bovenaan de pagina): knoppen **● Start** en **Calibrate**, advies (bekabelde koptelefoon; Bluetooth 150–250 ms vertraging; audio blijft in het geheugen), de gemeten vertraging en het resultaat van de laatste opname.
 - **`js/audio.js`:** `runTake({ bpm, ts, bars, countIn, onTick, signal })`. Eén `AudioContext` (`latencyHint: 'interactive'`) voor klik én opname. Microfoon via `getUserMedia` met `echoCancellation`, `noiseSuppression` en `autoGainControl` uit. Opname via AudioWorklet `js/recorder-worklet.js` (blokken van 2048 samples met `currentFrame`, dus dezelfde klok als de klik). De worklet hangt via een gain van 0 aan de uitgang, anders draait hij niet overal.
   - Klik: sinus 1320 Hz, eerste tel 1760 Hz, 40 ms; vooruit gepland (lookahead 200 ms, timer 25 ms).
   - Tellen per maat (`beatsPerBar`): 4/4 → 4, 3/4 → 3, 6/8 → 2 (gepunteerde kwart; BPM is dan in gepunteerde kwarten).
@@ -191,11 +191,17 @@ Het blad is A4 staand: 197 mm bruikbare breedte en marges van 10 / 6,5 / 7 / 6,5
 - **Opmaak:** `layoutBlocks` zet `arrows` op een regel met pijltjes. Extra ruimte (`topExtra`): eerste grid `TOP_EXTRA` 7,3 mm, regel met pijltjes `ARROW_EXTRA` 2,2 mm, anders 0. Deelnaam krimpt tot L bij noten of pijltjes boven de eerste maat van de regel.
 - **Bediening:** één klikvlak per vakje (`hit-arrow`, hele ruimte boven de akkoordrij). Tik: eerste vakje van een lege maat → hele maat neer-op; anders `.` → D → U → `.` (`tapArrow`). Lang indrukken of rechtsklik: `#guide-dialog` voor de hele maat. Vervangt `hit-guide-add` en `hit-guide`.
 
+## 2h. Settings als uitklapmenu (step 5c, op verzoek van de gebruiker)
+
+- **Knop Settings** midden in de topbalk; de topbalk blijft in beeld bij scrollen. Het menu eronder bevat alle velden, elk met een eigen icoon (inline SVG), en Song form met Add part.
+- **Sluiten:** knop, Escape of een tik naast het menu. Een tik in de pop-up Add part sluit het menu niet. Bij het openen van de app is het menu dicht.
+- Het menu scrolt zelf als het hoger is dan het scherm. Record staat nog als paneel op de pagina.
+
 ## 3. Bestanden (aangemaakt in stap 1; in stap 2 gewijzigd: `render.js`, `model.js`, `app.css`, `index.html`, INSTRUCTIES.md, README, PLAN)
 
 | Bestand | Inhoud |
 | --- | --- |
-| `index.html` | App: Settings, Song form, pop-up Add part, zoom, blad (`#sheet`). Versielabel in de topbalk (nu `step 3e`). |
+| `index.html` | App: Settings, Song form, pop-up Add part, zoom, blad (`#sheet`). Versielabel in de topbalk (nu `step 5c`). |
 | `template.html` | Printbare lege template of voorbeeld (zie §2). |
 | `css/app.css` | Opmaak app, smalle schermen, print-CSS (`@page`), template-pagina (`body.tpl`). |
 | `js/app.js` | UI-logica: Settings, Song form, Add part, opslag, zoom, tekenen van het blad. |

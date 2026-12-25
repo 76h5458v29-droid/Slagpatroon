@@ -20,12 +20,33 @@ body {
 input, select, button { font-family: var(--font); font-size: 16px; }
 
 .topbar {
-  display: flex; align-items: baseline; gap: 10px;
-  padding: 10px 14px; padding-top: max(10px, env(safe-area-inset-top));
+  position: sticky; top: 0; z-index: 30;
+  display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 8px;
+  padding: 8px 14px; padding-top: max(8px, env(safe-area-inset-top));
   background: #222; color: #fff;
 }
 .app-name { font-weight: bold; font-size: 18px; }
-.version { font-size: 12px; opacity: .6; }
+.version { font-size: 12px; opacity: .6; text-align: right; }
+
+/* Settings: knop midden in de topbalk, met uitklapmenu eronder */
+.ico { width: 20px; height: 20px; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.ico text { fill: currentColor; stroke: none; font: bold 12px var(--font); }
+#settings-btn { display: flex; align-items: center; gap: 8px; background: #3a3a3a; color: #fff; border-color: #666; }
+#settings-btn[aria-expanded=true] { background: var(--accent); border-color: var(--accent); }
+.caret { border: 5px solid transparent; border-top-color: currentColor; border-bottom: 0; }
+[aria-expanded=true] > .caret { transform: rotate(180deg); }
+.settings-menu {
+  position: absolute; top: 100%; left: 50%; transform: translateX(-50%);
+  width: min(calc(100vw - 16px), 480px); margin: 6px 0 0; color: #111;
+  max-height: calc(100vh - 80px); max-height: calc(100dvh - 80px - env(safe-area-inset-top));
+  overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch;
+  box-shadow: 0 8px 28px rgba(0,0,0,.35);
+}
+.settings-menu[hidden] { display: none; }
+.settings-menu .field { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); align-items: center; gap: 8px; margin: 0; padding: 5px 0; border-bottom: 1px solid #eee; }
+.settings-menu .field label, .settings-menu h3 { display: flex; align-items: center; gap: 10px; margin-bottom: 0; font-size: 15px; color: #111; }
+.settings-menu h3 { margin: 14px 0 8px; }
+.settings-menu label .ico, .settings-menu h3 .ico { color: var(--accent); }
 
 main { padding: 12px; max-width: 1100px; margin: 0 auto; }
 
@@ -36,13 +57,10 @@ main { padding: 12px; max-width: 1100px; margin: 0 auto; }
 .panel summary { font-weight: bold; cursor: pointer; padding: 4px 0; }
 .panel h3 { font-size: 15px; margin: 16px 0 6px; }
 
-.row { display: flex; flex-wrap: wrap; gap: 12px; }
-.row .field { flex: 1 1 120px; }
 .field { margin: 8px 0; }
 .field label { display: block; font-size: 13px; color: #555; margin-bottom: 3px; }
 .field input, .field select { width: 100%; padding: 7px 8px; border: 1px solid #bbb; border-radius: 6px; background: #fff; }
 
-.row .field { min-width: 0; }
 .field select { -webkit-appearance: none; appearance: none; padding-right: 26px;
   background-image: linear-gradient(45deg, transparent 50%, #555 50%), linear-gradient(135deg, #555 50%, transparent 50%);
   background-position: calc(100% - 14px) 52%, calc(100% - 9px) 52%; background-size: 5px 5px; background-repeat: no-repeat; }

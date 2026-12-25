@@ -10,25 +10,21 @@
 <body>
   <header class="topbar no-print">
     <span class="app-name">Slagpatroon</span>
-    <span class="version">step 5b</span>
-  </header>
-
-  <main>
-    <details id="settings" class="panel no-print" open>
-      <summary>Settings</summary>
+    <div class="settings-wrap">
+      <button id="settings-btn" type="button" aria-expanded="false" aria-controls="settings"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="3"/><circle cx="8" cy="17" r="3"/></svg>Settings<span class="caret" aria-hidden="true"></span></button>
+      <div id="settings" class="panel settings-menu" role="group" aria-label="Settings" hidden>
 
       <div class="field">
-        <label for="title">Title</label>
+        <label for="title"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg>Title</label>
         <input id="title" type="text" placeholder="Song title" autocomplete="off">
       </div>
       <div class="field">
-        <label for="artist">Artist</label>
+        <label for="artist"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.5 3.5-7 8-7s8 2.5 8 7"/></svg>Artist</label>
         <input id="artist" type="text" placeholder="Artist" autocomplete="off">
       </div>
 
-      <div class="row">
         <div class="field">
-          <label for="ts">Time signature</label>
+          <label for="ts"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><text x="12" y="11" text-anchor="middle">4</text><text x="12" y="22.5" text-anchor="middle">4</text></svg>Time signature</label>
           <select id="ts">
             <option value="4/4">4/4</option>
             <option value="3/4">3/4</option>
@@ -36,18 +32,18 @@
           </select>
         </div>
         <div class="field">
-          <label for="res">Resolution</label>
+          <label for="res"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 18V5h11v11M7 9h11"/><ellipse cx="5" cy="18" rx="2.5" ry="2"/><ellipse cx="16" cy="16" rx="2.5" ry="2"/></svg>Resolution</label>
           <select id="res">
             <option value="8">8th notes</option>
             <option value="16">16th notes</option>
           </select>
         </div>
         <div class="field">
-          <label for="bpm">Tempo (BPM)</label>
+          <label for="bpm"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 3h7L19 21H5zM6.5 15h11M12 15l6-10"/></svg>Tempo (BPM)</label>
           <input id="bpm" type="number" inputmode="numeric" min="30" max="300" step="1">
         </div>
         <div class="field">
-          <label for="feel">Feel</label>
+          <label for="feel"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12c2.5-7 5-7 7 0s4.500 7 7 0 3.500-5 6-3"/></svg>Feel</label>
           <select id="feel">
             <option value="">–</option>
             <option value="straight">straight</option>
@@ -55,19 +51,22 @@
           </select>
         </div>
         <div class="field">
-          <label for="capo">Capo</label>
+          <label for="capo"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 2v20M12 2v20M16 2v20"/><rect x="4" y="9" width="16" height="5" rx="2.500" fill="currentColor"/></svg>Capo</label>
           <input id="capo" type="text" inputmode="numeric" placeholder="–" autocomplete="off">
         </div>
-      </div>
 
-      <h3>Song form</h3>
+      <h3><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h12M9 12h12M9 18h12"/><path d="M4 6h.01M4 12h.01M4 18h.01" stroke-width="3"/></svg>Song form</h3>
       <div class="parts-head" aria-hidden="true"><span>Part</span><span>Bars</span><span>Repeats</span><span></span></div>
       <div id="parts" class="parts"></div>
       <button id="add-part" type="button">Add part</button>
       <p class="hint">Repeats = how many times the part is played in a row (2 or more gives repeat signs and "2x").
         ↻ = repeat of an earlier part: only its name is printed, no grid. A repeat always stays below its original.</p>
-    </details>
+    </div>
+    </div>
+    <span class="version">step 5c</span>
+  </header>
 
+  <main>
     <details id="record" class="panel no-print" open>
       <summary>Record</summary>
       <p class="hint">Use wired headphones, so the click does not end up in the recording. Bluetooth adds 150–250 ms delay: calibrate first.

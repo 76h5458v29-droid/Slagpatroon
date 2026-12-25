@@ -68,6 +68,22 @@ document.addEventListener('keydown', e => {
 });
 
 // ---------- settings ----------
+// Uitklapmenu onder de knop in de topbalk. Sluit met de knop, Escape of een tik ernaast;
+// een tik in een pop-up (Add part) telt niet als ernaast.
+function toggleSettings(open) {
+  $('settings').hidden = !open;
+  $('settings-btn').setAttribute('aria-expanded', String(open));
+}
+$('settings-btn').addEventListener('click', () => toggleSettings($('settings').hidden));
+document.addEventListener('pointerdown', e => {
+  if (!$('settings').hidden && !e.target.closest('.settings-wrap, dialog')) toggleSettings(false);
+});
+document.addEventListener('keydown', e => {
+  if (e.key !== 'Escape' || $('settings').hidden || document.querySelector('dialog[open]')) return;
+  toggleSettings(false);
+  $('settings-btn').focus();
+});
+
 function fillSettings() {
   for (const k of ['title', 'artist', 'ts', 'bpm', 'feel', 'capo']) $(k).value = song[k];
   $('res').value = String(song.res);
