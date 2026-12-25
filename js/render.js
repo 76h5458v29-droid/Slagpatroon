@@ -3,7 +3,7 @@
 // dezelfde breedte, zodat scherm en afdruk (A4 staand) gelijk zijn.
 import { STRINGS, usedChords, gripFor } from './fingering.js?v=dev';
 import {
-  cellsPerBar, countLabels, isBeatLabel, beamGroupSize, layoutBlocks, paginate, parseChord, barsPerRow, shownGuideAt, PICKUP, isSame, totalBars, endingRanges, defaultGuide, hasArrows,
+  cellsPerBar, countLabels, isBeatLabel, beamGroupSize, layoutBlocks, paginate, parseChord, barsPerRow, shownGuideAt, restSigns, PICKUP, isSame, totalBars, endingRanges, defaultGuide, hasArrows,
 } from './model.js?v=dev';
 import { TS_DIGITS } from './glyphs.js?v=dev';
 import { verdanaWidth } from './verdana.js?v=dev';
@@ -96,11 +96,22 @@ export function fillCellSvg(cell, x, y, res) {
   if (cell.d === 'root') {
     out += `<text x="${f(cx)}" y="${f(cy + 0.83)}" font-size="${f(6.5 * PT)}" font-weight="bold" text-anchor="middle">R</text>`;
   }
-  if (cell.d === 'rest') out += restSvg(cx, top + 0.15, bot + 0.05, res);
   return out;
 }
 
-// Rustteken: 8e-rust (één vlag) of 16e-rust (twee vlaggen), schuine steel.
+// Rustteken midden in een vakje; len in zestienden: 1, 2, 4, 8, 16 of met punt 3, 6, 12.
+function restSign(x, y, w, len) {
+  const dotted = len === 3 || len === 6 || len === 12, base = dotted ? len / 1.5 : len;
+  const cx = x + w / 2 - (dotted ? 0.4 : 0), top = y + SYM_TOP, bot = y + SYM_BOT, cy = (top + bot) / 2;
+  let out;
+  if (base <= 2) out = restSvg(cx, top + 0.15, bot + 0.05, base === 1 ? 16 : 8);
+  else if (base === 4) out = `<path transform="translate(${f(cx)} ${f(cy)})" d="M-0.3 -1.3 L0.46 -0.4 C0.06 0 0.08 0.2 0.54 0.72 L0.46 0.8 C0 0.55 -0.24 0.76 0.12 1.24 L0.05 1.3 C-0.64 0.82 -0.5 0.2 0.12 0.4 L-0.46 -0.3 C0.02 -0.66 -0.02 -0.86 -0.37 -1.23 Z"/>`;
+  // halve rust ligt op de lijn, hele rust hangt eronder
+  else out = line(cx - 1.25, cy, cx + 1.25, cy, 0.16) + `<rect x="${f(cx - 0.75)}" y="${f(base === 8 ? cy - 0.68 : cy)}" width="1.5" height="0.68"/>`;
+  if (dotted) out += `<circle cx="${f(cx + (base === 8 ? 1.75 : 1.15))}" cy="${f(cy - 0.3)}" r="0.24"/>`;
+  return out;
+}
+// 8e-rust (één vlag) of 16e-rust (twee vlaggen), schuine steel.
 function restSvg(cx, top, bot, res) {
   const sx = cx + 0.5, ex = cx - 0.35;          // steel van rechtsboven naar linksonder
   const at = t => [sx + (ex - sx) * t, top + (bot - top) * t];
@@ -356,6 +367,13 @@ function gridBody(song, blk, xL, extra) {
   grid += line(xE, yC, xE, yB, THIN);
 
   // inhoud en klikvlakken van één vakje (akkoord, tel, slag); pid is het part of de opmaat
+  // rusttekens per maat; de lengte hangt af van de lege vakjes erna
+  const rests = {};
+  const restAt = (pid, idx) => {
+    const b = Math.floor(idx / cpb), from = pid === PICKUP ? cpb - pk : 0;
+    if (!rests[pid + b]) rests[pid + b] = restSigns((song.cells[pid] || []).slice(b * cpb + from, (b + 1) * cpb), res, pid !== PICKUP);
+    return rests[pid + b][idx - b * cpb - from];
+  };
   const drawCell = (pid, idx, x, pct) => {
     const lab = labels[idx % cpb];
     const c = (song.chords[pid] || [])[idx];
@@ -363,6 +381,8 @@ function gridBody(song, blk, xL, extra) {
     fg += text(x + w / 2, yT + S / 2 + 0.68, lab, 6 * PT, { anchor: 'middle', bold: isBeatLabel(lab) });
     const cell = (song.cells[pid] || [])[idx];
     if (cell && !pct) fg += fillCellSvg(cell, x, yF, res);
+    const rest = pct ? 0 : restAt(pid, idx);
+    if (rest) fg += restSign(x, yF, w, rest);
     const hit = (kind, y, h) => { hits += `<rect class="hit hit-${kind}" data-part="${pid}" data-i="${idx}" x="${f(x)}" y="${f(y)}" width="${f(w)}" height="${f(h)}"/>`; };
     hit('chord', yC, S); hit('fill', yF, S); hit('ann', yB, ANN_H);
   };

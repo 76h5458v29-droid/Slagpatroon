@@ -202,6 +202,7 @@ Het blad is A4 staand: 197 mm bruikbare breedte en marges van 10 / 6,5 / 7 / 6,5
 
 ## 2i. Slagen en pijltjes volgen elkaar (step 5e, op verzoek van de gebruiker)
 
+- **Rustlengte (step 6j):** `restSigns` in `model.js` berekent de tekens per maat uit de lege vakjes na een rust; niets extra opgeslagen. `restSign` tekent ze.
 - **Tikvolgorde:** `fillCycle(richting)`: eerst de slag van het geldende pijltje, dan de andere, R, x, rust, leeg.
 - **Automatische pijltjes:** `shownGuides(song)` berekent wat boven elke maat staat; niets extra opgeslagen. Afwijkende ↓/↑ → hele maat zoals ingevuld; de maat erna weer het geldende patroon; boven maat 1 alleen het afwijkende pijltje. Ze gelden alleen voor die maat (`guideMap` kijkt alleen naar `song.guides`).
 - **Zelf een pijltje wijzigen:** `withGuides` draait slagen mee die de oude richting volgden, in alle maten waar het pijltje geldt; afwijkende slagen in andere maten blijven staan.
@@ -242,7 +243,7 @@ Het blad is A4 staand: 197 mm bruikbare breedte en marges van 10 / 6,5 / 7 / 6,5
 
 | Bestand | Inhoud |
 | --- | --- |
-| `index.html` | App: Settings, Song form, pop-up Add part, zoom, blad (`#sheet`). Versielabel in het menu Help (nu `step 6i`). |
+| `index.html` | App: Settings, Song form, pop-up Add part, zoom, blad (`#sheet`). Versielabel in het menu Help (nu `step 6j`). |
 | `template.html` | Printbare lege template of voorbeeld (zie §2). |
 | `css/app.css` | Opmaak app, smalle schermen, print-CSS (`@page`), template-pagina (`body.tpl`). |
 | `js/app.js` | UI-logica: Settings, Song form, Add part, opslag, zoom, tekenen van het blad. |

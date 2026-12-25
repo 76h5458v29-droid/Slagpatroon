@@ -252,6 +252,26 @@ export function newId() {
 export const FILL_CYCLE = [null, 'down', 'up', 'root', 'mute', 'rest'];
 // Tikvolgorde: de slag van het pijltje erboven komt eerst.
 export const fillCycle = arrow => (arrow === 'U' ? [null, 'up', 'down', ...FILL_CYCLE.slice(3)] : FILL_CYCLE);
+// Rusttekens van één maat: { [vakje]: lengte in zestienden }. Een rust duurt vanaf zijn
+// vakje tot de volgende slag of het eind van de maat. Past dat niet in één teken (met
+// hooguit één punt), dan komt de rest als extra teken in een van de lege vakjes erna.
+// Een hele maat rust krijgt altijd een hele rust (16), ook in 3/4 en 6/8.
+const REST_LEN = [16, 12, 8, 6, 4, 3, 2, 1];
+export function restSigns(cells, res, wholeBar = true) {
+  const unit = Number(res) === 16 ? 1 : 2, out = {};
+  cells.forEach((c, i) => {
+    if (!c || c.d !== 'rest') return;
+    let e = i + 1;
+    while (e < cells.length && !(cells[e] && cells[e].d)) e++;
+    if (wholeBar && i === 0 && e === cells.length) { out[0] = 16; return; }
+    for (let at = i; at < e;) {
+      const len = REST_LEN.find(v => v <= (e - at) * unit && v % unit === 0);
+      out[at] = len;
+      at += len / unit;
+    }
+  });
+  return out;
+}
 export const isStroke = d => d === 'down' || d === 'up' || d === 'mute' || d === 'root';
 export function emptyCell() { return { d: null, a: false, s: false, f: false, u: false }; }
 
