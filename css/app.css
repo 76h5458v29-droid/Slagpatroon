@@ -176,6 +176,7 @@ button:active { background: #e6e6e6; }
 
 #sheet-wrap {
   background: #d9d9d9; min-height: calc(100vh - 60px);
+  touch-action: pan-x pan-y;   /* schuiven door de browser, knijpen door de app */
   overflow-x: auto; -webkit-overflow-scrolling: touch;
 }
 .sheet {
@@ -208,7 +209,7 @@ button:active { background: #e6e6e6; }
 .blk .hit { fill: transparent; pointer-events: all; cursor: pointer; }
 .app-error { background: #b00020; color: #fff; padding: 8px 14px; font-size: 14px; }
 /* tikken op het blad: geen tekstselectie, geen iOS-menu bij lang indrukken, geen dubbeltik-zoom */
-.sheet { -webkit-tap-highlight-color: transparent; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; touch-action: manipulation; }
+.sheet { -webkit-tap-highlight-color: transparent; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; touch-action: pan-x pan-y; }
 @media (hover: hover) { .blk .hit-fill:hover, .blk .hit-chord:hover, .blk .hit-arrow:hover { fill: rgba(31,95,168,.12); } }
 @media print { .blk .hit { fill: none !important; } }
 

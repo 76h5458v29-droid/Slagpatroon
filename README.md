@@ -58,7 +58,7 @@ De app en het blad zijn in het Engels.
    - **Undo** maakt de laatste wijzigingen ongedaan (ook in Settings en Song form), stap voor stap;
    - scrollen telt niet als tik. Gebruik bij 16e op de iPhone zoom 300% of 400%.
 7. Met **PDF** maak je direct een pdf of print je het blad, ook met lege grids (opnemen is niet nodig). Op de iPhone: in het printvenster Delen → Bewaar in Bestanden.
-8. Met **Zoom** maak je het blad groter. Op de iPhone kun je het blad dan horizontaal verschuiven.
+8. Knijp met twee vingers op het blad om in en uit te zoomen (100% tot 400%), of kies een vaste stand bij **Zoom**. Op de iPhone kun je het blad dan horizontaal verschuiven.
 9. Opnemen (menu **Record**; vul eerst Tempo (BPM) in):
    - gebruik een bekabelde koptelefoon, zodat de klik niet in de opname komt;
    - **Calibrate** (eenmalig per apparaat/koptelefoon): na 1 maat voortellen sla je 2 maten lang op elke klik aan. De gemeten vertraging wordt op dit apparaat bewaard. Bluetooth geeft 150–250 ms vertraging;

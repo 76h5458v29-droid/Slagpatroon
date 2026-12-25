@@ -999,11 +999,55 @@ window.addEventListener('beforeprint', () => {
 });
 window.addEventListener('afterprint', () => { if (oldTitle) document.title = oldTitle; });
 
+const ZOOM_MIN = 1, ZOOM_MAX = 4;
+let zoomNow = 1;
 function setZoom(z) {
+  zoomNow = z;
+  $('zoom-now').textContent = `${Math.round(z * 100)}%`;
   $('sheet').style.setProperty('--zoom', z);
   for (const b of $('zoom').children) b.classList.toggle('on', Number(b.dataset.zoom) === z);
   try { localStorage.setItem(ZOOM_KEY, String(z)); } catch (e) { /* */ }
 }
+// Knijpen met twee vingers. Tijdens het knijpen schaalt alleen een transform (vloeiend);
+// bij loslaten wordt het de echte zoom en blijft het punt tussen de vingers op zijn plek.
+const wrap = $('sheet-wrap');
+let pinch = null;
+const spread = t => Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY);
+const mid = t => ({ x: (t[0].clientX + t[1].clientX) / 2, y: (t[0].clientY + t[1].clientY) / 2 });
+wrap.addEventListener('touchstart', e => {
+  if (e.touches.length !== 2) { if (pinch) endPinch(); return; }
+  cancelPress();                                          // geen tik of lange druk
+  if (e.cancelable) e.preventDefault();
+  const m = mid(e.touches), r = sheet.getBoundingClientRect();
+  // ankerpunt: plek op de pagina onder de vingers
+  const page = [...sheet.querySelectorAll('.page')].find(p => p.getBoundingClientRect().bottom > m.y) || sheet;
+  const pr = page.getBoundingClientRect();
+  pinch = { d0: Math.max(1, spread(e.touches)), z0: zoomNow, z: zoomNow, m0: m, m, r, page,
+    fx: (m.x - pr.left) / pr.width, fy: (m.y - pr.top) / pr.height };
+}, { passive: false });
+wrap.addEventListener('touchmove', e => {
+  if (!pinch || e.touches.length !== 2) return;
+  if (e.cancelable) e.preventDefault();
+  const { d0, z0, m0, r } = pinch, m = mid(e.touches);
+  pinch.m = m;
+  pinch.z = Math.min(ZOOM_MAX, Math.max(ZOOM_MIN, z0 * spread(e.touches) / d0));
+  const k = pinch.z / z0;
+  sheet.style.transformOrigin = '0 0';
+  sheet.style.transform = `translate(${m.x - r.left - (m0.x - r.left) * k}px, ${m.y - r.top - (m0.y - r.top) * k}px) scale(${k})`;
+}, { passive: false });
+function endPinch() {
+  const { z, m, page, fx, fy } = pinch;
+  pinch = null;
+  sheet.style.transform = '';
+  setZoom(Math.round(z * 100) / 100);
+  const p = page.getBoundingClientRect();
+  wrap.scrollLeft += p.left + fx * p.width - m.x;
+  window.scrollBy({ top: p.top + fy * p.height - m.y, behavior: 'instant' });
+}
+for (const t of ['touchend', 'touchcancel']) wrap.addEventListener(t, e => { if (pinch && e.touches.length < 2) endPinch(); });
+// oudere iOS-versies: de eigen paginazoom van Safari op het blad uitzetten
+wrap.addEventListener('gesturestart', e => e.preventDefault());
+
 $('zoom').addEventListener('click', e => {
   const b = e.target.closest('[data-zoom]');
   if (b) { setZoom(Number(b.dataset.zoom)); showMenu(''); }
