@@ -116,7 +116,7 @@ Het blad is A4 staand: 197 mm bruikbare breedte en marges van 10 / 6,5 / 7 / 6,5
 - **Scrollen telt niet als tik:** meer dan 10 px bewegen of `pointercancel` annuleert; de tik telt alleen als de vinger op hetzelfde vakje loslaat. Op `.sheet`: geen tekstselectie, geen iOS-menu, geen tik-markering, `touch-action: manipulation` (geen dubbeltik-zoom; scrollen en knijpen blijven werken).
 - **Akkoordpaneel (step 3c):** tik op de akkoordrij → één paneel met knoppen voor Root (17), Type (major, m, 7, maj7, m7, 6, m6, 9, add9, sus2, sus4, 7sus4, dim, dim7, aug, m7♭5, 5, 11, 13), een veld voor een eigen type (max. 10 tekens; # wordt ♯) en Bass note (none + 17). Delete, Cancel, OK vast onderin. Opslag als tekst in `chords`, bijv. `F♯m7/A` (`parseChord`, `chordString`, `NOTES`, `CHORD_TYPES` in `model.js`).
 - **Akkoordweergave (step 3d, `chordParts` en `chordSvg` in `render.js`):** hoofdtekst = grondtoon + m bij mineur (niet bij maj), vet `CHORD_FS` = 6 pt (G♯m/C♯m passen in één 8e-vakje); toevoeging + bastoon regular 62 % (`CHORD_SUP`), hoog (dy −0,42 × grootte). Fmaj7 past in één vakje. Te breed → twee vakjes als het volgende vakje vrij is en in dezelfde maat ligt; de lijn tussen die vakjes in de akkoordrij wordt niet getekend (`joined`). Anders, of als twee vakjes niet genoeg zijn: twee regels (boven hoofdtekst + toevoeging, onder /bastoon; zonder bastoon onder de toevoeging), zo nodig kleiner.
-- **Tekens onderste rij (step 3c/3d):** `d`: null | down | up | mute | root (R) | rest; vlaggen `a` (accent), `s` (staccato/choke), `f` (fermate), `u` (onzeker). `FILL_CYCLE`, `isStroke` in `model.js`. Kort tikken: ↓ → ↑ → x → R → rust → leeg. Lang indrukken (of rechtsklik): paneel Marks met Accent, Staccato / choke (alleen bij een slag) en Fermata (ook bij rust).
+- **Tekens onderste rij (step 3c/3d):** `d`: null | down | up | mute | root (R) | rest; vlaggen `a` (accent), `s` (staccato/choke), `f` (fermate), `u` (onzeker). `FILL_CYCLE`, `isStroke` in `model.js`. Kort tikken: ↓ → ↑ → R → x → rust → leeg. Lang indrukken (of rechtsklik): paneel Marks met Accent, Staccato / choke (alleen bij een slag) en Fermata (ook bij rust).
   - Vaste indeling per vakje (`fillCellSvg`): 0,3–1,85 mm boven (accent, fermate; samen kleiner gestapeld), 1,95–4,25 mm het teken (`SYM_TOP`, `SYM_BOT`), 4,35–5,3 mm onder (staccato-punt). Pijl, x, R en rust overal even groot (ook 16e).
 - **Aanwijzingen (step 3d):** de PM-rij met hokjes (step 3c) is vervangen door een aanwijzingsregel van `ANN_H` = 3,5 mm onder het grid, zonder lijnen (zit in `gridH`). Data: `song.marks = { [partId]: [{ i, t, n }] }` (begin, type, lengte in vakjes; 1 bij een punt), één per beginvakje. Types `ANN_TYPES`: pm, ring, cresc, dim (met lengte, `ANN_SPAN`), p, mp, mf, f, rit, atempo. `normalizeSong` zet oude `pm`-vlaggen om naar PM-aanwijzingen. Wisselen van maatsoort/resolutie wist ook `marks`.
   - Tekenen `annSvg`: PM (vet) / let ring + stippellijn + eindstreepje; hairpin met opening naar verhouding (ook als hij over regels doorloopt); dynamiek vet cursief schreef 8 pt; rit. / a tempo cursief 6 pt. Over meer regels van hetzelfde part: tekst alleen bij het begin, eindstreepje alleen aan het eind.
@@ -202,7 +202,7 @@ Het blad is A4 staand: 197 mm bruikbare breedte en marges van 10 / 6,5 / 7 / 6,5
 
 ## 2i. Slagen en pijltjes volgen elkaar (step 5e, op verzoek van de gebruiker)
 
-- **Tikvolgorde:** `fillCycle(richting)`: eerst de slag van het geldende pijltje, dan de andere, x, R, rust, leeg.
+- **Tikvolgorde:** `fillCycle(richting)`: eerst de slag van het geldende pijltje, dan de andere, R, x, rust, leeg.
 - **Automatische pijltjes:** `shownGuides(song)` berekent wat boven elke maat staat; niets extra opgeslagen. Afwijkende ↓/↑ → hele maat zoals ingevuld; de maat erna weer het geldende patroon; boven maat 1 alleen het afwijkende pijltje. Ze gelden alleen voor die maat (`guideMap` kijkt alleen naar `song.guides`).
 - **Zelf een pijltje wijzigen:** `withGuides` draait slagen mee die de oude richting volgden, in alle maten waar het pijltje geldt; afwijkende slagen in andere maten blijven staan.
 - **Remove all arrows** bij een maat met automatische pijltjes bewaart puntjes: die maat blijft leeg.
@@ -242,7 +242,7 @@ Het blad is A4 staand: 197 mm bruikbare breedte en marges van 10 / 6,5 / 7 / 6,5
 
 | Bestand | Inhoud |
 | --- | --- |
-| `index.html` | App: Settings, Song form, pop-up Add part, zoom, blad (`#sheet`). Versielabel in het menu Help (nu `step 6h`). |
+| `index.html` | App: Settings, Song form, pop-up Add part, zoom, blad (`#sheet`). Versielabel in het menu Help (nu `step 6i`). |
 | `template.html` | Printbare lege template of voorbeeld (zie §2). |
 | `css/app.css` | Opmaak app, smalle schermen, print-CSS (`@page`), template-pagina (`body.tpl`). |
 | `js/app.js` | UI-logica: Settings, Song form, Add part, opslag, zoom, tekenen van het blad. |

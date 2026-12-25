@@ -420,7 +420,7 @@ function drawSheet() {
 }
 
 // ---------- vakjes en akkoorden aantikken ----------
-// Onderste rij, kort tikken: eerst de slag van het pijltje erboven, dan de andere → x → R → rustteken → leeg. Lang indrukken (500 ms,
+// Onderste rij, kort tikken: eerst de slag van het pijltje erboven, dan de andere → R → x → rustteken → leeg. Lang indrukken (500 ms,
 // of rechtsklik): paneel met accent, staccato/choke en fermate. Regel onder het grid:
 // tik = aanwijzing kiezen. Akkoordrij: tik = akkoordpaneel. Scrollen telt niet als tik.
 const LONG_MS = 500, MOVE_PX = 10;

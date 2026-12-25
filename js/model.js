@@ -249,7 +249,7 @@ export function newId() {
 // d: hoofdteken: null (leeg) | 'down' | 'up' | 'mute' (x) | 'root' (R, alleen grondtoon/
 //    basnoot) | 'rest' (rustteken, bewust stil)
 // a: accent (>), s: staccato/choke (·), f: fermate, u: onzeker
-export const FILL_CYCLE = [null, 'down', 'up', 'mute', 'root', 'rest'];
+export const FILL_CYCLE = [null, 'down', 'up', 'root', 'mute', 'rest'];
 // Tikvolgorde: de slag van het pijltje erboven komt eerst.
 export const fillCycle = arrow => (arrow === 'U' ? [null, 'up', 'down', ...FILL_CYCLE.slice(3)] : FILL_CYCLE);
 export const isStroke = d => d === 'down' || d === 'up' || d === 'mute' || d === 'root';

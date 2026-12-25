@@ -130,7 +130,7 @@ Er staat géén puntjesregel meer boven een grid.
 - Elk vakje heeft een vaste indeling, zodat een toevoeging er altijd bij past: boven ruimte voor > (accent) en de fermate, in het midden het teken, onder ruimte voor · (staccato/choke). Dat geldt voor alle tekens, ook x en R.
 - Pijltjes (en x, R, rust) hebben overal dezelfde grootte: in 8e en 16e, met of zonder toevoeging.
 - Accent en staccato/choke alleen bij een slag (↓ ↑ x R); de fermate ook bij een rust.
-- In de app: kort tikken wisselt ↓ → ↑ → x → R → rustteken → leeg. Lang indrukken opent een klein paneel met aan/uit-knoppen voor accent, staccato/choke en fermate.
+- In de app: kort tikken wisselt ↓ → ↑ → R → x → rustteken → leeg. Lang indrukken opent een klein paneel met aan/uit-knoppen voor accent, staccato/choke en fermate.
 
 ## Aanwijzingen (regel onder het grid)
 
