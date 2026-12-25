@@ -226,6 +226,7 @@ Het blad is A4 staand: 197 mm bruikbare breedte en marges van 10 / 6,5 / 7 / 6,5
 - **Opmaat:** `song.pickup` (vakjes). Inhoud als één hele maat onder het id `PICKUP` in cells/chords/marks/guides; alleen de laatste vakjes doen mee. `gridParts(song)` geeft opmaat + originele parts. In `playOrder` is het een hele maat vooraan (`partIndex: -1`), dus het voortellen loopt vanzelf door; de herkenning telt alleen de eigen vakjes.
 - **Maatherhaling:** `song.same = { [partId]: { [maat]: true } }`. `normalizeSong` kopieert de slagen van de maat ervoor. `sameSource` geeft de maat die herhaald wordt (herkenning). `canBeSame`: niet in de eerste maat van een part of einde. Bediening in het paneel van een hele maat (`#guide-dialog`).
 - **Sprong:** `song.jump = { type, al, back, exit, bar, coda, rep }`. `cleanJump` houdt de keuzes geldig, `jumpChoices` vult de keuzelijsten, `jumpAfter` geeft het part vóór de sprong. `playOrder` = tot de sprong, terug (`again: true`) tot en met `exit`/`bar`, dan de coda. Verplaatsen of verwijderen vraagt om bevestiging als de sprong verandert (`jumpOk`).
+- **Coda (step 6b):** `coda` + `codaBar`; midden in een part splitst `layoutBlocks` daar het blok. Past de hele coda achter de vorige regel, dan hangt hij als `join` aan dat blok (`renderGrid` tekent beide met `gridBody`). Coda en `exit` mogen ook een naamregel zijn.
 - **Tekenen:** `segnoSign`, `codaSign` en `samePercent` zijn eigen vormen, geen lettertype.
 - **Niet gebouwd:** twee-maten-herhaling, tweede coda of segno, laatste maat inkorten bij een opmaat.
 
@@ -233,7 +234,7 @@ Het blad is A4 staand: 197 mm bruikbare breedte en marges van 10 / 6,5 / 7 / 6,5
 
 | Bestand | Inhoud |
 | --- | --- |
-| `index.html` | App: Settings, Song form, pop-up Add part, zoom, blad (`#sheet`). Versielabel in het menu Help (nu `step 6`). |
+| `index.html` | App: Settings, Song form, pop-up Add part, zoom, blad (`#sheet`). Versielabel in het menu Help (nu `step 6b`). |
 | `template.html` | Printbare lege template of voorbeeld (zie §2). |
 | `css/app.css` | Opmaak app, smalle schermen, print-CSS (`@page`), template-pagina (`body.tpl`). |
 | `js/app.js` | UI-logica: Settings, Song form, Add part, opslag, zoom, tekenen van het blad. |

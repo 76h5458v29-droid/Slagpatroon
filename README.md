@@ -35,9 +35,13 @@ De app en het blad zijn in het Engels.
      - Zijn er meer Repeats dan eindes, dan kies je met de cijfers bij welke keren een einde hoort, bijv. "1. 3." en "2. 4.". Tik op een cijfer om die keer naar dat einde te verplaatsen. De laatste keer hoort altijd bij het laatste einde.
      - Een losse herhaling van het part (alleen de naam) speelt bij 1x meteen het laatste einde.
      - Wijzig je Repeats, dan worden de keren zo nodig opnieuw verdeeld: elk einde één keer, de rest bij het 1e.
-   - **+ Jump (D.S. / D.C.)**: een sprong in het nummer. Kies het type (D.S. of D.C., al Coda of al Fine), **Back to** (alleen D.S.), **To Coda after** of **Fine after** (part en maat) en het **Coda**-part. Is er nog geen part met de naam Coda, dan maakt de app er een. De sprong staat altijd aan het eind van het part vóór de coda, of van het laatste part (al Fine). De app zet alle tekens zelf op het blad.
+   - **+ Jump (D.S. / D.C.)**: een sprong in het nummer. Kies het type (D.S. of D.C., al Coda of al Fine), **Back to** (alleen D.S.), **To Coda after** of **Fine after** (part en maat) en waar de **Coda** begint. De app zet alle tekens zelf op het blad.
+     - De coda heeft geen eigen part nodig: kies een part en **from bar ...**, dan zijn de laatste maten van dat part de coda. Het kan ook een herhaling zijn waarvan alleen de naam op het blad staat ("Coda: Chorus 2x"), of een heel part.
+     - Past de hele coda nog op de regel ervoor, dan staat hij daar met een tussenruimte achter; anders op een nieuwe regel.
+     - De sprong (bijv. D.S. al Coda) staat altijd vlak vóór de coda, of bij al Fine aan het eind van het laatste part.
+     - To Coda of Fine kan ook na een herhaling zonder grid staan; dan geldt het na het hele part.
      - Na de sprong speel je zonder herhalingen en met het laatste einde. Met **With repeats** speel je de herhalingen wel; dat staat er dan bij.
-     - Eén sprong per nummer. De maat van To Coda of Fine moet in een part met een eigen grid liggen.
+     - Eén sprong per nummer. Midden in een part kan de coda alleen beginnen als dat part Repeats 1 heeft.
    - Strepen komen er vanzelf: een dubbele dunne streep aan het eind van elk part, een eindstreep (dun + dik) aan het eind van het nummer. Bij Repeats staat er alleen het herhalingsteken.
    - Met ↑ en ↓ verplaats je een part, met ✕ verwijder je het. Een herhaling kan niet boven zijn origineel komen.
 4. Lege templates en het voorbeeld om te printen: `template.html?ts=4-4&res=8` (ook `3-4`, `6-8`, `res=16`; met `&example=1` het voorbeeld), bijv. https://76h5458v29-droid.github.io/Slagpatroon/template.html?ts=4-4&res=8

@@ -93,7 +93,9 @@ Er staat géén puntjesregel meer boven een grid.
   - segno boven de eerste maat van het part waar je naar teruggaat (bij een naamregel: achter de naam);
   - "To Coda" met codateken, of "Fine" met eindstreep, rechts uitgelijnd op het eind van de gekozen maat;
   - "D.S. al Coda" (vet, 8 pt) rechts uitgelijnd op het eind van de laatste maat vóór de sprong, met dubbele streep;
-  - codateken vóór de naam van het coda-part. Bij al Fine eindigt het blad met een dubbele streep, want het nummer stopt bij Fine;
+  - begin van de coda: codateken met het woord "Coda", ook als het part anders heet. De coda kan midden in een part beginnen. Past hij in zijn geheel op de vorige regel, dan sluit hij daar aan met 4,5 mm tussenruimte na een dubbele streep, met het teken in de strook erboven; anders op een nieuwe regel, met het teken op de plek van de deelnaam;
+  - coda als naamregel: codateken en "Coda: Chorus 2x"; To Coda of Fine bij een naamregel achter de naam;
+  - Bij al Fine eindigt het blad met een dubbele streep, want het nummer stopt bij Fine;
   - één sprong per nummer; zonder herhalingen na de sprong, tenzij er "(with repeats)" bij staat.
 - **Maatherhaling:** %-teken midden in de onderste rij, zonder vakjeslijnen en grijs in die rij. Geen pijltjes erboven. De akkoordrij blijft bruikbaar.
 - **Opmaat:** losse vakjes vóór maat 1 (en vóór ‖:), met de laatste tellen van de maat en pijltjes. De getekende noten blijven boven maat 1. De eerste regel heeft dan één maat minder.

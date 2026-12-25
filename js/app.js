@@ -1,5 +1,5 @@
 // Hoofdscript: instellingen, song form, opslag en weergave. UI-teksten in het Engels.
-import { defaultSong, normalizeSong, newId, PART_NAMES, CUSTOM_NAME_MAX, partLabel as labelOf, variantLabel, canMove, repeatSources, NOTE_LETTERS, ACCIDENTALS, CHORD_TYPES, CHORD_EXT_MAX, chordString, parseChord, fillCycle, guideMap, changePart, canHaveEndings, PICKUP, countLabels, canBeSame, isSame, cleanJump, jumpChoices, exitBars, endingRanges, defaultPasses, markLimit, shownGuideAt, withGuides, isStroke, ANN_TYPES, ANN_SPAN, ANN_LABEL, cellsPerBar, playOrder, guideAt, defaultGuide, allDownGuide, hasArrows, isFirstBar } from './model.js?v=dev';
+import { defaultSong, normalizeSong, newId, PART_NAMES, CUSTOM_NAME_MAX, partLabel as labelOf, variantLabel, canMove, repeatSources, NOTE_LETTERS, ACCIDENTALS, CHORD_TYPES, CHORD_EXT_MAX, chordString, parseChord, fillCycle, guideMap, changePart, canHaveEndings, PICKUP, countLabels, canBeSame, isSame, cleanJump, jumpChoices, exitBars, codaBars, endingRanges, defaultPasses, markLimit, shownGuideAt, withGuides, isStroke, ANN_TYPES, ANN_SPAN, ANN_LABEL, cellsPerBar, playOrder, guideAt, defaultGuide, allDownGuide, hasArrows, isFirstBar } from './model.js?v=dev';
 import { runTake, measureLatency, beatsPerBar, audioSupported } from './audio.js?v=dev';
 import { recognizeTake } from './recognize.js?v=dev';
 import { renderSheet } from './render.js?v=dev';
@@ -285,6 +285,7 @@ function drawJump() {
   if (!j) html = `<button type="button" data-j="add"${song.parts.length ? '' : ' disabled'}>+ Jump (D.S. / D.C.)</button>`;
   else {
     const c = jumpChoices(song.parts, j), p = song.parts.find(q => q.id === j.exit);
+    const cb = j.al === 'Coda' ? codaBars(song.parts, song.parts.findIndex(q => q.id === j.coda)) : [];
     const types = [['DS', 'Coda'], ['DC', 'Coda'], ['DS', 'Fine'], ['DC', 'Fine']];
     const last = j.al === 'Coda' ? 'To Coda after' : 'Fine after';
     html = `<div class="jump-row"><b>Jump</b>
@@ -292,30 +293,37 @@ function drawJump() {
         <button type="button" data-j="del" aria-label="Remove jump">✕</button></div>
       ${j.type === 'DS' ? `<label class="jump-row"><span>Back to</span><select data-j="back">${opts(c.back, j.back)}</select></label>` : ''}
       <div class="jump-row"><span>${last}</span><select data-j="exit" aria-label="${last}, part">${opts(c.exit, j.exit)}</select>
-        <select data-j="bar" aria-label="${last}, bar">${exitBars(p).map((b, k) => `<option value="${b}"${b === j.bar ? ' selected' : ''}>bar ${k + 1}</option>`).join('')}</select></div>
-      ${j.al === 'Coda' ? `<label class="jump-row"><span>Coda</span><select data-j="coda">${opts(c.coda, j.coda)}</select></label>` : ''}
+        ${p.repeatOf ? '' : `<select data-j="bar" aria-label="${last}, bar">${exitBars(song.parts, j, p).map((b, k) => `<option value="${b}"${b === j.bar ? ' selected' : ''}>bar ${k + 1}</option>`).join('')}</select>`}</div>
+      ${j.al === 'Coda' ? `<div class="jump-row"><span>Coda</span><select data-j="coda" aria-label="Coda, part">${opts(c.coda, j.coda)}</select>
+        ${cb.length > 1 ? `<select data-j="codaBar" aria-label="Coda, from bar">${cb.map(b => `<option value="${b}"${b === j.codaBar ? ' selected' : ''}>${b ? `from bar ${b + 1}` : 'whole part'}</option>`).join('')}</select>` : ''}</div>` : ''}
       <label class="jump-row"><span>With repeats</span><input type="checkbox" data-j="rep"${j.rep ? ' checked' : ''}></label>`;
   }
   if (box.dataset.html === html) return;                  // niets veranderd: focus houden
   box.dataset.html = html;
   box.innerHTML = html;
 }
-// Al Coda heeft een coda nodig: het laatste part met de naam Coda, anders een nieuw part.
+// Voorstel voor de coda: een part met de naam Coda; anders het laatste part, met zijn
+// laatste twee maten als het een eigen grid zonder herhaling heeft.
 function withCoda(j) {
-  const found = song.parts.slice(1).filter(p => p.name.trim().toLowerCase() === 'coda').pop();
-  if (j.al !== 'Coda' || (j.coda && song.parts.some(p => p.id === j.coda))) return { jump: j };
-  if (found) return { jump: { ...j, coda: found.id } };
-  const id = newId();
-  return { jump: { ...j, coda: id }, parts: [...song.parts, { id, name: 'Coda', bars: 4, times: 1, repeatOf: null }] };
+  if (j.al !== 'Coda' || (j.coda && song.parts.some(p => p.id === j.coda))) return j;
+  const named = song.parts.slice(1).filter(p => p.name.trim().toLowerCase() === 'coda').pop();
+  if (named) return { ...j, coda: named.id, codaBar: 0 };
+  const p = song.parts[song.parts.length - 1];
+  return { ...j, coda: p.id, codaBar: p.repeatOf || p.times > 1 || p.bars < 2 ? 0 : Math.max(1, p.bars - 2) };
 }
-function setJump(j) { update(withCoda(j)); drawParts(); }
+function setJump(j) {
+  const jump = cleanJump(song.parts, withCoda(j));
+  if (!jump) { alert('Add a part for the coda first, or make the last part longer.'); drawParts(); return; }
+  update({ jump });
+  drawParts();
+}
 $('jump').addEventListener('click', e => {
   const b = e.target.closest('button[data-j]');
   if (!b) return;
   if (b.dataset.j === 'del') { update({ jump: null }); drawJump(); return; }
   const by = n => song.parts.filter(p => !p.repeatOf && p.name === n)[0];
   const verse = by('Verse'), chorus = by('Chorus');
-  setJump({ type: 'DS', al: 'Coda', back: (verse || song.parts[0]).id, exit: chorus ? chorus.id : null, bar: 999, coda: null, rep: false });
+  setJump({ type: 'DS', al: 'Coda', back: (verse || song.parts[0]).id, exit: chorus ? chorus.id : null, bar: 999, coda: null, codaBar: 0, rep: false });
 });
 $('jump').addEventListener('change', e => {
   const k = e.target.dataset.j, v = e.target.value, j = song.jump;
@@ -324,6 +332,8 @@ $('jump').addEventListener('change', e => {
   else if (k === 'rep') setJump({ ...j, rep: e.target.checked });
   else if (k === 'bar') setJump({ ...j, bar: Number(v) });
   else if (k === 'exit') setJump({ ...j, exit: v, bar: 999 });
+  else if (k === 'codaBar') setJump({ ...j, codaBar: Number(v) });
+  else if (k === 'coda') { const p = song.parts.find(q => q.id === v); setJump({ ...j, coda: v, codaBar: p.repeatOf || p.times > 1 || p.name === 'Coda' ? 0 : Math.max(1, p.bars - 2) }); }
   else setJump({ ...j, [k]: v });
 });
 // Verplaatsen of verwijderen van een part kan de sprong veranderen: eerst vragen.

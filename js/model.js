@@ -361,28 +361,40 @@ export function normalizeSong(song) {
 }
 
 // Sprong (D.S. / D.C.): song.jump = null of
-// { type: 'DS' | 'DC', al: 'Coda' | 'Fine', back, exit, bar, coda, rep }
+// { type: 'DS' | 'DC', al: 'Coda' | 'Fine', back, exit, bar, coda, codaBar, rep }
 // back: part met de segno (DS); exit + bar: na deze maat naar de coda (To Coda) of stoppen
-// (Fine); coda: part waar de coda begint; rep: herhalingen ook na de sprong spelen.
-// De sprong zelf staat aan het eind van het part vóór de coda, of van het laatste part.
+// (Fine); bij een naamregel altijd na het hele part. coda + codaBar: hier begint de coda,
+// ook midden in een part (dan zijn het de laatste maten ervan) of als naamregel.
+// rep: herhalingen ook na de sprong spelen. De sprong zelf staat vlak vóór de coda, of aan
+// het eind van het laatste part (al Fine).
 // Maten waar je na de sprong langskomt (met volta: zonder de eerdere eindes).
-export function exitBars(p) {
+function pathBars(p) {
   const r = endingRanges(p), out = [];
   for (let b = 0; b < (r.length ? r[0].from : p.bars); b++) out.push(b);
   if (r.length) for (let b = r[r.length - 1].from; b < r[r.length - 1].to; b++) out.push(b);
   return out;
 }
+// Maten waarna To Coda / Fine kan staan.
+export function exitBars(parts, j, p) {
+  const bars = pathBars(srcOf(parts, p));
+  if (p.repeatOf) return bars.slice(-1);
+  return j.al === 'Coda' && p.id === j.coda ? bars.filter(b => b < j.codaBar) : bars;
+}
+// Maten waar een coda in part i kan beginnen. Midden in een part alleen zonder herhaling.
+export function codaBars(parts, i) {
+  const p = parts[i], out = i > 0 ? [0] : [];
+  if (!p.repeatOf && p.times === 1) for (let b = 1; b < p.bars; b++) out.push(b);
+  return out;
+}
 // Parts die bij de andere keuzes passen (voor de keuzelijsten en de controle).
 export function jumpChoices(parts, j) {
   const idx = id => parts.findIndex(p => p.id === id);
-  const end = j.al === 'Coda' ? idx(j.coda) : parts.length;
+  const end = j.al === 'Coda' ? idx(j.coda) + (j.codaBar > 0 ? 1 : 0) : parts.length;
   const from = j.type === 'DS' ? Math.max(0, idx(j.back)) : 0;
-  // teruggaan kan alleen naar een part waarna nog een eigen grid komt om eruit te springen
-  const lastGrid = parts.reduce((n, p, i) => (i < end && !p.repeatOf ? i : n), -1);
   return {
-    coda: parts.filter((p, i) => i > 0),
-    back: parts.slice(0, lastGrid + 1),
-    exit: parts.filter((p, i) => i >= from && i < end && !p.repeatOf),
+    coda: parts.filter((p, i) => codaBars(parts, i).length),
+    back: parts.slice(0, Math.max(0, end)),
+    exit: parts.slice(from, Math.max(from, end)),
   };
 }
 // Klopt een keuze niet meer (part weg of verplaatst), dan de dichtstbijzijnde geldige keuze;
@@ -390,29 +402,34 @@ export function jumpChoices(parts, j) {
 export function cleanJump(parts, raw) {
   if (!raw || !parts.length) return null;
   const j = { type: raw.type === 'DC' ? 'DC' : 'DS', al: raw.al === 'Fine' ? 'Fine' : 'Coda',
-    back: raw.back || null, exit: raw.exit || null, bar: raw.bar | 0, coda: raw.coda || null, rep: Boolean(raw.rep) };
+    back: raw.back || null, exit: raw.exit || null, bar: raw.bar | 0, coda: raw.coda || null, codaBar: raw.codaBar | 0, rep: Boolean(raw.rep) };
   const has = (list, id) => list.some(p => p.id === id);
-  if (j.al === 'Coda') { if (!has(jumpChoices(parts, j).coda, j.coda)) return null; } else j.coda = null;
-  const firstGood = list => { for (const p of list) if (jumpChoices(parts, { ...j, back: p.id }).exit.length) return p.id; return null; };
-  if (j.type === 'DS') {
-    const c = jumpChoices(parts, j).back;
-    if (!has(c, j.back) || !jumpChoices(parts, j).exit.length) j.back = firstGood(c);
-    if (!j.back) return null;
-  } else j.back = null;
+  const near = (list, b) => (list.includes(b) ? b : list.filter(x => x <= b).pop() ?? list[0]);
+  if (j.al === 'Coda') {
+    const i = parts.findIndex(p => p.id === j.coda), bars = i < 0 ? [] : codaBars(parts, i);
+    if (!bars.length) return null;
+    j.codaBar = near(bars, j.codaBar);
+  } else { j.coda = null; j.codaBar = 0; }
+  const back = jumpChoices(parts, j).back;
+  if (!back.length) return null;
+  if (j.type === 'DC') j.back = null; else if (!has(back, j.back)) j.back = back[0].id;
   const ex = jumpChoices(parts, j).exit;
-  if (!ex.length) return null;
-  if (!has(ex, j.exit)) { j.exit = ex[ex.length - 1].id; j.bar = Infinity; }
-  const bars = exitBars(ex.find(p => p.id === j.exit));
-  if (!bars.includes(j.bar)) j.bar = bars.filter(b => b <= j.bar).pop() ?? bars[0];
+  if (!has(ex, j.exit)) { j.exit = ex[ex.length - 1].id; j.bar = 999; }
+  j.bar = near(exitBars(parts, j, ex.find(p => p.id === j.exit)), j.bar);
   return j;
 }
-// Laatste part vóór de sprong (index), of -1.
-export const jumpAfter = song => (!song.jump ? -1 : song.jump.al === 'Coda' ? song.parts.findIndex(p => p.id === song.jump.coda) - 1 : song.parts.length - 1);
+// Part waarin de sprong staat (index), of -1. Begint de coda midden in een part, dan is dat
+// hetzelfde part.
+export function jumpAfter(song) {
+  const j = song.jump;
+  if (!j) return -1;
+  return j.al === 'Coda' ? song.parts.findIndex(p => p.id === j.coda) - (j.codaBar > 0 ? 0 : 1) : song.parts.length - 1;
+}
 export const jumpText = j => `${j.type === 'DS' ? 'D.S.' : 'D.C.'} al ${j.al}${j.rep ? ' (with repeats)' : ''}`;
 // Hoort herhaling k op het blad bij dezelfde naamregel als de part ervoor ('Chorus 2x')?
 function joinsPrev(song, k) {
   const p = song.parts[k], q = song.parts[k - 1], j = song.jump;
-  return Boolean(p && q && p.repeatOf && p.repeatOf === q.repeatOf && !isVerse(p.name) && !(j && (j.coda === p.id || j.back === p.id)));
+  return Boolean(p && q && p.repeatOf && p.repeatOf === q.repeatOf && !isVerse(p.name) && !(j && (j.coda === p.id || j.back === p.id || j.exit === q.id)));
 }
 
 function sameName(a, b) { return a.trim().toLowerCase() === b.trim().toLowerCase(); }
@@ -521,7 +538,8 @@ function clampInt(v, min, max, def) {
 
 // Blokken op het blad, in de volgorde van het nummer.
 // grid: { type:'grid', part, label, partIndex, bars:[barInPart...], firstRow, lastRow, firstGrid, arrows,
-//   pickup (vakjes opmaat), segno, exit (maat van To Coda / Fine, of -1), jump (tekst), coda, signs }
+//   pickup (vakjes opmaat), segno, exit (maat van To Coda / Fine, of -1), jump (tekst), coda, signs,
+//   join (blok van de coda, op dezelfde regel erachter) }
 // Alle maten van een part, ook de eindes van een volta, lopen door; een nieuwe regel
 // begint pas als de vorige vol is.
 
@@ -538,32 +556,53 @@ export function layoutBlocks(song) {
       // verse: de nummers staan al in de naam ('Verse 4 + 5'), dus geen '2x'
       else blocks.push({ type: 'name', srcId: part.repeatOf, label, times: isVerse(part.name) ? 1 : part.times, ref,
         segno: Boolean(j && j.back === part.id), coda: Boolean(j && j.coda === part.id) });
-      if (partIndex === last) blocks[blocks.length - 1].jump = jumpText(j);
+      const cur = blocks[blocks.length - 1];
+      if (j && j.exit === part.id) cur.exit = j.al;
+      if (partIndex === last) cur.jump = jumpText(j);
       return;
     }
     const per = barsPerRow(song.res);
     const total = totalBars(part);
+    // de coda is een eigen stuk: ook midden in een part begint daar een nieuw blok
+    const isCoda = Boolean(j && j.coda === part.id), cut = isCoda ? j.codaBar : 0;
     // met opmaat past er op de eerste regel één maat minder
     for (let b = 0, len; b < total; b += len) {
       const pickup = firstGrid ? song.pickup || 0 : 0;
-      len = pickup ? per - 1 : per;
+      const stop = b < cut ? cut : total;                 // eind van dit stuk
+      len = Math.min(pickup ? per - 1 : per, stop - b);
       const bars = [];
-      for (let k = b; k < Math.min(total, b + len); k++) bars.push(k);
-      const lastRow = b + len >= total;
+      for (let k = b; k < b + len; k++) bars.push(k);
+      const lastRow = b + len >= stop, coda = isCoda && b === cut;
       const segno = Boolean(j && j.back === part.id && b === 0);
       const exit = j && j.exit === part.id && bars.includes(j.bar) ? j.bar : -1;
-      const jump = partIndex === last && lastRow ? jumpText(j) : '';
-      blocks.push({
+      const jump = partIndex === last && lastRow && (!cut || b < cut) ? jumpText(j) : '';
+      const blk = {
         type: 'grid', part, label, partIndex, bars, pickup, firstRow: b === 0, lastRow, firstGrid,
-        segno, exit, jump, signs: segno || exit >= 0 || Boolean(jump), coda: Boolean(j && j.coda === part.id && b === 0),
+        segno, exit, jump, signs: segno || exit >= 0 || Boolean(jump), coda,
         // ruimte boven de regel voor pijltjes (de noten staan alleen bij firstGrid)
         arrows: bars.some(k => hasArrows(shownGuideAt(song, part.id, k))),
-      });
+      };
+      // Past de hele coda nog achter de vorige regel, dan sluit hij daar met een tussenruimte
+      // op aan. Is de regel dan helemaal vol, dan alleen als er geen :‖ of ‖: bij zit.
+      const prev = blocks[blocks.length - 1];
+      if (coda && prev && prev.type === 'grid') {
+        const free = (prev.pickup ? per - 1 : per) - prev.bars.length, n = total - b;
+        if (n < free || (n === free && part.times === 1 && prev.part.times === 1)) {
+          blk.signs = prev.signs = true;
+          prev.join = blk;
+          firstGrid = false;
+          continue;
+        }
+      }
+      blocks.push(blk);
       firstGrid = false;
     }
   });
   // laatste blok: daar eindigt het nummer (eindstreep); bij al Fine eindigt het bij Fine
-  if (blocks.length && !(j && j.al === 'Fine')) blocks[blocks.length - 1].end = true;
+  if (blocks.length && !(j && j.al === 'Fine')) {
+    const z = blocks[blocks.length - 1];
+    (z.join || z).end = true;
+  }
   return blocks;
 }
 
@@ -592,7 +631,8 @@ export function playOrder(song) {
   if (song.pickup) out.push({ partIndex: -1, ownerId: PICKUP, pass: 0, barInPart: 0, again: false });
   const j = song.jump, idx = id => song.parts.findIndex(p => p.id === id);
   const last = j ? jumpAfter(song) : song.parts.length - 1;
-  for (let k = 0; k <= last; k++) out.push(...playPart(song, k, false, false));
+  const cut = j ? j.codaBar : 0;                          // > 0: de coda begint midden in part last
+  for (let k = 0; k <= last; k++) out.push(...playPart(song, k, false, false).filter(o => !(cut && k === last) || o.barInPart < cut));
   if (!j) return out;
   const exit = idx(j.exit);
   for (let k = j.type === 'DS' ? idx(j.back) : 0; k <= exit; k++) {
@@ -600,6 +640,7 @@ export function playOrder(song) {
     if (k === exit) bars = bars.slice(0, bars.map(o => o.barInPart).lastIndexOf(j.bar) + 1);
     out.push(...bars);
   }
+  if (cut) out.push(...playPart(song, last, true, false).filter(o => o.barInPart >= cut));
   if (j.al === 'Coda') for (let k = last + 1; k < song.parts.length; k++) out.push(...playPart(song, k, true, false));
   return out;
 }
